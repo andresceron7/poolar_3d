@@ -36,11 +36,11 @@ Choices are remembered per browser (localStorage). Use **Reset to defaults** in 
 
 **Icons in yellow (`#BA8E23`)** have no equivalent in the DS icon library yet. They are flagged on purpose so they stand out in reviews (see `docs/design-system-notes.md`).
 
-### Comparison version (read-only)
+### Comparison version
 
-`export-viewer-v2-ds/` holds the previous prototype exactly as it was received (Lovable export). Open it from **Prototype › Compare version › Lovable original**, or directly at `/export-viewer-v2-ds/index.html`. Inside it, its own bottom bar switches between "Lovable V2 (Ist-Zustand)" and "Poolar Web DS (Konform)".
+`compare/lovable-v2.html` is the first prototype (Lovable V2, "Ist-Zustand") kept for side-by-side comparison. Open it from **Prototype › Compare version › Lovable original**. The Prototype menu is also shown there: "Redesign" takes you back, and the other settings are disabled.
 
-> **Do not modify anything in `export-viewer-v2-ds/`.** It is a frozen baseline for comparison. All new work goes in `index.html` and `src/`.
+The page is kept as received (German UI, bundled single file). The only changes are integration ones: the shared Prototype menu in its header, the removed old floating version switcher, and the removed third-party Lovable badge script. Do not apply redesign work (translation, tokens, refactors) to it.
 
 ---
 
@@ -48,21 +48,23 @@ Choices are remembered per browser (localStorage). Use **Reset to defaults** in 
 
 ```
 .
-├── index.html                      # 3D Viewer V2 page (markup only)
-├── export-viewer-v2-ds/            # FROZEN previous prototype for comparison — never edit
+├── index.html                      # 3D Viewer V2 page — Redesign (markup only)
+├── compare/
+│   └── lovable-v2.html             # First prototype (Lovable V2) for comparison
 ├── src/
 │   ├── assets/
 │   │   └── poolar-logo.svg         # Official Poolar wordmark (from the DS)
 │   ├── styles/
-│   │   ├── tokens.css              # DS design tokens
-│   │   ├── base.css                # Reset + Tailwind utilities still in use (purged)
+│   │   ├── tokens.css              # DS design tokens only
+│   │   ├── base.css                # Reset + Tailwind utilities still in use (purged) + shadcn channel mapping
 │   │   ├── viewer.css              # Viewer components (DS-based)
 │   │   └── prototype-controls.css  # Header chip + settings panel
 │   └── scripts/
-│       ├── main.js                 # Entry point
+│       ├── main.js                 # Entry point (Redesign)
+│       ├── compare.js              # Entry point (Lovable comparison page: Prototype menu only)
 │       ├── viewer.js               # Three.js scene + viewer UI logic
 │       ├── icons.js                # Icon registry (DS icons; Lucide fallback for DS gaps)
-│       ├── prototype-controls.js   # Prototype settings (compare link, toolbar, role)
+│       ├── prototype-controls.js   # Prototype menu, shared by both pages
 │       └── data/
 │           └── sample-project.js   # Mock project data (storeys, objects, BCF issues)
 └── docs/
@@ -82,4 +84,5 @@ Choices are remembered per browser (localStorage). Use **Reset to defaults** in 
 
 - The original prototype was exported from Lovable as a single bundled HTML file (German UI). It is preserved in the first git commit ("Baseline").
 - 2026-11-16: restructured into readable source files, UI translated to English, official DS tokens and icons applied, prototype controls grouped into a header menu.
-- 2026-11-16: official DS palette and icons confirmed; legacy toggles removed. DS-gap icons flagged in yellow. Frozen comparison copy added under `export-viewer-v2-ds/`.
+- 2026-11-16: official DS palette and icons confirmed; legacy toggles removed. DS-gap icons flagged in yellow.
+- 2026-11-16: Lovable V2 original added as `compare/lovable-v2.html` with the shared Prototype menu; unused exports and duplicates removed.

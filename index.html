@@ -33,51 +33,8 @@
 
         <span class="ds-header-badge">3D Viewer V2 · Web DS</span>
 
-        <!-- Prototype controls: review-only settings, not part of the product UI -->
-        <div class="proto-menu" id="protoMenu">
-          <button type="button" class="proto-chip" id="protoMenuBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="protoMenuPanel" title="Prototype settings">
-            <svg data-icon="sliders" class="icon" width="14" height="14" aria-hidden="true"></svg>
-            <span>Prototype</span>
-            <svg data-icon="chevron-down" class="icon proto-chip-chevron" width="14" height="14" aria-hidden="true"></svg>
-          </button>
-
-          <div class="proto-panel" id="protoMenuPanel" role="dialog" aria-label="Prototype settings" hidden>
-            <div class="proto-panel-header">
-              <div class="proto-panel-title">Prototype settings</div>
-              <div class="proto-panel-hint">For design review only. Not shown in the product.</div>
-            </div>
-
-            <div class="proto-field">
-              <span class="proto-field-label" id="protoVersionLabel">Compare version</span>
-              <div class="ds-segmented" role="group" aria-labelledby="protoVersionLabel">
-                <a class="is-active" href="./index.html" aria-current="page">Redesign</a>
-                <a href="./export-viewer-v2-ds/index.html" title="Frozen copy of the previous prototype (never modified)">Lovable original</a>
-              </div>
-              <span class="proto-field-note">Opens the previous prototype as it was received. Use the browser back button to return.</span>
-            </div>
-
-            <div class="proto-field">
-              <span class="proto-field-label" id="protoToolbarLabel">Toolbar position</span>
-              <div class="ds-segmented" role="radiogroup" aria-labelledby="protoToolbarLabel" data-setting="toolbar">
-                <button type="button" role="radio" data-value="top">Top</button>
-                <button type="button" role="radio" data-value="bottom">Bottom</button>
-                <button type="button" role="radio" data-value="ios">iOS tab bar</button>
-              </div>
-            </div>
-
-            <div class="proto-field">
-              <span class="proto-field-label" id="protoRoleLabel">BCF role (demo)</span>
-              <div class="ds-segmented" role="radiogroup" aria-labelledby="protoRoleLabel" data-setting="role">
-                <button type="button" role="radio" data-value="admin">Admin</button>
-                <button type="button" role="radio" data-value="author">Planner</button>
-                <button type="button" role="radio" data-value="viewer">Viewer</button>
-              </div>
-              <span class="proto-field-note">Only changes the comment author label for now.</span>
-            </div>
-
-            <button type="button" class="ds-btn-s ds-btn-s-ghost proto-reset" id="protoResetBtn">Reset to defaults</button>
-          </div>
-        </div>
+        <!-- Prototype controls (review-only), rendered by src/scripts/prototype-controls.js -->
+        <div class="proto-menu" id="protoMenu" data-view="redesign" data-root="./"></div>
       </div>
 
       <div class="hidden sm:flex items-center gap-3">

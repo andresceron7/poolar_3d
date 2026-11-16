@@ -8,6 +8,35 @@
    utilities here unless needed.
    ========================================================================== */
 
+:root {
+  /* ---- Legacy shadcn/Tailwind HSL channels ---------------------------
+   * Utility classes inherited from the Lovable build use hsl(var(--x)).
+   * Mapped onto the DS semantic colours defined in tokens.css.        */
+  --background: 210 17% 98%;
+  --foreground: 60 2% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 60 2% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 60 2% 11%;
+  --primary: 18 99% 50%;
+  --primary-foreground: 0 0% 100%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 0 0% 31%;
+  --accent: 240 5% 96%;
+  --accent-foreground: 60 2% 11%;
+  --info: 200 98% 39%;
+  --info-foreground: 0 0% 100%;
+  --surface: 240 5% 96%;
+  --surface-foreground: 60 2% 11%;
+  --heading: 60 2% 11%;
+  --destructive: 0 65% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 92%;
+  --input: 0 0% 85%;
+  --ring: 18 99% 50%;
+  --radius: 0.5rem;
+}
+
 *,
 :before,
 :after {

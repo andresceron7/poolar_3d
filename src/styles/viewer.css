@@ -10,6 +10,57 @@
    - No all-caps text
    ========================================================================== */
 
+:root {
+  /* ---- Short aliases for DS tokens (values live in tokens.css) ------ */
+  --ds-text-primary: var(--color-text-primary);
+  --ds-text-secondary: var(--color-text-secondary);
+  --ds-text-muted: var(--color-text-muted);
+  --ds-text-inverse: var(--color-text-inverse);
+  --ds-text-brand: var(--color-text-brand);
+  --ds-bg-surface: var(--color-bg-surface);
+  --ds-bg-subtle: var(--color-bg-subtle);
+  --ds-bg-muted: var(--color-bg-muted);
+  --ds-bg-canvas: var(--color-bg-canvas);
+  --ds-bg-brand: var(--color-bg-brand);
+  --ds-bg-brand-hover: var(--color-bg-brand-hover);
+  --ds-bg-inverse: var(--color-bg-inverse);
+  --ds-border-subtle: var(--color-border-subtle);
+  --ds-border-default: var(--color-border-default);
+  --ds-border-strong: var(--color-border-strong);
+  --ds-border-brand: var(--color-border-brand);
+  --ds-status-error-solid: var(--color-status-error-solid);
+  --ds-status-error-bg: var(--color-status-error-bg);
+  --ds-status-error-border: var(--color-status-error-border);
+  --ds-status-error-text: var(--color-status-error-text);
+  --ds-status-warning-solid: var(--color-status-warning-solid);
+  --ds-status-warning-bg: var(--color-status-warning-bg);
+  --ds-status-warning-border: var(--color-status-warning-border);
+  --ds-status-warning-text: var(--color-status-warning-text);
+  --ds-status-info-solid: var(--color-status-info-solid);
+  --ds-status-info-bg: var(--color-status-info-bg);
+  --ds-status-info-border: var(--color-status-info-border);
+  --ds-status-info-text: var(--color-status-info-text);
+  --ds-status-success-solid: var(--color-status-success-solid);
+  --ds-status-success-bg: var(--color-status-success-bg);
+  --ds-status-success-border: var(--color-status-success-border);
+  --ds-status-success-text: var(--color-status-success-text);
+  --ds-space-2xs: 4px;
+  --ds-space-xs: 8px;
+  --ds-space-sm: 12px;
+  --ds-space-md: 16px;
+  --ds-space-lg: 24px;
+  --ds-space-xl: 32px;
+  --ds-space-2xl: 40px;
+  --ds-space-3xl: 48px;
+  --ds-radius-xs: var(--radius-xs);
+  --ds-radius-sm: var(--radius-sm);
+  --ds-radius-md: var(--radius-md);
+  --ds-radius-full: var(--radius-full);
+  --ds-shadow-sm: var(--shadow-sm);
+  --ds-shadow-md: var(--shadow-md);
+  --ds-shadow-lg: var(--shadow-lg);
+}
+
 body.poolar-ds {
   font-family: var(--font-sans);
   font-size: 14px;

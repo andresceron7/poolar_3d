@@ -22,6 +22,7 @@
 }
 
 .proto-chip {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -61,6 +62,8 @@
 
 /* ---- Panel ---------------------------------------------------------------- */
 .proto-panel {
+  box-sizing: border-box;
+  text-align: left;
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
@@ -105,8 +108,28 @@
   font-weight: 600;
 }
 
+/* DS Button, size S (32px), ghost variant — self-contained so the menu also
+   works on the Lovable comparison page, which does not load viewer.css */
 .proto-reset {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.proto-reset:hover:not(:disabled) {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-primary);
 }
 
 /* ---- DS Segmented Switcher ------------------------------------------------ */
@@ -153,4 +176,30 @@
 .ds-segmented > a:focus-visible {
   outline: 2px solid var(--color-border-brand);
   outline-offset: 2px;
+}
+
+/* ---- Disabled settings (shown on the Lovable comparison page) ------------- */
+.proto-field.is-disabled .proto-field-label {
+  color: var(--color-text-muted);
+}
+.ds-segmented[aria-disabled="true"] {
+  background-color: var(--color-bg-subtle);
+  border-color: var(--color-border-subtle);
+}
+.ds-segmented > button:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.ds-segmented > button:disabled:hover {
+  background: transparent;
+}
+.ds-segmented > button.is-active:disabled {
+  background-color: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+.proto-reset:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
