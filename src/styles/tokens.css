@@ -6,11 +6,8 @@
    on 2026-11-16 while Figma access is pending. Re-verify against Figma once
    access is granted.
 
-   Palettes
-   - Default ............ official DS palette (neutral greys + Poolar orange)
-   - [data-palette=legacy] previous prototype palette (Tailwind "slate"),
-                          kept so the team can compare and roll back.
-     Switch via the "Prototype" menu in the header or ?palette=legacy.
+   The previous prototype palette (Tailwind "slate") was retired on
+   2026-11-16; it can be recovered from git history if needed.
    ========================================================================== */
 
 :root {
@@ -92,6 +89,9 @@
   --color-status-info-border: #bfdbfe;
   --color-status-info-solid: #0284c7;
   --color-status-info-text: #1d4ed8;
+
+  /* ---- Prototype-only markers (not part of the DS) ----------------- */
+  --color-prototype-ds-gap: #ba8e23; /* icons with no DS equivalent yet */
 
   /* ---- Spacing (8px grid, 4px exemption) ---------------------------- */
   --spacing-xs: 4px;
@@ -196,57 +196,4 @@
   --ds-shadow-sm: var(--shadow-sm);
   --ds-shadow-md: var(--shadow-md);
   --ds-shadow-lg: var(--shadow-lg);
-}
-
-/* ==========================================================================
-   Legacy palette (previous prototype, Tailwind "slate")
-   ========================================================================== */
-html[data-palette="legacy"] {
-  --color-bg-canvas: #f1f5f9;
-  --color-bg-surface: #ffffff;
-  --color-bg-subtle: #f8fafc;
-  --color-bg-muted: #f1f5f9;
-  --color-bg-brand-hover: #e04300;
-  --color-bg-inverse: #121726;
-
-  --color-text-primary: #121726;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
-
-  --color-border-subtle: #e2e8f0;
-  --color-border-default: #cbd5e1;
-  --color-border-strong: #94a3b8;
-
-  --color-status-error-bg: #fef2f2;
-  --color-status-error-border: #fecaca;
-  --color-status-error-solid: #ef4444;
-  --color-status-error-text: #b91c1c;
-
-  --color-status-success-bg: #ecfdf5;
-  --color-status-success-border: #a7f3d0;
-  --color-status-success-solid: #10b981;
-  --color-status-success-text: #047857;
-
-  --shadow-sm: 0 1px 2px 0 rgba(18, 23, 38, 0.06);
-  --shadow-md: 0 4px 12px -2px rgba(18, 23, 38, 0.08), 0 2px 4px -2px rgba(18, 23, 38, 0.04);
-  --shadow-lg: 0 12px 24px -4px rgba(18, 23, 38, 0.12), 0 4px 8px -2px rgba(18, 23, 38, 0.06);
-
-  --scene-background: #f4f6f9;
-  --scene-grid-major: #cbd5e1;
-  --scene-grid-minor: #e2e8f0;
-
-  --background: 210 40% 98%;
-  --foreground: 225 36% 11%;
-  --card-foreground: 225 36% 11%;
-  --popover-foreground: 225 36% 11%;
-  --muted: 210 40% 98%;
-  --muted-foreground: 215 19% 35%;
-  --accent: 210 40% 96%;
-  --accent-foreground: 225 36% 11%;
-  --surface: 210 40% 96%;
-  --surface-foreground: 225 36% 11%;
-  --heading: 225 36% 11%;
-  --destructive: 0 84% 60%;
-  --border: 214 32% 91%;
-  --input: 213 27% 84%;
 }

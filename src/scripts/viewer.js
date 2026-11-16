@@ -19,7 +19,7 @@ import {
   DEFAULT_SAVED_VIEWS,
 } from './data/sample-project.js';
 import { iconMarkup } from './icons.js';
-import { getRoleLabel, onSettingChange } from './prototype-controls.js';
+import { getRoleLabel } from './prototype-controls.js';
 
 /** Working copy of the BCF issues (the demo mutates status and comments). */
 const BCF_ISSUES = BCF_ISSUE_DATA.map((iss) => ({
@@ -155,7 +155,7 @@ export function initViewer() {
   scene.add(fillLight);
 
   // Ground Grid & Shadow Receiver
-  let gridHelper = createGrid();
+  const gridHelper = createGrid();
   scene.add(gridHelper);
 
   function createGrid() {
@@ -169,20 +169,6 @@ export function initViewer() {
     return grid;
   }
 
-  /** Re-read scene colours from the design tokens (called when the palette changes). */
-  function applySceneTheme() {
-    scene.background = new THREE.Color(cssVar('--scene-background', '#f4f5f6'));
-    const visible = gridHelper.visible;
-    scene.remove(gridHelper);
-    gridHelper.geometry.dispose();
-    gridHelper.material.dispose();
-    gridHelper = createGrid();
-    gridHelper.visible = visible;
-    scene.add(gridHelper);
-  }
-  onSettingChange((key) => {
-    if (key === 'palette') applySceneTheme();
-  });
 
   const groundPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(160, 160),

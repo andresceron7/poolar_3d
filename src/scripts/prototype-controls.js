@@ -2,21 +2,19 @@
  * Prototype controls — the "Prototype" chip in the header.
  *
  * Review-only settings that are NOT part of the product UI:
- *   palette  'ds' | 'legacy'          → html[data-palette]
- *   icons    'ds' | 'legacy'          → html[data-icons]
  *   toolbar  'top' | 'bottom' | 'ios' → body[data-toolbar-mode]
  *   role     'admin' | 'author' | 'viewer' (BCF demo role)
  *
- * Each setting can be forced with a URL parameter (?palette=legacy&toolbar=ios)
+ * Each setting can be forced with a URL parameter (?toolbar=ios&role=viewer)
  * and is remembered per browser in localStorage.
+ *
+ * The menu also links to the frozen previous prototype
+ * (export-viewer-v2-ds/index.html) for side-by-side comparison.
  */
-import { renderIcons } from './icons.js';
 
 const STORAGE_PREFIX = 'poolar.prototype.';
 
 export const SETTINGS = {
-  palette: { values: ['ds', 'legacy'], default: 'ds' },
-  icons: { values: ['ds', 'legacy'], default: 'ds' },
   toolbar: { values: ['top', 'bottom', 'ios'], default: 'top' },
   role: { values: ['admin', 'author', 'viewer'], default: 'admin' },
 };
@@ -49,12 +47,6 @@ function writeStored(key, value) {
 
 function applySetting(key, value) {
   current[key] = value;
-  const root = document.documentElement;
-  if (key === 'palette') root.dataset.palette = value;
-  if (key === 'icons') {
-    root.dataset.icons = value;
-    renderIcons();
-  }
   if (key === 'toolbar') {
     document.body.dataset.toolbarMode = value;
     const container = document.getElementById('v2ToolbarContainer');

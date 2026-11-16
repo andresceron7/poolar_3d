@@ -998,7 +998,12 @@ body[data-toolbar-mode="ios"] #v2MeasureHud {
   font-weight: 600;
 }
 
-/* Icons: DS glyphs are filled, Lucide glyphs are stroked (set by icons.js) */
+/* Icons (filled by icons.js) */
 svg.icon {
   flex-shrink: 0;
+}
+
+/* Prototype marker: icon has no DS equivalent yet (see docs/design-system-notes.md) */
+svg[data-ds-gap] {
+  color: var(--color-prototype-ds-gap) !important;
 }

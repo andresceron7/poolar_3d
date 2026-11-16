@@ -1,22 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-palette="ds" data-icons="ds">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Poolar — 3D Viewer V2</title>
-
-  <!-- Apply saved prototype settings (palette, icon set) before first paint -->
-  <script>
-    (function () {
-      var root = document.documentElement;
-      var params = new URLSearchParams(location.search);
-      ['palette', 'icons'].forEach(function (key) {
-        var value = params.get(key);
-        try { value = value || localStorage.getItem('poolar.prototype.' + key); } catch (e) {}
-        if (value === 'ds' || value === 'legacy') root.dataset[key] = value;
-      });
-    })();
-  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,14 +29,7 @@
           <svg data-icon="menu" class="icon" width="18" height="18" aria-hidden="true"></svg>
         </button>
 
-        <!-- Brand: official DS wordmark / legacy mark (switches with the icon set) -->
         <img class="brand-logo-ds" src="./src/assets/poolar-logo.svg" alt="Poolar" width="88" height="20" />
-        <span class="brand-logo-legacy">
-          <span class="ds-logo-mark" aria-hidden="true">
-            <svg data-icon="model" class="icon" width="18" height="18" data-stroke-width="2.2" aria-hidden="true"></svg>
-          </span>
-          <span class="ds-brand-title">Poolarserver</span>
-        </span>
 
         <span class="ds-header-badge">3D Viewer V2 · Web DS</span>
 
@@ -68,19 +48,12 @@
             </div>
 
             <div class="proto-field">
-              <span class="proto-field-label" id="protoPaletteLabel">Color palette</span>
-              <div class="ds-segmented" role="radiogroup" aria-labelledby="protoPaletteLabel" data-setting="palette">
-                <button type="button" role="radio" data-value="ds">Official DS</button>
-                <button type="button" role="radio" data-value="legacy">Legacy</button>
+              <span class="proto-field-label" id="protoVersionLabel">Compare version</span>
+              <div class="ds-segmented" role="group" aria-labelledby="protoVersionLabel">
+                <a class="is-active" href="./index.html" aria-current="page">Redesign</a>
+                <a href="./export-viewer-v2-ds/index.html" title="Frozen copy of the previous prototype (never modified)">Lovable original</a>
               </div>
-            </div>
-
-            <div class="proto-field">
-              <span class="proto-field-label" id="protoIconsLabel">Icon set</span>
-              <div class="ds-segmented" role="radiogroup" aria-labelledby="protoIconsLabel" data-setting="icons">
-                <button type="button" role="radio" data-value="ds">DS icons</button>
-                <button type="button" role="radio" data-value="legacy">Legacy (Lucide)</button>
-              </div>
+              <span class="proto-field-note">Opens the previous prototype as it was received. Use the browser back button to return.</span>
             </div>
 
             <div class="proto-field">

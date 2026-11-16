@@ -13,7 +13,9 @@ Re-check everything below against Figma once access is granted.
 
 All colors come from `src/styles/tokens.css`.
 
-| Group | Official DS value | Previous prototype (legacy) |
+Decision (2026-11-16): the official DS palette is adopted. The previous values are listed below for reference only.
+
+| Group | Official DS value | Previous prototype |
 |---|---|---|
 | Text primary | `#1C1C1B` | `#121726` |
 | Text secondary | `#4E4E4E` | `#475569` |
@@ -24,8 +26,6 @@ All colors come from `src/styles/tokens.css`.
 | Brand / brand hover | `#FE4D02` / `#DC3700` | `#FE4D02` / `#E04300` |
 | Error solid | `#D32F2F` | `#EF4444` |
 | Success solid | `#107C4A` | `#10B981` |
-
-The legacy palette is kept under `html[data-palette="legacy"]` so both can be compared. Switch it from the Prototype menu or with `?palette=legacy`.
 
 ## Components used (from ds.polari5.com)
 
@@ -43,10 +43,10 @@ The DS defines only **error** and **success**. The viewer also needs:
 - **info**, for the BCF status "In progress";
 - **warning**, kept for upcoming modules.
 
-The previous prototype's values are used for now. They are marked `TODO(design-system)` in `tokens.css`.
+Decision (2026-11-16): keep the previous prototype's blue for "info" for now. Both are marked `TODO(design-system)` in `tokens.css`.
 
 ### 2. Icons with no DS equivalent
-These render the Lucide version in both icon sets:
+These fall back to a Lucide glyph and are shown in **yellow `#BA8E23`** (token `--color-prototype-ds-gap`) so they are easy to spot in the prototype:
 
 | Icon key | Used for |
 |---|---|
@@ -71,14 +71,15 @@ Approximate matches were chosen for:
 | Expand all | `ArrowUpDown` |
 
 ### 3. Radius 12px and elevation (shadows)
-Floating panels use a 12px radius and shadows. Neither appears in the DS reference yet (the DS lists 4px, 8px and full radius only). Neutral values are used for now.
+Floating panels use a 12px radius and shadows. Neither appears in the DS reference yet (the DS lists 4px, 8px and full radius only). Decision (2026-11-16): keep them as they are for now; components will be reviewed later.
 
 ### 4. Segmented Switcher size
 The DS shows a single 44px size. A compact size would suit dense panels (toolbar, inspector).
 
 ## Pending design decisions
 
-- [ ] Keep the official DS palette or roll back to legacy (review with the team).
-- [ ] Keep the DS icon set or roll back to Lucide.
+- [x] Palette: official DS (decided 2026-11-16).
+- [x] Icons: DS icon set (decided 2026-11-16).
+- [ ] DS icons for the gaps listed above (remove the yellow marker once available).
 - [ ] Final toolbar position (top / bottom / iOS tab bar).
 - [ ] Whether the BCF role demo should change permissions in the UI. Today it only changes the comment author label.

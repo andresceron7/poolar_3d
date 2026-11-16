@@ -28,12 +28,19 @@ The **Prototype** chip next to the header badge opens review-only settings. They
 
 | Setting | Values | URL parameter |
 |---|---|---|
-| Color palette | Official DS (default) · Legacy | `?palette=legacy` |
-| Icon set | DS icons (default) · Legacy (Lucide) | `?icons=legacy` |
+| Compare version | Redesign · Lovable original (link) | — |
 | Toolbar position | Top (default) · Bottom · iOS tab bar | `?toolbar=bottom` |
 | BCF role (demo) | Admin (default) · Planner · Viewer | `?role=viewer` |
 
 Choices are remembered per browser (localStorage). Use **Reset to defaults** in the menu to clear them.
+
+**Icons in yellow (`#BA8E23`)** have no equivalent in the DS icon library yet. They are flagged on purpose so they stand out in reviews (see `docs/design-system-notes.md`).
+
+### Comparison version (read-only)
+
+`export-viewer-v2-ds/` holds the previous prototype exactly as it was received (Lovable export). Open it from **Prototype › Compare version › Lovable original**, or directly at `/export-viewer-v2-ds/index.html`. Inside it, its own bottom bar switches between "Lovable V2 (Ist-Zustand)" and "Poolar Web DS (Konform)".
+
+> **Do not modify anything in `export-viewer-v2-ds/`.** It is a frozen baseline for comparison. All new work goes in `index.html` and `src/`.
 
 ---
 
@@ -42,19 +49,20 @@ Choices are remembered per browser (localStorage). Use **Reset to defaults** in 
 ```
 .
 ├── index.html                      # 3D Viewer V2 page (markup only)
+├── export-viewer-v2-ds/            # FROZEN previous prototype for comparison — never edit
 ├── src/
 │   ├── assets/
 │   │   └── poolar-logo.svg         # Official Poolar wordmark (from the DS)
 │   ├── styles/
-│   │   ├── tokens.css              # DS design tokens + legacy palette
+│   │   ├── tokens.css              # DS design tokens
 │   │   ├── base.css                # Reset + Tailwind utilities still in use (purged)
 │   │   ├── viewer.css              # Viewer components (DS-based)
 │   │   └── prototype-controls.css  # Header chip + settings panel
 │   └── scripts/
 │       ├── main.js                 # Entry point
 │       ├── viewer.js               # Three.js scene + viewer UI logic
-│       ├── icons.js                # Icon registry (DS ⇄ Lucide)
-│       ├── prototype-controls.js   # Prototype settings (palette, icons, toolbar, role)
+│       ├── icons.js                # Icon registry (DS icons; Lucide fallback for DS gaps)
+│       ├── prototype-controls.js   # Prototype settings (compare link, toolbar, role)
 │       └── data/
 │           └── sample-project.js   # Mock project data (storeys, objects, BCF issues)
 └── docs/
@@ -73,4 +81,5 @@ Choices are remembered per browser (localStorage). Use **Reset to defaults** in 
 ## History
 
 - The original prototype was exported from Lovable as a single bundled HTML file (German UI). It is preserved in the first git commit ("Baseline").
-- 2026-11-16: restructured into readable source files, UI translated to English, official DS tokens and icons applied (legacy versions kept as a switchable option), prototype controls grouped into a header menu.
+- 2026-11-16: restructured into readable source files, UI translated to English, official DS tokens and icons applied, prototype controls grouped into a header menu.
+- 2026-11-16: official DS palette and icons confirmed; legacy toggles removed. DS-gap icons flagged in yellow. Frozen comparison copy added under `export-viewer-v2-ds/`.

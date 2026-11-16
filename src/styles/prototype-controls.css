@@ -8,22 +8,11 @@
                active segment = brand orange)
    ========================================================================== */
 
-/* ---- Brand logo: DS wordmark vs. legacy mark (follows the icon set) ---- */
+/* ---- Brand logo (official DS wordmark) ---------------------------------- */
 .brand-logo-ds {
   display: block;
   height: 20px;
   width: auto;
-}
-.brand-logo-legacy {
-  display: none;
-  align-items: center;
-  gap: 8px;
-}
-html[data-icons="legacy"] .brand-logo-ds {
-  display: none;
-}
-html[data-icons="legacy"] .brand-logo-legacy {
-  display: inline-flex;
 }
 
 /* ---- Chip ---------------------------------------------------------------- */
@@ -131,7 +120,8 @@ html[data-icons="legacy"] .brand-logo-legacy {
   border-radius: var(--radius-full);
   background-color: var(--color-bg-surface);
 }
-.ds-segmented > button {
+.ds-segmented > button,
+.ds-segmented > a {
   height: 36px;
   padding: 8px 16px;
   border: 0;
@@ -143,18 +133,24 @@ html[data-icons="legacy"] .brand-logo-legacy {
   line-height: 20px;
   font-weight: 400;
   white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
-.ds-segmented > button:hover {
+.ds-segmented > button:hover,
+.ds-segmented > a:hover {
   color: var(--color-text-primary);
   background-color: var(--color-bg-subtle);
 }
-.ds-segmented > button.is-active {
+.ds-segmented > button.is-active,
+.ds-segmented > a.is-active {
   background-color: var(--color-bg-brand);
   color: var(--color-text-on-brand);
 }
-.ds-segmented > button:focus-visible {
+.ds-segmented > button:focus-visible,
+.ds-segmented > a:focus-visible {
   outline: 2px solid var(--color-border-brand);
   outline-offset: 2px;
 }
