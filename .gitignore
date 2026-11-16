@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Local notes with credentials - never commit
+poolar_links.rtf
+
+# Dependencies / build output
+node_modules/
+dist/
