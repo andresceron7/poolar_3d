@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Prototype controls (header chip + settings panel)
+   --------------------------------------------------------------------------
+   Review-only UI. Built from DS parts:
+   - Chip  → DS "Badges & Tags", size Small, neutral (22px, 12px SemiBold)
+   - Panel → DS card surface (border subtle, radius 12, shadow lg)
+   - Options → DS "Segmented Switcher" (44px pill track, 36px segments,
+               active segment = brand orange)
+   ========================================================================== */
+
+/* ---- Brand logo: DS wordmark vs. legacy mark (follows the icon set) ---- */
+.brand-logo-ds {
+  display: block;
+  height: 20px;
+  width: auto;
+}
+.brand-logo-legacy {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+html[data-icons="legacy"] .brand-logo-ds {
+  display: none;
+}
+html[data-icons="legacy"] .brand-logo-legacy {
+  display: inline-flex;
+}
+
+/* ---- Chip ---------------------------------------------------------------- */
+.proto-menu {
+  position: relative;
+  margin-left: 4px;
+}
+
+.proto-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 2px 6px 2px 8px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.proto-chip:hover,
+.proto-menu.is-open .proto-chip {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-default);
+  background-color: var(--color-bg-surface);
+}
+.proto-chip:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+}
+.proto-chip .icon {
+  width: 14px;
+  height: 14px;
+}
+.proto-chip-chevron {
+  transition: transform 0.15s ease;
+}
+.proto-menu.is-open .proto-chip-chevron {
+  transform: rotate(180deg);
+}
+
+/* ---- Panel ---------------------------------------------------------------- */
+.proto-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
+}
+.proto-panel[hidden] {
+  display: none;
+}
+
+.proto-panel-title {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.proto-panel-hint,
+.proto-field-note {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.proto-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.proto-field-label {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+.proto-reset {
+  align-self: flex-start;
+}
+
+/* ---- DS Segmented Switcher ------------------------------------------------ */
+.ds-segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  height: 44px;
+  padding: 4px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+}
+.ds-segmented > button {
+  height: 36px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ds-segmented > button:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-subtle);
+}
+.ds-segmented > button.is-active {
+  background-color: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+}
+.ds-segmented > button:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+}

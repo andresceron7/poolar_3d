@@ -1,274 +1,39 @@
-// Poolarserver — 3D-Viewer V2 (Three.js Interactive 3D BIM Prototype)
+/**
+ * 3D Viewer V2 — interactive Three.js BIM prototype.
+ *
+ * Builds a procedural multi-storey building, and wires the viewer UI:
+ * toolbar tools (select, x-ray, measure, section, grid, view cube, ortho),
+ * saved/standard views, the structure tree (left) and the inspector
+ * (object, filter, BCF) on the right.
+ *
+ * All data is mock data from ./data/sample-project.js.
+ */
 import * as THREE from 'three';
+import {
+  IFC_CLASS_COUNTS,
+  STOREY_DEFS,
+  SAMPLE_OBJECTS,
+  BCF_ISSUES as BCF_ISSUE_DATA,
+  BCF_STATUSES,
+  DISCIPLINE_COUNTS,
+  DEFAULT_SAVED_VIEWS,
+} from './data/sample-project.js';
+import { iconMarkup } from './icons.js';
+import { getRoleLabel, onSettingChange } from './prototype-controls.js';
 
-const IFC_CLASS_COUNTS = {
-  IfcBuildingElementProxy: 1392,
-  IfcColumn: 349,
-  IfcCovering: 602,
-  IfcDoor: 440,
-  IfcFlowTerminal: 378,
-  IfcFurnishingElement: 201,
-  IfcMember: 7122,
-  IfcPlate: 2211,
-  IfcRailing: 89,
-  IfcSlab: 24,
-  IfcStair: 30,
-  IfcWall: 158,
-  IfcWallStandardCase: 1282,
-  IfcWindow: 131,
-};
+/** Working copy of the BCF issues (the demo mutates status and comments). */
+const BCF_ISSUES = BCF_ISSUE_DATA.map((iss) => ({
+  ...iss,
+  comments: [...iss.comments],
+  pos3D: new THREE.Vector3(...iss.pos3D),
+}));
 
-const STOREY_DEFS = [
-  { key: 'Level 1', label: 'IfcBuildingStorey/Level 1', elev: '+0,00 m', y: 0, h: 3.4 },
-  { key: 'Level 2', label: 'IfcBuildingStorey/Level 2', elev: '+6,00 m', y: 3.4, h: 3.2 },
-  { key: 'Level 3', label: 'IfcBuildingStorey/Level 3', elev: '+11,00 m', y: 6.6, h: 3.0 },
-  { key: 'Level 4', label: 'IfcBuildingStorey/Level 4', elev: '+16,00 m', y: 9.6, h: 3.0 },
-  { key: 'Level 5', label: 'IfcBuildingStorey/Level 5', elev: '+21,00 m', y: 12.6, h: 3.0 },
-  { key: 'Level 6', label: 'IfcBuildingStorey/Level 6', elev: '+26,00 m', y: 15.6, h: 3.0 },
-  { key: 'Level 7A', label: 'IfcBuildingStorey/Level 7A', elev: '+31,00 m', y: 18.6, h: 2.6 },
-  { key: 'Level 7', label: 'IfcBuildingStorey/Level 7', elev: '+34,00 m', y: 21.2, h: 2.2 },
-];
+/** Read a design token (CSS custom property) from :root. */
+function cssVar(name, fallback) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
 
-const SAMPLE_OBJECTS = {
-  'wall-301': {
-    id: 'wall-301',
-    ifcClass: 'IfcWallStandardCase',
-    name: 'Außenwand STB 240 mm · Nordfassade',
-    globalId: '2O2Fr$t4X7Zf8NOew3FLOH',
-    tag: 'AW-STB-301',
-    model: 'Architektur',
-    storey: 'IfcBuildingStorey/Level 3',
-    elevation: '+11,00 m',
-    material: 'Stahlbeton C30/37 · WDVS 160 mm',
-    psetName: 'Pset_WallCommon',
-    pset: {
-      Reference: 'AW-240-WDVS',
-      LoadBearing: 'Ja (Tragend)',
-      IsExternal: 'Ja (Außenbauteil)',
-      FireRating: 'REI 90',
-      AcousticRating: '54 dB',
-      ThermalTransmittance: '0,18 W/(m²·K)',
-    },
-    quantities: {
-      Length: '18,40 m',
-      Height: '3,00 m',
-      Width: '0,40 m',
-      NetSideArea: '48,20 m²',
-      NetVolume: '19,28 m³',
-    },
-  },
-  'stair-601': {
-    id: 'stair-601',
-    ifcClass: 'IfcStair',
-    name: 'Haupttreppe Treppenhaus Kern B',
-    globalId: '3K9Lm$p2A1Qx7VRst9BMN2',
-    tag: 'TR-KERN-B-04',
-    model: 'Architektur',
-    storey: 'IfcBuildingStorey/Level 4',
-    elevation: '+16,00 m',
-    material: 'Stahlbetonfertigteil C35/45',
-    psetName: 'Pset_StairCommon',
-    pset: {
-      Reference: 'TR-2L-18STG',
-      NumberOfRiser: '18',
-      NumberOfTreads: '17',
-      RiserHeight: '176 mm',
-      TreadLength: '280 mm',
-      FireRating: 'R 90',
-      BCF_Issue: '#000006 · Treppe nicht im Treppenhaus',
-    },
-    quantities: {
-      Width: '1,35 m',
-      GrossVolume: '3,45 m³',
-      NetWeight: '8,62 t',
-    },
-  },
-  'col-204': {
-    id: 'col-204',
-    ifcClass: 'IfcColumn',
-    name: 'Stahlbetonstütze C40/50 · Achse D-04',
-    globalId: '1H7Jk$w9Z4Pl2MNop8QRS5',
-    tag: 'ST-D04-L2',
-    model: 'Architektur',
-    storey: 'IfcBuildingStorey/Level 2',
-    elevation: '+6,00 m',
-    material: 'Stahlbeton C40/50 (BSt 500 S)',
-    psetName: 'Pset_ColumnCommon',
-    pset: {
-      Reference: 'ST-450x450',
-      LoadBearing: 'Ja (Tragend)',
-      IsExternal: 'Nein',
-      FireRating: 'R 120',
-      Slope: '0,00°',
-    },
-    quantities: {
-      CrossSection: '450 × 450 mm',
-      Length: '3,40 m',
-      NetVolume: '0,97 m³',
-      OuterSurfaceArea: '8,64 m²',
-    },
-  },
-  'win-512': {
-    id: 'win-512',
-    ifcClass: 'IfcWindow',
-    name: 'Pfosten-Riegel-Fassade PR-320 · West',
-    globalId: '0F4Gh$r6Y8Tk5BCde3VWX9',
-    tag: 'FE-PR-512',
-    model: 'Architektur',
-    storey: 'IfcBuildingStorey/Level 5',
-    elevation: '+21,00 m',
-    material: 'Aluminium thermisch getrennt · 3-fach Isolierglas',
-    psetName: 'Pset_WindowCommon',
-    pset: {
-      Reference: 'PR-320-3SG',
-      IsExternal: 'Ja (Außenbauteil)',
-      ThermalTransmittance: '0,72 W/(m²·K)',
-      AcousticRating: '42 dB',
-      GlazingAreaFraction: '0,84',
-    },
-    quantities: {
-      Width: '12,00 m',
-      Height: '3,00 m',
-      Area: '36,00 m²',
-    },
-  },
-};
-
-const BCF_ISSUES = [
-  {
-    id: '000006',
-    status: 'offen',
-    title: 'Treppe nicht im Treppenhaus',
-    subtitle: 'Frist 28.08.2026',
-    company: 'Architekt GmbH',
-    discipline: '733 Objektplanung / Architektur / GP',
-    dueDate: '28.08.2026',
-    priority: 'Hoch',
-    author: 'intern-selfservice-demo',
-    createdAt: '14.10.2025',
-    elementId: 'stair-601',
-    pos3D: new THREE.Vector3(-4, 12.5, -2),
-    camSpherical: { theta: -0.65, phi: 1.05, radius: 52 },
-    description:
-      'Im Geschoss Level 4 (+16,00 m) liegt der Treppenlauf Kern B um 1,45 m außerhalb der Treppenhauswand-Öffnung. Bitte Lage im Architekturmodell mit der Deckenaussparung abstimmen.',
-    comments: [
-      {
-        author: 'Poolarserver GmbH',
-        date: '15.10.2025 · 09:42',
-        text: 'Kollision mit Deckenplatte IfcSlab Level 4 bestätigt. Bitte bis zum nächsten Planer Jour fixe korrigieren.',
-      },
-    ],
-  },
-  {
-    id: '000005',
-    status: 'offen',
-    title: 'Geschossebene nicht dargestellt',
-    subtitle: 'Invalid | Architekt GmbH | 733 Objektplanung / Architektur / GP · Frist 18.10.2025',
-    company: 'Architekt GmbH',
-    discipline: '733 Objektplanung / Architektur / GP',
-    dueDate: '18.10.2025',
-    priority: 'Mittel',
-    author: 'BIM-Koordination',
-    createdAt: '02.10.2025',
-    elementId: 'wall-301',
-    pos3D: new THREE.Vector3(-12, 9.5, 6),
-    description:
-      'Die Geschossreferenzhöhe bei Level 3 weicht in den Fassadenbauteilen um +12 cm von der Rohbauoberkante ab.',
-    comments: [
-      {
-        author: 'Architekt GmbH',
-        date: '05.10.2025 · 14:15',
-        text: 'Wird im nächsten IFC-Export bereinigt (Bezugshöhe OKFF statt OKRD).',
-      },
-    ],
-  },
-  {
-    id: '000004',
-    status: 'offen',
-    title: 'Stützenanschluss Geschossübergang',
-    subtitle: 'Invalid | Architekt GmbH | 733 Objektplanung / Architektur / GP · Frist 15.10.2025',
-    company: 'Architekt GmbH',
-    discipline: '733 Objektplanung / Architektur / GP',
-    dueDate: '15.10.2025',
-    priority: 'Hoch',
-    author: 'Tragwerksplaner GmbH',
-    createdAt: '29.09.2025',
-    elementId: 'col-204',
-    pos3D: new THREE.Vector3(-5, 3.2, 13),
-    description:
-      'Stahlbetonstütze Achse D-04 (Level 2) durchdringt die Unterdecke ohne ausgewiesenen Stützenkopf / Brandschutzbekleidung.',
-    comments: [],
-  },
-  {
-    id: '000003',
-    status: 'offen',
-    title: 'Abstände Luftschächte zu Tragwerk – Brandschutz prüfen',
-    subtitle: 'Tragwerksplaner GmbH | 741 Tragwerksplanung · Frist 15.10.2025',
-    company: 'Tragwerksplaner GmbH',
-    discipline: '741 Tragwerksplanung',
-    dueDate: '15.10.2025',
-    priority: 'Hoch',
-    author: 'HKLS Planungsbüro GmbH',
-    createdAt: '28.09.2025',
-    elementId: 'wall-301',
-    pos3D: new THREE.Vector3(10, 14.0, -3),
-    description:
-      'Mindestabstand zwischen Hauptlüftungskanal und Unterzug Achse B-06 beträgt aktuell nur 35 mm (erforderlich: 90 mm für Brandschutzklappe).',
-    comments: [],
-  },
-  {
-    id: '000002',
-    status: 'offen',
-    title: 'Lüftungsführung mit Sprinklerierung abgleichen',
-    subtitle: 'HKLS Planungsbüro GmbH | 742.1 HKLS Planung · Frist 22.10.2025',
-    company: 'HKLS Planungsbüro GmbH',
-    discipline: '742.1 HKLS Planung',
-    dueDate: '22.10.2025',
-    priority: 'Mittel',
-    author: 'BIM-Koordination',
-    createdAt: '24.09.2025',
-    elementId: 'win-512',
-    pos3D: new THREE.Vector3(6, 16.5, 8),
-    description:
-      'Im Flurbereich Level 5 kreuzen die Sprinkler-Hauptleitungen die geplanten Zu- und Ablufttrassen.',
-    comments: [],
-  },
-  {
-    id: '000001',
-    status: 'in Arbeit',
-    title: 'Abstimmung Luftauslässe Flachdach mit Solarplanung',
-    subtitle: 'HKLS Planungsbüro GmbH | 742.1 HKLS Planung · Frist 04.10.2025',
-    company: 'HKLS Planungsbüro GmbH',
-    discipline: '742.1 HKLS Planung',
-    dueDate: '04.10.2025',
-    priority: 'Niedrig',
-    author: 'Elektroplanung',
-    createdAt: '19.09.2025',
-    elementId: 'win-512',
-    pos3D: new THREE.Vector3(-2, 22.0, -5),
-    description:
-      'Fortluft-Dachhauben auf Level 7 (+34,00 m) verschatten zwei Modulreihen der PV-Aufständerung. Position um 1,80 m nach Norden verschieben.',
-    comments: [
-      {
-        author: 'HKLS Planungsbüro GmbH',
-        date: '26.09.2025 · 11:20',
-        text: 'Trassenverschiebung ist in Arbeit, revidiertes Fachmodell Lüftung folgt.',
-      },
-    ],
-  },
-];
-
-const DISCIPLINE_COUNTS = {
-  Architektur: 14409,
-  Lüftung: 1840,
-  Elektro: 920,
-  Sanitär: 2410,
-  Tragwerk: 1150,
-  Sprinkler: 1310,
-  Brandmelder: 640,
-};
-
-function initViewerV2() {
+export function initViewer() {
   // ---------------------------------------------------------------------------
   // 1. Application State
   // ---------------------------------------------------------------------------
@@ -287,13 +52,9 @@ function initViewerV2() {
     measurePoints3D: [],
     sectionMode: false,
     sectionHeight: 38,
-    savedViews: [
-      { name: 'Gesamtmodell Süd-Ost', theta: 0.58, phi: 1.12, radius: 105, target: [1, 8, 0] },
-      { name: 'Fassade Süd-West', theta: -0.62, phi: 1.12, radius: 95, target: [1, 8, 0] },
-    ],
+    savedViews: DEFAULT_SAVED_VIEWS.map((v) => ({ ...v })),
     savedFilters: [],
-    loadedModels: new Set(['Architektur']),
-    role: 'BCF: Admin',
+    loadedModels: new Set(['Architecture']),
   };
 
   // ---------------------------------------------------------------------------
@@ -303,11 +64,11 @@ function initViewerV2() {
   const modelStage = document.getElementById('v2ModelStage');
   const bcfPinsLayer = document.getElementById('v2BcfPinsLayer');
   const measureSvg = document.getElementById('v2MeasureSvg');
-  const viewCubeNav = document.querySelector('[aria-label="Ansichtswürfel-Navigation"]');
+  const viewCubeNav = document.getElementById('v2ViewCube');
   const viewCubeInner = viewCubeNav ? viewCubeNav.querySelector('[style*="matrix3d"]') : null;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf4f6f9);
+  scene.background = new THREE.Color(cssVar('--scene-background', '#f4f5f6'));
 
   let renderer = null;
   try {
@@ -324,7 +85,7 @@ function initViewerV2() {
     console.warn('WebGLRenderer unavailable, running in fallback mode:', err);
   }
 
-  // Clipping plane for Schnittbox (Z-height in BIM = Y-axis in Three.js)
+  // Clipping plane for the section box (Z-height in BIM = Y-axis in Three.js)
   const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 40);
 
   // Cameras (Perspective & Orthographic)
@@ -394,9 +155,34 @@ function initViewerV2() {
   scene.add(fillLight);
 
   // Ground Grid & Shadow Receiver
-  const gridHelper = new THREE.GridHelper(160, 40, 0xcbd5e1, 0xe2e8f0);
-  gridHelper.position.y = -0.02;
+  let gridHelper = createGrid();
   scene.add(gridHelper);
+
+  function createGrid() {
+    const grid = new THREE.GridHelper(
+      160,
+      40,
+      cssVar('--scene-grid-major', '#d8d8d8'),
+      cssVar('--scene-grid-minor', '#ebebeb')
+    );
+    grid.position.y = -0.02;
+    return grid;
+  }
+
+  /** Re-read scene colours from the design tokens (called when the palette changes). */
+  function applySceneTheme() {
+    scene.background = new THREE.Color(cssVar('--scene-background', '#f4f5f6'));
+    const visible = gridHelper.visible;
+    scene.remove(gridHelper);
+    gridHelper.geometry.dispose();
+    gridHelper.material.dispose();
+    gridHelper = createGrid();
+    gridHelper.visible = visible;
+    scene.add(gridHelper);
+  }
+  onSettingChange((key) => {
+    if (key === 'palette') applySceneTheme();
+  });
 
   const groundPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(160, 160),
@@ -460,8 +246,8 @@ function initViewerV2() {
     railing: makeBimMat(0x64748b, { roughness: 0.4, metalness: 0.4 }),
     hvac: makeBimMat(0x0284c7, { roughness: 0.35, metalness: 0.3 }),
     sprinkler: makeBimMat(0xe11d48, { roughness: 0.4 }),
-    elektro: makeBimMat(0xd97706, { roughness: 0.4 }),
-    sanitaer: makeBimMat(0x10b981, { roughness: 0.4 }),
+    electrical: makeBimMat(0xd97706, { roughness: 0.4 }),
+    plumbing: makeBimMat(0x10b981, { roughness: 0.4 }),
   };
 
   let elementSeq = 100;
@@ -480,13 +266,13 @@ function initViewerV2() {
     mesh.userData = {
       id: meta.id || `ifc-${elementSeq}`,
       ifcClass: meta.ifcClass || 'IfcWallStandardCase',
-      name: meta.name || `${meta.ifcClass || 'Bauteil'} #${elementSeq}`,
+      name: meta.name || `${meta.ifcClass || 'Element'} #${elementSeq}`,
       globalId: meta.globalId || `2O2Fr$t4X7Zf8NOew3${elementSeq}`,
       tag: meta.tag || `BT-${elementSeq}`,
-      model: meta.model || 'Architektur',
+      model: meta.model || 'Architecture',
       storey: meta.storey || 'IfcBuildingStorey/Level 1',
-      elevation: meta.elevation || '+0,00 m',
-      material: meta.material || 'Stahlbeton C30/37 · DIN EN 206',
+      elevation: meta.elevation || '+0.00 m',
+      material: meta.material || 'Reinforced concrete C30/37 · DIN EN 206',
       dims: { w: w.toFixed(2), h: h.toFixed(2), d: d.toFixed(2) },
       baseColor: mat.color.getHex(),
       baseOpacity: mat.opacity,
@@ -515,38 +301,38 @@ function initViewerV2() {
       // Main podium floor slab
       addBimBox(grp, 34, slabH, 26, 0, y, 0, MATS.slab, {
         ifcClass: 'IfcSlab',
-        name: `Geschossdecke STB 280 mm · ${st.key}`,
+        name: `Floor slab RC 280 mm · ${st.key}`,
         storey: st.label,
         elevation: st.elev,
-        material: 'Stahlbeton C30/37 · 280 mm',
+        material: 'Reinforced concrete C30/37 · 280 mm',
       });
 
       // West & South Terracotta Brick Facade Walls
       addBimBox(grp, 1.2, wallH, 25.6, -16.4, y + slabH, 0, MATS.brickWall, {
         id: idx === 1 ? 'wall-301' : undefined,
         ifcClass: 'IfcWallStandardCase',
-        name: `Klinkerfassade Westflügel · ${st.key}`,
+        name: `Clinker facade west wing · ${st.key}`,
         storey: st.label,
         elevation: st.elev,
         material: 'Klinkermauerwerk rot · WDVS 160 mm',
       });
       addBimBox(grp, 33.6, wallH, 1.2, 0, y + slabH, 12.4, MATS.brickWall, {
         ifcClass: 'IfcWallStandardCase',
-        name: `Klinkerfassade Südflügel · ${st.key}`,
+        name: `Clinker facade south wing · ${st.key}`,
         storey: st.label,
         elevation: st.elev,
         material: 'Klinkermauerwerk rot · WDVS 160 mm',
       });
       addBimBox(grp, 33.6, wallH, 1.2, 0, y + slabH, -12.4, MATS.brickWall, {
         ifcClass: 'IfcWallStandardCase',
-        name: `Klinkerfassade Nordflügel · ${st.key}`,
+        name: `Clinker facade north wing · ${st.key}`,
         storey: st.label,
         elevation: st.elev,
         material: 'Klinkermauerwerk rot · WDVS 160 mm',
       });
       addBimBox(grp, 1.2, wallH, 25.6, 16.4, y + slabH, 0, MATS.brickWall, {
         ifcClass: 'IfcWallStandardCase',
-        name: `Klinkerfassade Ostflügel · ${st.key}`,
+        name: `Clinker facade east wing · ${st.key}`,
         storey: st.label,
         elevation: st.elev,
         material: 'Klinkermauerwerk rot · WDVS 160 mm',
@@ -556,7 +342,7 @@ function initViewerV2() {
       for (let wx = -12; wx <= 12; wx += 4) {
         addBimBox(grp, 2.2, wallH * 0.62, 1.35, wx, y + slabH + 0.65, 12.4, MATS.glass, {
           ifcClass: 'IfcWindow',
-          name: `Lochfenster Alu 3-fach · ${st.key}`,
+          name: `Punched window, aluminium triple-glazed · ${st.key}`,
           storey: st.label,
           elevation: st.elev,
           material: 'Aluminium-Fensterelement 3-fach Verglasung',
@@ -565,7 +351,7 @@ function initViewerV2() {
       for (let wz = -9; wz <= 9; wz += 3.6) {
         addBimBox(grp, 1.35, wallH * 0.62, 2.0, -16.4, y + slabH + 0.65, wz, MATS.glass, {
           ifcClass: 'IfcWindow',
-          name: `Lochfenster West · ${st.key}`,
+          name: `Punched window west · ${st.key}`,
           storey: st.label,
           elevation: st.elev,
           material: 'Aluminium-Fensterelement 3-fach Verglasung',
@@ -576,7 +362,7 @@ function initViewerV2() {
       if (idx === 0) {
         addBimBox(grp, 8.5, 0.35, 4.5, -5.5, y + h - 0.2, 14.5, MATS.upperWall, {
           ifcClass: 'IfcSlab',
-          name: 'Vordach Haupteingang Süd',
+          name: 'Canopy, main entrance south',
           storey: st.label,
           elevation: st.elev,
         });
@@ -584,28 +370,28 @@ function initViewerV2() {
           addBimBox(grp, 0.55, h, 0.55, cx, y, 16.2, MATS.column, {
             id: ci === 1 ? 'col-204' : undefined,
             ifcClass: 'IfcColumn',
-            name: `Stahlbetonstütze C40/50 · Achse D-0${ci + 3}`,
+            name: `RC column C40/50 · Axis D-0${ci + 3}`,
             storey: st.label,
             elevation: st.elev,
-            material: 'Stahlbeton C40/50 (BSt 500 S)',
+            material: 'Reinforced concrete C40/50 (BSt 500 S)',
           });
         });
       }
     }
 
-    // 2. Green Roof Terrace on Level 3 (+11,00 m) over West Podium
+    // 2. Green Roof Terrace on Level 3 (+11.00 m) over West Podium
     if (idx === 2) {
       addBimBox(grp, 10.5, 0.32, 18.0, -11.2, y, -2.0, MATS.greenRoof, {
         ifcClass: 'IfcCovering',
-        name: 'Dachbegrünung Intensiv · Terrasse Level 3',
+        name: 'Intensive green roof · Terrace Level 3',
         storey: st.label,
         elevation: st.elev,
-        material: 'Extensiv-/Intensivsubstrat · Begrünung',
+        material: 'Extensive/intensive substrate · planting',
       });
       // Parapet Railing around Green Terrace
       addBimBox(grp, 0.25, 1.1, 18.0, -16.3, y + 0.32, -2.0, MATS.railing, {
         ifcClass: 'IfcRailing',
-        name: 'Brüstungsgeländer Dachterrasse West',
+        name: 'Parapet railing, roof terrace west',
         storey: st.label,
         elevation: st.elev,
       });
@@ -616,7 +402,7 @@ function initViewerV2() {
       // Main Spine Slab & Glazed Atrium Facade
       addBimBox(grp, 10.0, slabH, 24.0, -3.5, y, 0, MATS.slab, {
         ifcClass: 'IfcSlab',
-        name: `Geschossdecke Hauptriegel · ${st.key}`,
+        name: `Floor slab main wing · ${st.key}`,
         storey: st.label,
         elevation: st.elev,
       });
@@ -625,15 +411,15 @@ function initViewerV2() {
       addBimBox(grp, 0.45, wallH, 10.0, -8.3, y + slabH, 6.5, MATS.glass, {
         id: idx === 4 ? 'win-512' : undefined,
         ifcClass: 'IfcWindow',
-        name: `Pfosten-Riegel-Fassade Atrium · ${st.key}`,
+        name: `Curtain wall atrium · ${st.key}`,
         storey: st.label,
         elevation: st.elev,
-        material: 'Aluminium Pfosten-Riegel · 3-fach Sonnenschutzglas',
+        material: 'Aluminium curtain wall · triple solar-control glazing',
       });
       addBimBox(grp, 0.6, wallH, 13.5, -8.3, y + slabH, -5.2, MATS.upperWall, {
         id: idx === 2 ? 'wall-301' : undefined,
         ifcClass: 'IfcWallStandardCase',
-        name: `Außenwand STB 240 mm · Westriegel ${st.key}`,
+        name: `Exterior wall RC 240 mm · West wing ${st.key}`,
         storey: st.label,
         elevation: st.elev,
       });
@@ -642,10 +428,10 @@ function initViewerV2() {
       addBimBox(grp, 3.2, wallH, 4.4, -3.5, y + slabH, -1.5, MATS.stair, {
         id: idx === 3 ? 'stair-601' : undefined,
         ifcClass: 'IfcStair',
-        name: `Haupttreppe Treppenhaus Kern B · ${st.key}`,
+        name: `Main stair, stairwell core B · ${st.key}`,
         storey: st.label,
         elevation: st.elev,
-        material: 'Stahlbetonfertigteil C35/45',
+        material: 'Precast reinforced concrete C35/45',
       });
 
       // Three Parallel East Fingers / Wings (South Wing z=8.5, Mid Wing z=0, North Wing z=-8.5)
@@ -654,14 +440,14 @@ function initViewerV2() {
         if (idx === 5 && wi === 0) return; // Stepped terrace on South wing at Level 6
         addBimBox(grp, 16.5, slabH, 5.6, 8.0, y, wz, MATS.slab, {
           ifcClass: 'IfcSlab',
-          name: `Deckenplatte Ostflügel ${wi + 1} · ${st.key}`,
+          name: `Floor slab east wing ${wi + 1} · ${st.key}`,
           storey: st.label,
           elevation: st.elev,
         });
         // Spandrel wall + continuous ribbon window
         addBimBox(grp, 16.4, wallH * 0.42, 5.5, 8.0, y + slabH, wz, MATS.wingWall, {
           ifcClass: 'IfcWallStandardCase',
-          name: `Brüstungsband Ostflügel ${wi + 1} · ${st.key}`,
+          name: `Spandrel band east wing ${wi + 1} · ${st.key}`,
           storey: st.label,
           elevation: st.elev,
         });
@@ -676,7 +462,7 @@ function initViewerV2() {
           MATS.glass,
           {
             ifcClass: 'IfcWindow',
-            name: `Fensterband Ostflügel ${wi + 1} · ${st.key}`,
+            name: `Ribbon window east wing ${wi + 1} · ${st.key}`,
             storey: st.label,
             elevation: st.elev,
           }
@@ -688,13 +474,13 @@ function initViewerV2() {
     if (idx === 6) {
       addBimBox(grp, 9.5, slabH, 22.0, -3.5, y, -1.0, MATS.slab, {
         ifcClass: 'IfcSlab',
-        name: 'Technikgeschoss Decke · Level 7A',
+        name: 'Plant floor slab · Level 7A',
         storey: st.label,
         elevation: st.elev,
       });
       addBimBox(grp, 9.2, wallH, 21.6, -3.5, y + slabH, -1.0, MATS.upperWall, {
         ifcClass: 'IfcWallStandardCase',
-        name: 'Fassade Technikzentrale · Level 7A',
+        name: 'Plant room facade · Level 7A',
         storey: st.label,
         elevation: st.elev,
       });
@@ -704,40 +490,40 @@ function initViewerV2() {
       // Main Roof Slab & Helipad Deck
       addBimBox(grp, 9.5, 0.35, 22.0, -3.5, y, -1.0, MATS.slab, {
         ifcClass: 'IfcSlab',
-        name: 'Flachdach Hauptriegel · Level 7',
+        name: 'Flat roof main wing · Level 7',
         storey: st.label,
         elevation: st.elev,
       });
       addBimBox(grp, 7.2, 0.25, 7.2, -3.5, y + 0.35, -3.0, MATS.helipad, {
         ifcClass: 'IfcSlab',
-        name: 'Hubschrauberlandeplatz · Helipad H1',
+        name: 'Helipad H1',
         storey: st.label,
         elevation: st.elev,
       });
       // Helicopter Proxy on Helipad (matches snapshot!)
       addBimBox(grp, 2.2, 0.85, 1.1, -3.5, y + 0.6, -3.0, MATS.heliBlue, {
         ifcClass: 'IfcBuildingElementProxy',
-        name: 'Rettungshubschrauber (Proxy-Referenzmodell)',
+        name: 'Rescue helicopter (proxy reference model)',
         storey: st.label,
         elevation: st.elev,
       });
       addBimBox(grp, 4.4, 0.08, 0.25, -3.5, y + 1.5, -3.0, MATS.heliYellow, {
         ifcClass: 'IfcBuildingElementProxy',
-        name: 'Hauptrotor Rettungshubschrauber',
+        name: 'Rescue helicopter main rotor',
         storey: st.label,
         elevation: st.elev,
       });
     }
   });
 
-  // Create MEP Discipline Groups (Initially hidden until loaded in Struktur tree)
+  // Create MEP discipline groups (hidden until loaded from the structure tree)
   const mepSpecs = [
-    { name: 'Lüftung', mat: MATS.hvac, zOff: -1.5, yOff: 14.5 },
-    { name: 'Elektro', mat: MATS.elektro, zOff: 2.0, yOff: 11.5 },
-    { name: 'Sanitär', mat: MATS.sanitaer, zOff: -4.5, yOff: 8.5 },
-    { name: 'Tragwerk', mat: MATS.column, zOff: 0, yOff: 5.5 },
+    { name: 'Ventilation', mat: MATS.hvac, zOff: -1.5, yOff: 14.5 },
+    { name: 'Electrical', mat: MATS.electrical, zOff: 2.0, yOff: 11.5 },
+    { name: 'Plumbing', mat: MATS.plumbing, zOff: -4.5, yOff: 8.5 },
+    { name: 'Structural', mat: MATS.column, zOff: 0, yOff: 5.5 },
     { name: 'Sprinkler', mat: MATS.sprinkler, zOff: 4.5, yOff: 17.5 },
-    { name: 'Brandmelder', mat: MATS.sprinkler, zOff: -6.5, yOff: 20.0 },
+    { name: 'Fire alarm', mat: MATS.sprinkler, zOff: -6.5, yOff: 20.0 },
   ];
 
   mepSpecs.forEach((sp) => {
@@ -749,11 +535,11 @@ function initViewerV2() {
     for (let i = -10; i <= 10; i += 5) {
       addBimBox(dGrp, 22, 0.45, 0.65, 2, sp.yOff, i * 0.8 + sp.zOff * 0.3, sp.mat, {
         ifcClass: 'IfcFlowTerminal',
-        name: `${sp.name} Haupttrasse Strang ${i + 15}`,
+        name: `${sp.name} main run, line ${i + 15}`,
         model: sp.name,
         storey: 'IfcBuildingStorey/Level 4',
-        elevation: '+16,00 m',
-        material: `${sp.name} Systemleitung verzinkt`,
+        elevation: '+16.00 m',
+        material: `${sp.name} galvanized system line`,
       });
     }
   });
@@ -809,7 +595,7 @@ function initViewerV2() {
     BCF_ISSUES.forEach((iss, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `v2-bcf-pin ${iss.status === 'in Arbeit' ? 'in-progress' : ''}`;
+      btn.className = `v2-bcf-pin ${iss.status === 'in-progress' ? 'in-progress' : ''}`;
       btn.dataset.bcfId = iss.id;
       btn.title = `BCF #${iss.id} · ${iss.title}`;
       btn.textContent = String(6 - idx);
@@ -848,21 +634,21 @@ function initViewerV2() {
         measureSvg.innerHTML = '';
       } else if (state.measurePoints3D.length === 1) {
         const p1 = projectTo2D(state.measurePoints3D[0]);
-        measureSvg.innerHTML = `<circle cx="${p1.x}" cy="${p1.y}" r="5" fill="#FE4D02" stroke="#FFFFFF" stroke-width="2" />`;
+        measureSvg.innerHTML = `<circle class="v2-measure-point" cx="${p1.x}" cy="${p1.y}" r="5" />`;
       } else {
         const [v1, v2] = state.measurePoints3D;
         const p1 = projectTo2D(v1);
         const p2 = projectTo2D(v2);
-        const dist = v1.distanceTo(v2).toFixed(2).replace('.', ',');
+        const dist = v1.distanceTo(v2).toFixed(2);
         const mx = (p1.x + p2.x) / 2;
         const my = (p1.y + p2.y) / 2;
         measureSvg.innerHTML = `
-          <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#FE4D02" stroke-width="2.2" stroke-dasharray="5,3" />
-          <circle cx="${p1.x}" cy="${p1.y}" r="5" fill="#FE4D02" stroke="#FFFFFF" stroke-width="2" />
-          <circle cx="${p2.x}" cy="${p2.y}" r="5" fill="#FE4D02" stroke="#FFFFFF" stroke-width="2" />
+          <line class="v2-measure-line" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" />
+          <circle class="v2-measure-point" cx="${p1.x}" cy="${p1.y}" r="5" />
+          <circle class="v2-measure-point" cx="${p2.x}" cy="${p2.y}" r="5" />
           <g transform="translate(0, -12)">
-            <rect x="${mx - 34}" y="${my - 11}" width="68" height="22" rx="4" fill="#121726" />
-            <text x="${mx}" y="${my + 1}" fill="#FFFFFF" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="middle">${dist} m</text>
+            <rect class="v2-measure-label-bg" x="${mx - 34}" y="${my - 11}" width="68" height="22" rx="4" />
+            <text class="v2-measure-label" x="${mx}" y="${my + 1}" text-anchor="middle" dominant-baseline="middle">${dist} m</text>
           </g>
         `;
       }
@@ -973,13 +759,12 @@ function initViewerV2() {
         const measureStatus = document.getElementById('v2MeasureStatus');
         if (measureStatus) {
           if (state.measurePoints3D.length === 1) {
-            measureStatus.textContent = '1. Punkt gesetzt – klicke 2. Punkt am Modell an';
+            measureStatus.textContent = 'Point 1 set – click a second point on the model';
           } else {
             const d = state.measurePoints3D[0]
               .distanceTo(state.measurePoints3D[1])
-              .toFixed(2)
-              .replace('.', ',');
-            measureStatus.textContent = `Distanz: ${d} m`;
+              .toFixed(2);
+            measureStatus.textContent = `Distance: ${d} m`;
           }
         }
         updateOverlay2D();
@@ -1032,18 +817,14 @@ function initViewerV2() {
   }
   renderLoop();
 
+  // ---------------------------------------------------------------------------  // 7. Popovers: saved views & keyboard/mouse controls (help)
   // ---------------------------------------------------------------------------
-  // 7. Popovers: Gespeicherte Ansichten & Tastatur- und Maussteuerung (Hilfe)
-  // ---------------------------------------------------------------------------
-  const popperWrappers = Array.from(
-    document.querySelectorAll('[data-radix-popper-content-wrapper]')
-  );
-  const savedViewsPopper = popperWrappers[0] || null;
-  const helpPopper = popperWrappers[1] || null;
+  const savedViewsPopper = document.getElementById('v2SavedViewsPopover');
+  const helpPopper = document.getElementById('v2HelpPopover');
 
-  const btnSavedViews = document.querySelector('button[title="Gespeicherte Ansichten"]');
-  const btnHelp = document.querySelector('button[aria-label="Hilfe"]');
-  const btnStandardViews = document.querySelector('button[title="Standardansichten"]');
+  const btnSavedViews = document.querySelector('[data-tool="saved-views"]');
+  const btnHelp = document.querySelector('[data-tool="help"]');
+  const btnStandardViews = document.querySelector('[data-tool="standard-views"]');
 
   function positionPopper(wrapper, triggerBtn, alignRight = true) {
     if (!wrapper || !triggerBtn) return;
@@ -1091,9 +872,9 @@ function initViewerV2() {
 
   function renderSavedViewsList() {
     if (!savedViewsPopper) return;
-    const listContainer = savedViewsPopper.querySelector('.mt-2');
-    const input = savedViewsPopper.querySelector('input[placeholder*="Aktuelle Ansicht"]');
-    const saveBtn = savedViewsPopper.querySelector('button[title="Speichern"]');
+    const listContainer = document.getElementById('v2SavedViewsList');
+    const input = document.getElementById('v2SavedViewInput');
+    const saveBtn = document.getElementById('v2SavedViewSaveBtn');
 
     if (input && saveBtn && !input.dataset.bound) {
       input.dataset.bound = '1';
@@ -1125,7 +906,7 @@ function initViewerV2() {
         (v, idx) => `
       <div class="group flex items-center justify-between rounded-md px-2 py-1.5 text-[11px] hover:bg-muted cursor-pointer" data-view-idx="${idx}">
         <span class="truncate font-medium text-foreground">${v.name}</span>
-        <button type="button" data-del-view="${idx}" title="Ansicht löschen" class="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground px-1">×</button>
+        <button type="button" data-del-view="${idx}" title="Delete view" aria-label="Delete view" class="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground px-1">×</button>
       </div>`
       )
       .join('');
@@ -1147,23 +928,23 @@ function initViewerV2() {
     });
   }
 
-  // Standardansichten inline expansion
+  // Standard views (inline expansion next to the camera button)
   const STANDARD_ANGLES = {
-    Vorne: { theta: 0, phi: Math.PI / 2 },
-    Hinten: { theta: Math.PI, phi: Math.PI / 2 },
-    Rechts: { theta: Math.PI / 2, phi: Math.PI / 2 },
-    Links: { theta: -Math.PI / 2, phi: Math.PI / 2 },
-    Oben: { theta: 0, phi: 0.08 },
-    Unten: { theta: 0, phi: Math.PI - 0.08 },
+    front: { label: 'Front', theta: 0, phi: Math.PI / 2 },
+    back: { label: 'Back', theta: Math.PI, phi: Math.PI / 2 },
+    right: { label: 'Right', theta: Math.PI / 2, phi: Math.PI / 2 },
+    left: { label: 'Left', theta: -Math.PI / 2, phi: Math.PI / 2 },
+    top: { label: 'Top', theta: 0, phi: 0.08 },
+    bottom: { label: 'Bottom', theta: 0, phi: Math.PI - 0.08 },
   };
 
   if (btnStandardViews) {
     const stdContainer = document.createElement('div');
     stdContainer.className = 'hidden items-center gap-0.5 px-1';
-    stdContainer.innerHTML = Object.keys(STANDARD_ANGLES)
+    stdContainer.innerHTML = Object.entries(STANDARD_ANGLES)
       .map(
-        (label) =>
-          `<button type="button" data-std-view="${label}" class="h-7 rounded px-2 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">${label}</button>`
+        ([key, cfg]) =>
+          `<button type="button" data-std-view="${key}" class="h-7 rounded px-2 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">${cfg.label}</button>`
       )
       .join('');
     btnStandardViews.insertAdjacentElement('afterend', stdContainer);
@@ -1173,7 +954,7 @@ function initViewerV2() {
       const isHidden = stdContainer.classList.contains('hidden');
       stdContainer.classList.toggle('hidden', !isHidden);
       stdContainer.classList.toggle('flex', isHidden);
-      const chev = btnStandardViews.querySelector('.lucide-chevron-right');
+      const chev = btnStandardViews.querySelector('[data-icon="chevron-right"]');
       if (chev) chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
     });
 
@@ -1190,10 +971,10 @@ function initViewerV2() {
     viewCubeNav.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const title = btn.getAttribute('title') || btn.textContent.trim();
-        if (STANDARD_ANGLES[title]) {
-          animateCameraTo(STANDARD_ANGLES[title].theta, STANDARD_ANGLES[title].phi);
-        } else if (title === 'Ecke') {
+        const view = btn.dataset.view;
+        if (STANDARD_ANGLES[view]) {
+          animateCameraTo(STANDARD_ANGLES[view].theta, STANDARD_ANGLES[view].phi);
+        } else if (view === 'corner') {
           animateCameraTo(spherical.theta + Math.PI / 4, 1.05);
         } else {
           animateCameraTo(spherical.theta + Math.PI / 6, 1.15);
@@ -1212,15 +993,16 @@ function initViewerV2() {
   // ---------------------------------------------------------------------------
   // 8. Top 3D Toolbar Buttons
   // ---------------------------------------------------------------------------
-  const btnHome = document.querySelector('button[title="Startansicht"]');
-  const btnSelect = document.querySelector('button[title="Auswählen"]');
-  const btnXray = document.querySelector('button[title="Transparent machen"]');
-  const btnFly = document.querySelector('button[title="Zu Flugmodus wechseln"]');
-  const btnMeasure = document.querySelector('button[title="Messen"]');
-  const btnSection = document.querySelector('button[title="Schnitt"]');
-  const btnGrid = document.querySelector('button[title="Raster"]');
-  const btnViewCube = document.querySelector('button[title="Ansichtswürfel"]');
-  const btnOrtho = document.querySelector('button[title*="Perspektivisch"]');
+  const toolBtn = (name) => document.querySelector(`[data-tool="${name}"]`);
+  const btnHome = toolBtn('home');
+  const btnSelect = toolBtn('select');
+  const btnXray = toolBtn('xray');
+  const btnFly = toolBtn('fly');
+  const btnMeasure = toolBtn('measure');
+  const btnSection = toolBtn('section');
+  const btnGrid = toolBtn('grid');
+  const btnViewCube = toolBtn('viewcube');
+  const btnOrtho = toolBtn('ortho');
 
   const sectionHud = document.getElementById('v2SectionHud');
   const sectionSlider = document.getElementById('v2SectionSlider');
@@ -1247,7 +1029,7 @@ function initViewerV2() {
     state.measurePoints3D = [];
     if (measureSvg) measureSvg.innerHTML = '';
     const measureStatus = document.getElementById('v2MeasureStatus');
-    if (measureStatus) measureStatus.textContent = 'Klicke 2 Punkte am 3D-Modell an';
+    if (measureStatus) measureStatus.textContent = 'Click 2 points on the 3D model';
     setToolbarBtnActive(btnMeasure, false);
     setToolbarBtnActive(btnSelect, true);
     if (measureHud) measureHud.classList.add('hidden');
@@ -1323,7 +1105,7 @@ function initViewerV2() {
     if (sectionPlaneMesh) sectionPlaneMesh.visible = false;
     if (clipPlane) clipPlane.constant = 40;
     if (sectionSlider) sectionSlider.value = '38';
-    if (sectionLabel) sectionLabel.textContent = '+38,00 m';
+    if (sectionLabel) sectionLabel.textContent = '+38.00 m';
   }
 
   function openSectionTool() {
@@ -1364,7 +1146,7 @@ function initViewerV2() {
       sectionPlaneMesh.visible = true;
       sectionPlaneMesh.position.y = yCut;
       if (sectionLabel) {
-        sectionLabel.textContent = `+${meters.toFixed(2).replace('.', ',')} m`;
+        sectionLabel.textContent = `+${meters.toFixed(2)} m`;
       }
     });
   }
@@ -1376,7 +1158,7 @@ function initViewerV2() {
       sectionSlider.value = '38';
       clipPlane.constant = 40;
       if (sectionPlaneMesh) sectionPlaneMesh.position.y = 24.7;
-      if (sectionLabel) sectionLabel.textContent = '+38,00 m';
+      if (sectionLabel) sectionLabel.textContent = '+38.00 m';
     });
   }
 
@@ -1406,38 +1188,23 @@ function initViewerV2() {
   }
 
   // ---------------------------------------------------------------------------
-  // 9. Right Panel Tabs (Objekt, Filter, BCF) & Objekt Inspector
+  // 9. Right panel tabs (Object, Filter, BCF) & object inspector
   // ---------------------------------------------------------------------------
-  const rightAside = document.querySelector('aside.right-0');
-  const tabObjektPanel = document.getElementById('v2TabObjekt');
+  const rightAside = document.getElementById('v2InspectorPanel');
+  const tabObjectPanel = document.getElementById('v2TabObject');
   const tabFilterPanel = document.getElementById('v2TabFilter');
   const tabBcfPanel = document.getElementById('v2TabBcf');
-
-  const rightHeaderBar = rightAside?.querySelector('.ds-tabs-bar') ||
-    rightAside?.querySelector('.border-b.p-1\\.5');
-  const rightHeaderBtns = rightHeaderBar
-    ? Array.from(rightHeaderBar.querySelectorAll('button'))
-    : [];
-
-  const btnCollapseRight = document.getElementById('v2CollapseRightPanelBtn') ||
-    rightAside?.querySelector('button[title="Seitenleiste einklappen"]') ||
-    rightHeaderBtns[0];
-
-  const isFirstCollapse = rightHeaderBtns[0] === btnCollapseRight ||
-    rightHeaderBtns[0]?.title?.includes('einklappen') ||
-    rightHeaderBtns[0]?.id === 'v2CollapseRightPanelBtn';
-  const tabOffset = isFirstCollapse ? 1 : 0;
-
-  const btnTabObjekt = rightHeaderBtns[tabOffset];
-  const btnTabFilter = rightHeaderBtns[tabOffset + 1];
-  const btnTabBcf = rightHeaderBtns[tabOffset + 2];
+  const btnTabObject = document.getElementById('v2TabBtnObject');
+  const btnTabFilter = document.getElementById('v2TabBtnFilter');
+  const btnTabBcf = document.getElementById('v2TabBtnBcf');
+  const btnCollapseRight = document.getElementById('v2CollapseRightPanelBtn');
   const btnOpenRight = document.getElementById('v2OpenRightPanelBtn');
 
   function switchRightTab(tabName) {
     state.activeTab = tabName;
     document.body.dataset.activeTab = tabName;
     const tabs = [
-      { key: 'objekt', btn: btnTabObjekt, panel: tabObjektPanel },
+      { key: 'object', btn: btnTabObject, panel: tabObjectPanel },
       { key: 'filter', btn: btnTabFilter, panel: tabFilterPanel },
       { key: 'bcf', btn: btnTabBcf, panel: tabBcfPanel },
     ];
@@ -1452,12 +1219,12 @@ function initViewerV2() {
       }
       if (panel) {
         panel.classList.toggle('hidden', !active);
-        panel.classList.toggle('flex', active && key !== 'objekt');
+        panel.classList.toggle('flex', active && key !== 'object');
       }
     });
   }
 
-  if (btnTabObjekt) btnTabObjekt.addEventListener('click', () => switchRightTab('objekt'));
+  if (btnTabObject) btnTabObject.addEventListener('click', () => switchRightTab('object'));
   if (btnTabFilter) btnTabFilter.addEventListener('click', () => switchRightTab('filter'));
   if (btnTabBcf) btnTabBcf.addEventListener('click', () => switchRightTab('bcf'));
 
@@ -1489,13 +1256,13 @@ function initViewerV2() {
   }
   updateRightPanelState(false);
 
-  const objektEmpty = document.getElementById('v2ObjektEmpty');
-  const objektDetail = document.getElementById('v2ObjektDetail');
+  const objectEmpty = document.getElementById('v2ObjectEmpty');
+  const objectDetail = document.getElementById('v2ObjectDetail');
 
   function clearObjectInspector() {
-    if (objektDetail && objektEmpty) {
-      objektDetail.classList.add('hidden');
-      objektEmpty.classList.remove('hidden');
+    if (objectDetail && objectEmpty) {
+      objectDetail.classList.add('hidden');
+      objectEmpty.classList.remove('hidden');
     }
   }
 
@@ -1517,8 +1284,8 @@ function initViewerV2() {
       psetName: `Pset_${ud.ifcClass.replace('Ifc', '').replace('StandardCase', '')}Common`,
       pset: {
         Reference: ud.tag,
-        LoadBearing: ud.ifcClass.includes('Slab') || ud.ifcClass.includes('Column') ? 'Ja' : 'Nein',
-        IsExternal: 'Ja',
+        LoadBearing: ud.ifcClass.includes('Slab') || ud.ifcClass.includes('Column') ? 'Yes' : 'No',
+        IsExternal: 'Yes',
         FireRating: 'REI 90',
       },
       quantities: {
@@ -1528,9 +1295,9 @@ function initViewerV2() {
       },
     };
 
-    if (objektEmpty && objektDetail) {
-      objektEmpty.classList.add('hidden');
-      objektDetail.classList.remove('hidden');
+    if (objectEmpty && objectDetail) {
+      objectEmpty.classList.add('hidden');
+      objectDetail.classList.remove('hidden');
 
       const psetRows = Object.entries(info.pset)
         .map(
@@ -1552,26 +1319,26 @@ function initViewerV2() {
         )
         .join('');
 
-      objektDetail.innerHTML = `
+      objectDetail.innerHTML = `
         <div class="flex items-center justify-between">
           <span class="rounded bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">${info.ifcClass}</span>
-          <button type="button" id="v2ObjektClearBtn" class="text-[10px] text-muted-foreground hover:text-foreground">Auswahl aufheben ×</button>
+          <button type="button" id="v2ObjectClearBtn" class="text-[10px] text-muted-foreground hover:text-foreground">Clear selection ×</button>
         </div>
         <div>
           <div class="text-[13px] font-semibold text-heading leading-snug">${info.name}</div>
           <div class="mt-0.5 font-mono text-[10px] text-muted-foreground">GlobalId: ${info.globalId}</div>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" id="v2ObjFocusBtn" class="flex h-7 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Fokussieren</button>
-          <button type="button" id="v2ObjXrayBtn" class="flex h-7 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Transparent</button>
-          <button type="button" id="v2ObjBcfBtn" class="flex h-7 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">BCF-Issue</button>
+          <button type="button" id="v2ObjFocusBtn" class="flex h-7 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Focus</button>
+          <button type="button" id="v2ObjXrayBtn" class="flex h-7 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">X-ray</button>
+          <button type="button" id="v2ObjBcfBtn" class="flex h-7 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">BCF issue</button>
         </div>
         <section class="rounded-md border border-border bg-background p-2.5 space-y-1">
-          <div class="text-[10px] font-semibold text-primary mb-1">Basisdaten &amp; Verortung</div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Bauteil-Nr. (Tag)</span><span class="font-mono font-medium">${info.tag}</span></div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Fachmodell</span><span class="font-medium">${info.model}</span></div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Geschoss</span><span class="font-medium">${info.storey}</span></div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Kote</span><span class="font-mono">${info.elevation}</span></div>
+          <div class="text-[10px] font-semibold text-primary mb-1">Base data &amp; location</div>
+          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Element no. (tag)</span><span class="font-mono font-medium">${info.tag}</span></div>
+          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Discipline model</span><span class="font-medium">${info.model}</span></div>
+          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Storey</span><span class="font-medium">${info.storey}</span></div>
+          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Elevation</span><span class="font-mono">${info.elevation}</span></div>
           <div class="flex items-center justify-between py-1"><span class="text-muted-foreground">Material</span><span class="font-medium text-right max-w-[11rem]">${info.material}</span></div>
         </section>
         <section class="rounded-md border border-border bg-background p-2.5 space-y-0.5">
@@ -1579,12 +1346,12 @@ function initViewerV2() {
           ${psetRows}
         </section>
         <section class="rounded-md border border-border bg-background p-2.5 space-y-0.5">
-          <div class="text-[10px] font-semibold text-primary mb-1">BaseQuantities (Mengen)</div>
+          <div class="text-[10px] font-semibold text-primary mb-1">BaseQuantities</div>
           ${qtyRows}
         </section>
       `;
 
-      document.getElementById('v2ObjektClearBtn')?.addEventListener('click', () => {
+      document.getElementById('v2ObjectClearBtn')?.addEventListener('click', () => {
         state.selectedMesh = null;
         updateMaterialsForState();
         clearObjectInspector();
@@ -1607,7 +1374,7 @@ function initViewerV2() {
       });
     }
 
-    switchRightTab('objekt');
+    switchRightTab('object');
   }
 
   function selectObjectById(objId) {
@@ -1620,32 +1387,26 @@ function initViewerV2() {
     el.addEventListener('click', () => selectObjectById(el.dataset.objId));
   });
 
-  // ---------------------------------------------------------------------------
-  // 10. Filter Tab Logic (Highlights Matching 3D Meshes!)
+  // ---------------------------------------------------------------------------  // ---------------------------------------------------------------------------
+  // 10. Filter tab (search groups highlight matching meshes in 3D)
   // ---------------------------------------------------------------------------
   if (tabFilterPanel) {
-    const valInput = tabFilterPanel.querySelector('input[list]');
-    const searchSelectBtn = Array.from(tabFilterPanel.querySelectorAll('button')).find((b) =>
-      b.textContent.includes('Suchen & auswählen')
-    );
-    const countBadge = searchSelectBtn ? searchSelectBtn.querySelector('span.rounded-full') : null;
-    const addSelectBtn = tabFilterPanel.querySelector('button[title="Zur Auswahl hinzufügen"]');
-    const remSelectBtn = tabFilterPanel.querySelector('button[title="Aus Auswahl entfernen"]');
-    const addFilterRowBtn = Array.from(tabFilterPanel.querySelectorAll('button')).find(
-      (b) => b.textContent.trim() === 'Filter'
-    );
-    const addGroupBtn = Array.from(tabFilterPanel.querySelectorAll('button')).find((b) =>
-      b.textContent.includes('Suchgruppe hinzufügen')
-    );
-    const saveNameInput = tabFilterPanel.querySelector('input[placeholder*="Suche benennen"]');
-    const saveFilterBtn = Array.from(tabFilterPanel.querySelectorAll('button')).find((b) =>
-      b.textContent.trim() === 'Speichern'
-    );
-    const savedFiltersBox = tabFilterPanel.querySelector('.bg-muted\\/60');
-    const selectionSection = tabFilterPanel.querySelectorAll('section')[1];
+    const searchSelectBtn = document.getElementById('v2FilterSearchBtn');
+    const countBadge = document.getElementById('v2FilterMatchCount');
+    const addSelectBtn = document.getElementById('v2FilterAddSelectionBtn');
+    const remSelectBtn = document.getElementById('v2FilterRemoveSelectionBtn');
+    const addGroupBtn = document.getElementById('v2FilterAddGroupBtn');
+    const saveNameInput = document.getElementById('v2FilterSaveName');
+    const saveFilterBtn = document.getElementById('v2FilterSaveBtn');
+    const savedFiltersBox = document.getElementById('v2SavedFiltersBox');
+    const selectionCount = document.getElementById('v2SelectionCount');
+    const selectionResults = document.getElementById('v2SelectionResults');
+
+    /** The value input of the first filter row drives the demo search. */
+    const getValueInput = () => tabFilterPanel.querySelector('[data-role="filter-value"]');
 
     function getCurrentMatchCount() {
-      const rawVal = valInput ? valInput.value.trim() : '';
+      const rawVal = getValueInput()?.value.trim() || '';
       if (!rawVal) return 0;
       if (IFC_CLASS_COUNTS[rawVal] !== undefined) return IFC_CLASS_COUNTS[rawVal];
       const matchKey = Object.keys(IFC_CLASS_COUNTS).find((k) =>
@@ -1658,23 +1419,19 @@ function initViewerV2() {
       if (countBadge) countBadge.textContent = String(getCurrentMatchCount());
     }
 
-    if (valInput) {
-      valInput.addEventListener('input', updateFilterMatchBadge);
-      valInput.addEventListener('change', updateFilterMatchBadge);
-    }
+    tabFilterPanel.addEventListener('input', (e) => {
+      if (e.target.matches('[data-role="filter-value"]')) updateFilterMatchBadge();
+    });
 
     function renderSelectionResults(count, label) {
-      if (!selectionSection) return;
-      const counterSpan = selectionSection.querySelector('.tabular-nums');
-      const resultBox = selectionSection.lastElementChild;
-      if (counterSpan) counterSpan.textContent = `${count} ausgewählt`;
-      if (!resultBox) return;
+      if (selectionCount) selectionCount.textContent = `${count} selected`;
+      if (!selectionResults) return;
 
       if (count === 0) {
         updateMaterialsForState(null);
-        resultBox.className =
-          'rounded-md border border-dashed border-border px-3 py-5 text-center text-[11px] italic text-muted-foreground';
-        resultBox.innerHTML = 'Noch keine Elemente ausgewählt. Starte eine Suche.';
+        selectionResults.className =
+          'rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary';
+        selectionResults.textContent = 'No elements selected yet. Start a search.';
         return;
       }
 
@@ -1685,78 +1442,86 @@ function initViewerV2() {
         .filter((m) => m.userData.ifcClass === clsName)
         .slice(0, 5);
 
-      resultBox.className = 'space-y-1.5';
-      resultBox.innerHTML = `
+      selectionResults.className = 'space-y-1.5';
+      selectionResults.innerHTML = `
         <div class="rounded-md border border-border bg-background p-2 space-y-1">
           <div class="flex items-center justify-between text-[11px] font-semibold text-foreground">
             <span>${clsName}</span>
-            <span class="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">${count} Bauteile</span>
+            <span class="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">${count} elements</span>
           </div>
-          <div class="space-y-1 pt-1" id="v2MatchedList"></div>
+          <div class="space-y-1 pt-1" data-role="matched-list"></div>
         </div>
       `;
 
-      const listEl = resultBox.querySelector('#v2MatchedList');
+      const listEl = selectionResults.querySelector('[data-role="matched-list"]');
       (matchingMeshes.length ? matchingMeshes : selectableMeshes.slice(0, 3)).forEach((m) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className =
           'flex w-full items-center justify-between rounded px-2 py-1 text-left text-[11px] hover:bg-muted';
-        b.innerHTML = `<span class="truncate">${m.userData.name}</span><span class="text-[10px] text-primary shrink-0 ml-1">3D Fokus ›</span>`;
+        b.innerHTML = `<span class="truncate">${m.userData.name}</span><span class="text-[10px] text-primary shrink-0 ml-1">Focus in 3D ›</span>`;
         b.addEventListener('click', () => selectMeshInInspector(m));
         listEl.appendChild(b);
       });
     }
 
-    if (searchSelectBtn) {
-      searchSelectBtn.addEventListener('click', () => {
-        let count = getCurrentMatchCount();
-        let label = valInput ? valInput.value.trim() : '';
-        if (count === 0) {
-          label = 'IfcWindow';
-          if (valInput) valInput.value = label;
-          count = IFC_CLASS_COUNTS[label];
-          updateFilterMatchBadge();
-        }
-        renderSelectionResults(count, label);
-      });
-    }
-
-    if (addSelectBtn) addSelectBtn.addEventListener('click', () => searchSelectBtn?.click());
-    if (remSelectBtn) remSelectBtn.addEventListener('click', () => renderSelectionResults(0, ''));
-
-    if (addFilterRowBtn) {
-      const groupCard = addFilterRowBtn.closest('.rounded-md.border.bg-background');
-      const rowsList = groupCard ? groupCard.querySelector('.space-y-1') : null;
-      if (rowsList) {
-        addFilterRowBtn.addEventListener('click', () => {
-          const clone = rowsList.firstElementChild.cloneNode(true);
-          const inp = clone.querySelector('input[list]');
-          if (inp) inp.value = '';
-          clone.querySelector('button[title="Filter entfernen"]')?.addEventListener('click', () =>
-            clone.remove()
-          );
-          rowsList.appendChild(clone);
-        });
+    searchSelectBtn?.addEventListener('click', () => {
+      const valInput = getValueInput();
+      let count = getCurrentMatchCount();
+      let label = valInput ? valInput.value.trim() : '';
+      if (count === 0) {
+        label = 'IfcWindow';
+        if (valInput) valInput.value = label;
+        count = IFC_CLASS_COUNTS[label];
+        updateFilterMatchBadge();
       }
-    }
+      renderSelectionResults(count, label);
+    });
 
-    if (addGroupBtn) {
-      let groupCounter = 1;
-      addGroupBtn.addEventListener('click', () => {
-        groupCounter += 1;
-        const firstGroup = tabFilterPanel.querySelector('.rounded-md.border.bg-background.p-2');
-        if (!firstGroup) return;
-        const clone = firstGroup.cloneNode(true);
-        const titleInput = clone.querySelector('input[title="Gruppe benennen"]');
-        if (titleInput) titleInput.placeholder = `Gruppe ${groupCounter}`;
-        clone.querySelector('button[title="Gruppe entfernen"]')?.addEventListener('click', () =>
-          clone.remove()
-        );
-        addGroupBtn.parentElement.insertBefore(clone, addGroupBtn);
-      });
-    }
+    addSelectBtn?.addEventListener('click', () => searchSelectBtn?.click());
+    remSelectBtn?.addEventListener('click', () => renderSelectionResults(0, ''));
 
+    // Filter rows & groups (event delegation so cloned groups keep working)
+    let groupCounter = tabFilterPanel.querySelectorAll('.v2-filter-group').length;
+
+    tabFilterPanel.addEventListener('click', (e) => {
+      const action = e.target.closest('[data-role]')?.dataset.role;
+      const group = e.target.closest('.v2-filter-group');
+
+      if (action === 'add-filter-row' && group) {
+        const rows = group.querySelector('.v2-filter-rows');
+        const clone = rows.firstElementChild.cloneNode(true);
+        clone.querySelector('[data-role="filter-value"]').value = '';
+        rows.appendChild(clone);
+      }
+
+      if (action === 'remove-filter' && group) {
+        const rows = group.querySelector('.v2-filter-rows');
+        if (rows.children.length > 1) e.target.closest('.v2-filter-row').remove();
+        updateFilterMatchBadge();
+      }
+
+      if (action === 'remove-group' && group) {
+        if (tabFilterPanel.querySelectorAll('.v2-filter-group').length > 1) group.remove();
+        updateFilterMatchBadge();
+      }
+    });
+
+    addGroupBtn?.addEventListener('click', () => {
+      const firstGroup = tabFilterPanel.querySelector('.v2-filter-group');
+      if (!firstGroup) return;
+      groupCounter += 1;
+      const clone = firstGroup.cloneNode(true);
+      const rows = clone.querySelector('.v2-filter-rows');
+      while (rows.children.length > 1) rows.lastElementChild.remove();
+      clone.querySelector('[data-role="filter-value"]').value = '';
+      const nameInput = clone.querySelector('[data-role="group-name"]');
+      nameInput.value = '';
+      nameInput.placeholder = `Group ${groupCounter}`;
+      addGroupBtn.parentElement.insertBefore(clone, addGroupBtn);
+    });
+
+    // Saved filters
     if (saveNameInput && saveFilterBtn && savedFiltersBox) {
       saveNameInput.addEventListener('input', () => {
         saveFilterBtn.disabled = !saveNameInput.value.trim();
@@ -1764,69 +1529,80 @@ function initViewerV2() {
       saveFilterBtn.addEventListener('click', () => {
         const name = saveNameInput.value.trim();
         if (!name) return;
-        const cls = (valInput && valInput.value.trim()) || 'IfcWindow';
+        const cls = getValueInput()?.value.trim() || 'IfcWindow';
         state.savedFilters.push({ name, cls });
         saveNameInput.value = '';
         saveFilterBtn.disabled = true;
 
         const body = savedFiltersBox.lastElementChild;
-        if (body) {
-          body.className = 'flex flex-wrap gap-1 pt-1';
-          body.innerHTML = state.savedFilters
-            .map(
-              (sf, i) => `
-              <button type="button" data-sf-idx="${i}" class="inline-flex items-center gap-1 rounded bg-card border border-border px-2 py-0.5 text-[10px] font-medium text-foreground hover:border-primary hover:text-primary">
-                <span>${sf.name}</span>
-                <span class="text-muted-foreground">(${sf.cls})</span>
-              </button>`
-            )
-            .join('');
-          body.querySelectorAll('[data-sf-idx]').forEach((chip) => {
-            chip.addEventListener('click', () => {
-              const sf = state.savedFilters[Number(chip.dataset.sfIdx)];
-              if (sf && valInput) {
-                valInput.value = sf.cls;
-                updateFilterMatchBadge();
-                searchSelectBtn?.click();
-              }
-            });
+        body.className = 'flex flex-wrap gap-1 pt-1';
+        body.innerHTML = state.savedFilters
+          .map(
+            (sf, i) => `
+            <button type="button" data-sf-idx="${i}" class="inline-flex items-center gap-1 rounded bg-card border border-border px-2 py-0.5 text-[10px] font-medium text-foreground hover:border-primary hover:text-primary">
+              <span>${sf.name}</span>
+              <span class="text-muted-foreground">(${sf.cls})</span>
+            </button>`
+          )
+          .join('');
+        body.querySelectorAll('[data-sf-idx]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const sf = state.savedFilters[Number(chip.dataset.sfIdx)];
+            const valInput = getValueInput();
+            if (sf && valInput) {
+              valInput.value = sf.cls;
+              updateFilterMatchBadge();
+              searchSelectBtn?.click();
+            }
           });
-        }
+        });
       });
     }
   }
 
   // ---------------------------------------------------------------------------
-  // 11. BCF Tab Interactive Logic
+  // 11. BCF tab (issue list, status filter, issue detail, 3D pins)
   // ---------------------------------------------------------------------------
   if (tabBcfPanel) {
-    const bcfHeader = tabBcfPanel.firstElementChild;
-    const bcfListContainer = tabBcfPanel.children[1];
-    const bcfSearchInput = tabBcfPanel.querySelector('input[placeholder="Issues durchsuchen"]');
-    const bcfFilterBtn = bcfHeader ? bcfHeader.querySelector('button') : null;
-    const bcfCountBadge = bcfHeader ? bcfHeader.querySelector('.tabular-nums') : null;
+    const bcfHeader = document.getElementById('v2BcfHeader');
+    const bcfListContainer = document.getElementById('v2BcfList');
+    const bcfSearchInput = document.getElementById('v2BcfSearch');
+    const bcfFilterBtn = document.getElementById('v2BcfFilterBtn');
+    const bcfCountBadge = document.getElementById('v2BcfCount');
+
+    const STATUS_BADGE_CLASS = {
+      open: 'ds-badge-open',
+      'in-progress': 'ds-badge-progress',
+      resolved: 'ds-badge-resolved',
+    };
+    const statusLabel = (status) => BCF_STATUSES[status] || status;
+    const countByStatus = (status) => BCF_ISSUES.filter((i) => i.status === status).length;
 
     const filterPillsBar = document.createElement('div');
     filterPillsBar.className = 'hidden flex-wrap gap-1 pt-2';
-    filterPillsBar.innerHTML = [
-      { key: 'all', label: 'Alle (6)' },
-      { key: 'offen', label: 'Offen (5)' },
-      { key: 'in Arbeit', label: 'In Arbeit (1)' },
-    ]
-      .map(
-        (f) =>
-          `<button type="button" data-bcf-filter="${f.key}" class="rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-            f.key === 'all'
+    bcfHeader?.appendChild(filterPillsBar);
+
+    function renderStatusPills() {
+      const pills = [
+        { key: 'all', label: `All (${BCF_ISSUES.length})` },
+        { key: 'open', label: `Open (${countByStatus('open')})` },
+        { key: 'in-progress', label: `In progress (${countByStatus('in-progress')})` },
+        { key: 'resolved', label: `Resolved (${countByStatus('resolved')})` },
+      ];
+      filterPillsBar.innerHTML = pills
+        .map((f) => {
+          const active = f.key === state.bcfStatusFilter;
+          return `<button type="button" data-bcf-filter="${f.key}" aria-pressed="${active}" class="rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+            active
               ? 'border-primary bg-primary text-primary-foreground'
               : 'border-border bg-background text-muted-foreground hover:text-foreground'
-          }">${f.label}</button>`
-      )
-      .join('');
-    if (bcfHeader) bcfHeader.appendChild(filterPillsBar);
+          }">${f.label}</button>`;
+        })
+        .join('');
+    }
 
     const bcfDetailView = document.createElement('div');
-    bcfDetailView.className =
-      'hidden min-h-0 flex-1 flex-col overflow-y-auto p-3 text-[11px] space-y-3';
+    bcfDetailView.className = 'hidden min-h-0 flex-1 flex-col overflow-y-auto p-3 text-[11px] space-y-3';
     tabBcfPanel.appendChild(bcfDetailView);
 
     bcfFilterBtn?.addEventListener('click', () => {
@@ -1835,19 +1611,12 @@ function initViewerV2() {
       filterPillsBar.classList.toggle('flex', isHidden);
     });
 
-    filterPillsBar.querySelectorAll('[data-bcf-filter]').forEach((pill) => {
-      pill.addEventListener('click', () => {
-        state.bcfStatusFilter = pill.dataset.bcfFilter;
-        filterPillsBar.querySelectorAll('[data-bcf-filter]').forEach((p) => {
-          const active = p.dataset.bcfFilter === state.bcfStatusFilter;
-          p.className = `rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-            active
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'border-border bg-background text-muted-foreground hover:text-foreground'
-          }`;
-        });
-        renderBcfIssuesList();
-      });
+    filterPillsBar.addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-bcf-filter]');
+      if (!pill) return;
+      state.bcfStatusFilter = pill.dataset.bcfFilter;
+      renderStatusPills();
+      renderBcfIssuesList();
     });
 
     bcfSearchInput?.addEventListener('input', () => {
@@ -1858,55 +1627,49 @@ function initViewerV2() {
     function renderBcfIssuesList() {
       if (!bcfListContainer) return;
       const filtered = BCF_ISSUES.filter((iss) => {
-        const matchStatus =
-          state.bcfStatusFilter === 'all' || iss.status === state.bcfStatusFilter;
+        const matchStatus = state.bcfStatusFilter === 'all' || iss.status === state.bcfStatusFilter;
+        const q = state.bcfSearchQuery;
         const matchQuery =
-          !state.bcfSearchQuery ||
-          iss.id.toLowerCase().includes(state.bcfSearchQuery) ||
-          iss.title.toLowerCase().includes(state.bcfSearchQuery) ||
-          iss.subtitle.toLowerCase().includes(state.bcfSearchQuery);
+          !q ||
+          iss.id.toLowerCase().includes(q) ||
+          iss.title.toLowerCase().includes(q) ||
+          iss.subtitle.toLowerCase().includes(q);
         return matchStatus && matchQuery;
       });
 
       if (bcfCountBadge) bcfCountBadge.textContent = String(filtered.length);
 
-      const isDS = document.body.classList.contains('poolar-ds');
-      bcfListContainer.innerHTML = filtered
-        .map((iss) => {
-          const statusLabel = isDS
-            ? iss.status === 'offen'
-              ? 'Offen'
-              : iss.status === 'in Arbeit'
-                ? 'In Arbeit'
-                : 'Gelöst'
-            : iss.status;
-          const badgeCls = isDS
-            ? iss.status === 'offen'
-              ? 'ds-badge ds-badge-open'
-              : iss.status === 'in Arbeit'
-                ? 'ds-badge ds-badge-progress'
-                : 'ds-badge ds-badge-resolved'
-            : iss.status === 'offen'
-              ? 'bg-primary/10 text-primary'
-              : iss.status === 'in Arbeit'
-                ? 'bg-info/10 text-info'
-                : 'bg-muted text-foreground';
-          return `
-          <button type="button" data-issue-id="${iss.id}" class="w-full rounded-md border px-3 py-2.5 text-left transition-all border-border bg-background hover:border-primary/60 hover:bg-muted/50">
+      bcfListContainer.innerHTML = filtered.length
+        ? filtered
+            .map(
+              (iss) => `
+          <button type="button" data-issue-id="${iss.id}" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left transition-all ds-hover-border-brand ds-hover-bg-subtle">
             <div class="flex items-center gap-2">
-              <span class="font-mono text-[10px] text-muted-foreground">${isDS ? '#' : ''}${iss.id}</span>
-              <span class="rounded-full px-2 py-0.5 text-[10px] font-medium ${badgeCls}">${statusLabel}</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right ml-auto h-3.5 w-3.5 text-muted-foreground transition-transform"><path d="m9 18 6-6-6-6"></path></svg>
+              <span class="font-mono text-[12px] ds-text-secondary">#${iss.id}</span>
+              <span class="ds-badge ${STATUS_BADGE_CLASS[iss.status] || ''}">${statusLabel(iss.status)}</span>
+              ${iconMarkup('chevron-right', { size: 14, className: 'ml-auto h-3.5 w-3.5 ds-text-muted' })}
             </div>
-            <div class="mt-1 truncate text-[12px] font-medium text-foreground">${iss.title}</div>
-            <div class="mt-0.5 truncate text-[11px] text-muted-foreground">${iss.subtitle}</div>
-          </button>`;
-        })
-        .join('');
+            <div class="mt-1.5 truncate text-[14px] font-semibold ds-text-primary">${iss.title}</div>
+            <div class="mt-0.5 truncate text-[12px] ds-text-secondary">${iss.subtitle}</div>
+          </button>`
+            )
+            .join('')
+        : '<div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">No issues match the current filter.</div>';
 
       bcfListContainer.querySelectorAll('[data-issue-id]').forEach((card) => {
         card.addEventListener('click', () => openBcfIssueDetail(card.dataset.issueId));
       });
+    }
+
+    function closeBcfIssueDetail() {
+      bcfDetailView.classList.add('hidden');
+      bcfDetailView.classList.remove('flex');
+      bcfHeader?.classList.remove('hidden');
+      bcfListContainer?.classList.remove('hidden');
+      Object.values(bcfPinEls).forEach((el) => el.classList.remove('active'));
+      state.selectedBcfId = null;
+      renderStatusPills();
+      renderBcfIssuesList();
     }
 
     function openBcfIssueDetail(issueId) {
@@ -1916,31 +1679,19 @@ function initViewerV2() {
 
       Object.entries(bcfPinEls).forEach(([id, el]) => {
         el.classList.toggle('active', id === issueId);
+        el.classList.toggle('in-progress', BCF_ISSUES.find((x) => x.id === id)?.status === 'in-progress');
       });
 
       animateCameraTo(spherical.theta, 1.1, 42, [iss.pos3D.x, iss.pos3D.y, iss.pos3D.z]);
 
-      if (bcfHeader) bcfHeader.classList.add('hidden');
-      if (bcfListContainer) bcfListContainer.classList.add('hidden');
+      bcfHeader?.classList.add('hidden');
+      bcfListContainer?.classList.add('hidden');
       bcfDetailView.classList.remove('hidden');
       bcfDetailView.classList.add('flex');
 
-      const isDS = document.body.classList.contains('poolar-ds');
-      const badgeCls = isDS
-        ? iss.status === 'offen'
-          ? 'ds-badge-open'
-          : iss.status === 'in Arbeit'
-            ? 'ds-badge-progress'
-            : 'ds-badge-resolved'
-        : iss.status === 'offen'
-          ? 'bg-primary/10 text-primary'
-          : iss.status === 'in Arbeit'
-            ? 'bg-info/10 text-info'
-            : 'bg-muted text-foreground';
-
       const commentsHtml =
         iss.comments.length === 0
-          ? '<div class="text-[11px] italic text-muted-foreground">Noch keine Kommentare vorhanden.</div>'
+          ? '<div class="text-[11px] italic text-muted-foreground">No comments yet.</div>'
           : iss.comments
               .map(
                 (c) => `
@@ -1954,89 +1705,72 @@ function initViewerV2() {
               )
               .join('');
 
+      const statusOptions = Object.entries(BCF_STATUSES)
+        .map(([value, label]) => `<option value="${value}" ${iss.status === value ? 'selected' : ''}>${label}</option>`)
+        .join('');
+
       bcfDetailView.innerHTML = `
         <div class="flex items-center justify-between border-b border-border pb-2">
-          <button type="button" id="v2BcfBackBtn" class="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
-            <span>← Alle BCF-Issues</span>
+          <button type="button" data-role="bcf-back" class="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
+            <span>← All BCF issues</span>
           </button>
           <span class="font-mono text-[10px] text-muted-foreground">#${iss.id}</span>
         </div>
         <div class="space-y-1.5">
           <div class="flex items-center gap-2">
-            <select id="v2BcfStatusSelect" class="h-6 rounded-full px-2.5 text-[10px] font-semibold outline-none border border-border ${badgeCls}">
-              <option value="offen" ${iss.status === 'offen' ? 'selected' : ''}>${isDS ? 'Offen' : 'offen'}</option>
-              <option value="in Arbeit" ${iss.status === 'in Arbeit' ? 'selected' : ''}>${isDS ? 'In Arbeit' : 'in Arbeit'}</option>
-              <option value="gelöst" ${iss.status === 'gelöst' ? 'selected' : ''}>${isDS ? 'Gelöst' : 'gelöst'}</option>
+            <select data-role="bcf-status" aria-label="Issue status" class="h-6 rounded-full px-2.5 text-[10px] font-semibold outline-none border border-border ds-badge ${STATUS_BADGE_CLASS[iss.status] || ''}">
+              ${statusOptions}
             </select>
-            <span class="ml-auto text-[10px] text-muted-foreground">Priorität: <strong class="text-foreground">${iss.priority}</strong></span>
+            <span class="ml-auto text-[10px] text-muted-foreground">Priority: <strong class="text-foreground">${iss.priority}</strong></span>
           </div>
           <h4 class="text-[13px] font-semibold text-heading leading-snug">${iss.title}</h4>
           <p class="text-[11px] text-muted-foreground leading-relaxed">${iss.description}</p>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" id="v2BcfJumpCamBtn" class="flex h-7 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">3D-Kameraansicht</button>
-          <button type="button" id="v2BcfInspectElemBtn" class="flex h-7 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Verknüpftes Bauteil</button>
+          <button type="button" data-role="bcf-camera" class="flex h-7 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">3D camera view</button>
+          <button type="button" data-role="bcf-element" class="flex h-7 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Linked element</button>
         </div>
         <section class="rounded-md border border-border bg-background p-2.5 space-y-1">
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Zuständig</span><span class="font-medium text-right">${iss.company}</span></div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Gewerk</span><span class="font-medium text-right max-w-[11rem] truncate">${iss.discipline}</span></div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Frist</span><span class="font-mono font-medium">${iss.dueDate}</span></div>
-          <div class="flex items-center justify-between py-1"><span class="text-muted-foreground">Erstellt am</span><span class="font-mono">${iss.createdAt}</span></div>
+          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Assignee</span><span class="font-medium text-right">${iss.company}</span></div>
+          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Discipline</span><span class="font-medium text-right max-w-[11rem] truncate">${iss.discipline}</span></div>
+          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Due date</span><span class="font-mono font-medium">${iss.dueDate}</span></div>
+          <div class="flex items-center justify-between py-1"><span class="text-muted-foreground">Created</span><span class="font-mono">${iss.createdAt}</span></div>
         </section>
         <section class="space-y-2 pt-1">
-          <div class="text-[10px] font-semibold text-primary">Kommentare (${iss.comments.length})</div>
+          <div class="text-[10px] font-semibold text-primary">Comments (${iss.comments.length})</div>
           <div class="space-y-1.5">${commentsHtml}</div>
           <div class="flex gap-1 pt-1">
-            <input id="v2BcfCommentInput" placeholder="Kommentar hinzufügen…" class="h-7 flex-1 rounded-md border border-border bg-background px-2 text-[11px] outline-none focus:border-primary" />
-            <button type="button" id="v2BcfCommentSend" class="h-7 rounded-md bg-primary px-2.5 text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">Senden</button>
+            <input data-role="bcf-comment-input" placeholder="Add comment…" aria-label="Add comment" class="h-7 flex-1 rounded-md border border-border bg-background px-2 text-[11px] outline-none focus:border-primary" />
+            <button type="button" data-role="bcf-comment-send" class="h-7 rounded-md bg-primary px-2.5 text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">Send</button>
           </div>
         </section>
       `;
 
-      document.getElementById('v2BcfBackBtn')?.addEventListener('click', () => {
-        bcfDetailView.classList.add('hidden');
-        bcfDetailView.classList.remove('flex');
-        bcfHeader?.classList.remove('hidden');
-        bcfListContainer?.classList.remove('hidden');
-        Object.values(bcfPinEls).forEach((el) => el.classList.remove('active'));
-        renderBcfIssuesList();
-      });
-
-      document.getElementById('v2BcfStatusSelect')?.addEventListener('change', (e) => {
+      const q = (role) => bcfDetailView.querySelector(`[data-role="${role}"]`);
+      q('bcf-back')?.addEventListener('click', closeBcfIssueDetail);
+      q('bcf-status')?.addEventListener('change', (e) => {
         iss.status = e.target.value;
         openBcfIssueDetail(issueId);
       });
-
-      document.getElementById('v2BcfJumpCamBtn')?.addEventListener('click', () => {
+      q('bcf-camera')?.addEventListener('click', () => {
         animateCameraTo(spherical.theta + 0.4, 1.05, 38, [iss.pos3D.x, iss.pos3D.y, iss.pos3D.z]);
       });
+      q('bcf-element')?.addEventListener('click', () => selectObjectById(iss.elementId || 'wall-301'));
 
-      document.getElementById('v2BcfInspectElemBtn')?.addEventListener('click', () => {
-        selectObjectById(iss.elementId || 'wall-301');
-      });
-
-      const commentInput = document.getElementById('v2BcfCommentInput');
-      document.getElementById('v2BcfCommentSend')?.addEventListener('click', () => {
+      const commentInput = q('bcf-comment-input');
+      const sendComment = () => {
         const txt = commentInput?.value.trim();
         if (!txt) return;
-        iss.comments.push({
-          author: `Poolarserver GmbH (${state.role})`,
-          date: 'Heute · Jetzt',
-          text: txt,
-        });
+        iss.comments.push({ author: `Poolarserver GmbH (${getRoleLabel()})`, date: 'Today · Now', text: txt });
         openBcfIssueDetail(issueId);
+      };
+      q('bcf-comment-send')?.addEventListener('click', sendComment);
+      commentInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendComment();
       });
 
       switchRightTab('bcf');
     }
-
-    bcfListContainer?.querySelectorAll('button').forEach((card, i) => {
-      const iss = BCF_ISSUES[i];
-      if (iss) {
-        card.dataset.issueId = iss.id;
-        card.addEventListener('click', () => openBcfIssueDetail(iss.id));
-      }
-    });
 
     Object.entries(bcfPinEls).forEach(([id, btn]) => {
       btn.addEventListener('click', (e) => {
@@ -2044,36 +1778,30 @@ function initViewerV2() {
         openBcfIssueDetail(id);
       });
     });
+
+    renderStatusPills();
+    renderBcfIssuesList();
   }
 
   // ---------------------------------------------------------------------------
-  // 12. Left Struktur Sidebar (Visibility EyesToggle Real 3D Storeys & Models!)
+  // 12. Left structure panel (visibility, focus, colorize, load discipline models)
   // ---------------------------------------------------------------------------
-  const leftStrukturWrapper = document.querySelector('.absolute.inset-y-0.left-0.z-30');
-  const btnCollapseLeft = document.getElementById('v2CollapseLeftPanelBtn') ||
-    leftStrukturWrapper?.querySelector('button[title="Seitenleiste einklappen"]');
+  const leftStructurePanel = document.getElementById('v2StructurePanel');
+  const btnCollapseLeft = document.getElementById('v2CollapseLeftPanelBtn');
   const btnOpenLeft = document.getElementById('v2OpenLeftPanelBtn');
-  const strukturSearchInput = leftStrukturWrapper?.querySelector(
-    'input[placeholder*="Struktur durchsuchen"]'
-  );
-  const loadedSubtitle = leftStrukturWrapper
-    ? Array.from(leftStrukturWrapper.querySelectorAll('div')).find((d) =>
-        d.textContent.trim().endsWith('Modellen geladen')
-      )
-    : null;
-  const topProjectPartsCounter = Array.from(document.querySelectorAll('div')).find((d) =>
-    d.textContent.trim().startsWith('Project Number ·')
-  );
+  const structureSearchInput = document.getElementById('v2StructureSearch');
+  const loadedSubtitle = document.getElementById('v2ModelsLoadedLabel');
+  const topProjectPartsCounter = document.getElementById('v2ProjectPartsLabel');
 
   function updateLeftPanelState(isCollapsed) {
     state.leftCollapsed = isCollapsed;
-    if (leftStrukturWrapper) {
+    if (leftStructurePanel) {
       if (isCollapsed) {
-        leftStrukturWrapper.classList.add('hidden');
-        leftStrukturWrapper.style.display = 'none';
+        leftStructurePanel.classList.add('hidden');
+        leftStructurePanel.style.display = 'none';
       } else {
-        leftStrukturWrapper.classList.remove('hidden');
-        leftStrukturWrapper.style.display = '';
+        leftStructurePanel.classList.remove('hidden');
+        leftStructurePanel.style.display = '';
       }
     }
     if (btnOpenLeft) {
@@ -2096,28 +1824,28 @@ function initViewerV2() {
     }
   }
 
-  if (btnCollapseLeft && leftStrukturWrapper && btnOpenLeft) {
+  if (btnCollapseLeft && leftStructurePanel && btnOpenLeft) {
     btnCollapseLeft.addEventListener('click', () => updateLeftPanelState(true));
     btnOpenLeft.addEventListener('click', () => updateLeftPanelState(false));
   }
   updateLeftPanelState(false);
 
-  if (strukturSearchInput && leftStrukturWrapper) {
-    const rows = Array.from(leftStrukturWrapper.querySelectorAll('.group.flex.h-6'));
-    strukturSearchInput.addEventListener('input', () => {
-      const q = strukturSearchInput.value.trim().toLowerCase();
+  if (structureSearchInput && leftStructurePanel) {
+    const rows = Array.from(leftStructurePanel.querySelectorAll('.ds-tree-row'));
+    structureSearchInput.addEventListener('input', () => {
+      const q = structureSearchInput.value.trim().toLowerCase();
       rows.forEach((r) => {
         r.style.display = !q || r.textContent.toLowerCase().includes(q) ? '' : 'none';
       });
     });
   }
 
-  if (leftStrukturWrapper) {
-    leftStrukturWrapper.querySelectorAll('button[title="Ausblenden"]').forEach((eyeBtn) => {
+  if (leftStructurePanel) {
+    leftStructurePanel.querySelectorAll('.ds-tree-visibility-btn').forEach((eyeBtn) => {
       eyeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const svg = eyeBtn.querySelector('svg');
-        const row = eyeBtn.closest('.group.flex.h-6');
+        const row = eyeBtn.closest('.ds-tree-row');
         const titleSpan = row ? row.querySelector('span[title]') : null;
         const label = titleSpan ? titleSpan.getAttribute('title') : '';
 
@@ -2130,7 +1858,7 @@ function initViewerV2() {
         if (row) row.classList.toggle('opacity-50', hiddenNow);
 
         // Toggle 3D visibility of the corresponding Storey or Whole Project
-        if (label.includes('IfcProject') || label === 'Architektur') {
+        if (label.includes('IfcProject') || label === 'Architecture') {
           Object.values(storeyGroups).forEach((g) => {
             g.visible = !hiddenNow;
           });
@@ -2144,15 +1872,15 @@ function initViewerV2() {
     });
 
     // 1. Focus / Zoom-to-fit Button on Tree Row
-    leftStrukturWrapper.querySelectorAll('.ds-tree-focus-btn').forEach((focusBtn) => {
+    leftStructurePanel.querySelectorAll('.ds-tree-focus-btn').forEach((focusBtn) => {
       focusBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const row = focusBtn.closest('.group.flex.h-6');
+        const row = focusBtn.closest('.ds-tree-row');
         const titleSpan = row ? row.querySelector('span[title]') : null;
         const label = titleSpan ? titleSpan.getAttribute('title') : '';
 
-        leftStrukturWrapper
-          .querySelectorAll('.group.flex.h-6')
+        leftStructurePanel
+          .querySelectorAll('.ds-tree-row')
           .forEach((r) => r.classList.remove('bg-primary/10'));
         if (row) row.classList.add('bg-primary/10');
 
@@ -2165,13 +1893,13 @@ function initViewerV2() {
           }
           const meshOnStorey = selectableMeshes.find((m) => m.userData.storey === label);
           if (meshOnStorey) selectMeshInInspector(meshOnStorey);
-        } else if (label.includes('IfcProject') || label === 'Architektur') {
+        } else if (label.includes('IfcProject') || label === 'Architecture') {
           animateCameraTo(0.58, 1.12, 105, [1, 8.0, 0]);
         }
       });
     });
 
-    // 2. "Einfärben" Color Picker & Tinting Interaction
+    // 2. "Colorize" colour picker & tinting
     let activeColorTargetKey = null;
     let activeColorBtn = null;
     const colorPopover = document.getElementById('v2ColorPickerPopover');
@@ -2214,16 +1942,16 @@ function initViewerV2() {
     }
 
     if (colorPopover) {
-      leftStrukturWrapper.querySelectorAll('.ds-tree-color-btn').forEach((colorBtn) => {
+      leftStructurePanel.querySelectorAll('.ds-tree-color-btn').forEach((colorBtn) => {
         colorBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const row = colorBtn.closest('.group.flex.h-6');
+          const row = colorBtn.closest('.ds-tree-row');
           const titleSpan = row ? row.querySelector('span[title]') : null;
           const label = titleSpan ? titleSpan.getAttribute('title') : '';
 
           if (label.startsWith('IfcBuildingStorey/')) {
             activeColorTargetKey = label.replace('IfcBuildingStorey/', '');
-          } else if (label.includes('IfcProject') || label === 'Architektur') {
+          } else if (label.includes('IfcProject') || label === 'Architecture') {
             activeColorTargetKey = 'all';
           } else {
             activeColorTargetKey = null;
@@ -2231,7 +1959,7 @@ function initViewerV2() {
 
           activeColorBtn = colorBtn;
 
-          // Position Popover nicely adjacent to clicked palette button
+          // Position the popover next to the clicked palette button
           const rect = colorBtn.getBoundingClientRect();
           colorPopover.style.display = 'flex';
           const popoverWidth = 280;
@@ -2308,11 +2036,11 @@ function initViewerV2() {
     }
 
     // Clicking a Storey row focuses & selects a 3D mesh on that storey
-    leftStrukturWrapper.querySelectorAll('.group.flex.h-6').forEach((row) => {
+    leftStructurePanel.querySelectorAll('.ds-tree-row').forEach((row) => {
       row.addEventListener('click', (e) => {
         if (e.target.closest('button')) return;
-        leftStrukturWrapper
-          .querySelectorAll('.group.flex.h-6')
+        leftStructurePanel
+          .querySelectorAll('.ds-tree-row')
           .forEach((r) => r.classList.remove('bg-primary/10'));
         row.classList.add('bg-primary/10');
         const titleSpan = row.querySelector('span[title]');
@@ -2325,14 +2053,14 @@ function initViewerV2() {
     });
 
     // Load Discipline Models in 3D when clicking Cloud-Download
-    leftStrukturWrapper.querySelectorAll('button[title^="Modell laden"]').forEach((loadBtn) => {
+    leftStructurePanel.querySelectorAll('.ds-tree-load-btn').forEach((loadBtn) => {
       loadBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const row = loadBtn.closest('.group.flex.h-6');
+        const row = loadBtn.closest('.ds-tree-row');
         if (!row) return;
         const nameSpan = row.querySelector('span[title]');
         const statusSpan = row.lastElementChild;
-        const modelName = nameSpan ? nameSpan.getAttribute('title') : 'Fachmodell';
+        const modelName = nameSpan ? nameSpan.getAttribute('title') : 'Discipline model';
         const count = DISCIPLINE_COUNTS[modelName] || 850;
 
         if (state.loadedModels.has(modelName)) return;
@@ -2350,30 +2078,29 @@ function initViewerV2() {
           statusSpan.className = 'shrink-0 text-[10px] tabular-nums text-muted-foreground';
           statusSpan.textContent = String(count);
         }
-        loadBtn.innerHTML =
-          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lucide lucide-check h-3.5 w-3.5 text-primary"><path d="M20 6 9 17l-5-5"/></svg>';
-        loadBtn.title = `${modelName} geladen`;
+        loadBtn.innerHTML = iconMarkup('check', { size: 14, className: 'h-3.5 w-3.5 text-primary' });
+        loadBtn.title = `${modelName} loaded`;
+        loadBtn.setAttribute('aria-label', `${modelName} loaded`);
 
         const totalLoaded = state.loadedModels.size;
         if (loadedSubtitle) {
-          loadedSubtitle.textContent = `${totalLoaded} von 7 Modellen geladen`;
+          loadedSubtitle.textContent = `${totalLoaded} of 7 models loaded`;
         }
         const totalParts = Array.from(state.loadedModels).reduce(
           (acc, m) => acc + (DISCIPLINE_COUNTS[m] || 0),
           0
         );
         if (topProjectPartsCounter) {
-          topProjectPartsCounter.textContent = `Project Number · ${totalParts.toLocaleString('de-DE')} Bauteile`;
+          topProjectPartsCounter.textContent = `Project Number · ${totalParts.toLocaleString('en-US')} elements`;
         }
       });
     });
   }
-
   // ---------------------------------------------------------------------------
-  // 13. Left Poolarserver Main Navigation & Bottom-Left Rollen-Demo Switcher
+  // 13. App navigation sidebar (left)
   // ---------------------------------------------------------------------------
-  const btnMainMenu = document.querySelector('button[aria-label="Hauptmenü ein-/ausblenden"]');
-  const mainNavAside = document.querySelector('header + div > aside');
+  const btnMainMenu = document.getElementById('v2MainMenuBtn');
+  const mainNavAside = document.getElementById('v2AppSidebar');
   if (btnMainMenu && mainNavAside) {
     btnMainMenu.addEventListener('click', () => {
       mainNavAside.classList.toggle('lg:block');
@@ -2382,77 +2109,14 @@ function initViewerV2() {
     });
   }
 
-  if (mainNavAside) {
-    mainNavAside.querySelectorAll('nav > div > button').forEach((grpBtn) => {
-      grpBtn.addEventListener('click', () => {
-        const ul = grpBtn.parentElement.querySelector('ul');
-        const svg = grpBtn.querySelector('svg');
-        if (ul) {
-          const isHidden = ul.classList.toggle('hidden');
-          if (svg) svg.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
-        }
-      });
+  mainNavAside?.querySelectorAll('.ds-nav-group-btn').forEach((grpBtn) => {
+    grpBtn.addEventListener('click', () => {
+      const ul = grpBtn.parentElement.querySelector('ul');
+      const chevron = grpBtn.querySelector('svg');
+      if (!ul) return;
+      const isHidden = ul.classList.toggle('hidden');
+      grpBtn.setAttribute('aria-expanded', String(!isHidden));
+      if (chevron) chevron.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
     });
-  }
-
-  const roleBox = document.querySelector('.fixed.bottom-3.left-3 button') || document.getElementById('v2RoleDemoBtn');
-  if (roleBox) {
-    const roles = ['BCF: Admin', 'BCF: Planer / Autor', 'BCF: Betrachter'];
-    let roleIdx = 0;
-    roleBox.addEventListener('click', () => {
-      roleIdx = (roleIdx + 1) % roles.length;
-      state.role = roles[roleIdx];
-      const roleSpan = roleBox.querySelector('.ml-auto');
-      if (roleSpan) roleSpan.textContent = state.role;
-    });
-  }
-
-  // Toolbar Position & Style Variations (Top | Bottom | iOS Tab Bar)
-  const toolbarSwitcher = document.getElementById('v2ToolbarPositionSwitcher');
-  const toolbarContainer = document.getElementById('v2ToolbarContainer');
-
-  function setToolbarMode(mode) {
-    const validModes = ['top', 'bottom', 'ios'];
-    if (!validModes.includes(mode)) mode = 'top';
-
-    document.body.setAttribute('data-toolbar-mode', mode);
-    try {
-      localStorage.setItem('poolar_v2_toolbar_mode', mode);
-    } catch (e) {}
-
-    if (toolbarContainer) {
-      toolbarContainer.className = `toolbar-pos-${mode} pointer-events-auto`;
-    }
-
-    if (toolbarSwitcher) {
-      toolbarSwitcher.querySelectorAll('.v2-toolbar-pos-btn').forEach((btn) => {
-        const isActive = btn.dataset.mode === mode;
-        btn.classList.toggle('ds-pos-btn-active', isActive);
-        btn.classList.toggle('text-[#475569]', !isActive);
-      });
-    }
-  }
-
-  if (toolbarSwitcher) {
-    toolbarSwitcher.querySelectorAll('.v2-toolbar-pos-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        setToolbarMode(btn.dataset.mode);
-      });
-    });
-  }
-
-  // Initial toolbar mode: check URL query params ?toolbar=... or localStorage
-  let initialMode = 'top';
-  try {
-    const urlParams = new URLSearchParams(window.location.search);
-    initialMode = urlParams.get('toolbar') || localStorage.getItem('poolar_v2_toolbar_mode') || 'top';
-  } catch (e) {}
-  setToolbarMode(initialMode);
+  });
 }
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initViewerV2);
-} else {
-  initViewerV2();
-}
-

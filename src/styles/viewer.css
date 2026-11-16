@@ -1,106 +1,17 @@
-@import './viewer-v2.css';
-
 /* ==========================================================================
-   Poolar Web Design System — Compliant Stylesheet (NaDVtdIG9Xj4ZiwMDbT1IA)
-   ==========================================================================
-   Core Mandates Enforced:
-   1. 100% Token Binding: Official Poolar DS semantic color & surface variables
-   2. 100% Typography Binding: Geist & Geist Mono on strict DS scale (min 12px)
-   3. Strict 8px Spatial Grid (with 4px exemption): 4, 8, 12, 16, 24, 32, 40, 48, 56px
-   4. Button Typography: SemiBold (600) on all buttons (Size S = 32px, Size M = 40px)
-   5. Strict 1:1 Aspect Ratio: Fixed width === height on all icon buttons, pins & avatars
-   6. Zero Full-Caps: text-transform: none enforced globally
-   7. High-Contrast Surfaces: Zero bg/brand-subtle behind text or icons
+   Viewer styles — Poolar Web DS components used by the 3D Viewer V2
+   --------------------------------------------------------------------------
+   Colours, radii and shadows come from tokens.css (never hard-code hex here).
+   Conventions carried over from the DS reference:
+   - Geist / Geist Mono, 12px minimum text size
+   - 8px spacing grid (4px allowed for tight gaps)
+   - Buttons: SemiBold 600; size S = 32px, size M = 40px
+   - Icon buttons, pins and avatars are square (1:1)
+   - No all-caps text
    ========================================================================== */
 
-:root body.poolar-ds {
-  /* Official Poolar Web DS Semantic Color Tokens */
-  --ds-text-primary: #121726;
-  --ds-text-secondary: #475569;
-  --ds-text-muted: #64748b;
-  --ds-text-inverse: #ffffff;
-  --ds-text-brand: #fe4d02;
-
-  --ds-bg-surface: #ffffff;
-  --ds-bg-subtle: #f8fafc;
-  --ds-bg-muted: #f1f5f9;
-  --ds-bg-canvas: #f1f5f9;
-  --ds-bg-brand: #fe4d02;
-  --ds-bg-brand-hover: #e04300;
-  --ds-bg-inverse: #121726;
-
-  --ds-border-subtle: #e2e8f0;
-  --ds-border-default: #cbd5e1;
-  --ds-border-brand: #fe4d02;
-
-  /* Official Poolar Web DS Semantic Status Tokens (WCAG AA/AAA High Contrast) */
-  --ds-status-error-solid: #ef4444;
-  --ds-status-error-bg: #fef2f2;
-  --ds-status-error-border: #fecaca;
-  --ds-status-error-text: #b91c1c;
-
-  --ds-status-warning-solid: #f59e0b;
-  --ds-status-warning-bg: #fffbeb;
-  --ds-status-warning-border: #fde68a;
-  --ds-status-warning-text: #b45309;
-
-  --ds-status-info-solid: #0284c7;
-  --ds-status-info-bg: #eff6ff;
-  --ds-status-info-border: #bfdbfe;
-  --ds-status-info-text: #1d4ed8;
-
-  --ds-status-success-solid: #10b981;
-  --ds-status-success-bg: #ecfdf5;
-  --ds-status-success-border: #a7f3d0;
-  --ds-status-success-text: #047857;
-
-  /* 8px Spatial Grid (4px Exemption) */
-  --ds-space-2xs: 4px;
-  --ds-space-xs: 8px;
-  --ds-space-sm: 12px;
-  --ds-space-md: 16px;
-  --ds-space-lg: 24px;
-  --ds-space-xl: 32px;
-  --ds-space-2xl: 40px;
-  --ds-space-3xl: 48px;
-
-  /* Corner Radii */
-  --ds-radius-xs: 4px;
-  --ds-radius-sm: 8px;
-  --ds-radius-md: 12px;
-  --ds-radius-full: 9999px;
-
-  /* Elevations */
-  --ds-shadow-sm: 0 1px 2px 0 rgba(18, 23, 38, 0.06);
-  --ds-shadow-md: 0 4px 12px -2px rgba(18, 23, 38, 0.08), 0 2px 4px -2px rgba(18, 23, 38, 0.04);
-  --ds-shadow-lg: 0 12px 24px -4px rgba(18, 23, 38, 0.12), 0 4px 8px -2px rgba(18, 23, 38, 0.06);
-
-  /* Remap legacy shadcn HSL variables to Poolar Web DS tokens */
-  --background: 210 40% 98%;
-  --foreground: 225 36% 11%;
-  --card: 0 0% 100%;
-  --card-foreground: 225 36% 11%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 225 36% 11%;
-  --primary: 18 99% 50%;
-  --primary-foreground: 0 0% 100%;
-  --muted: 210 40% 98%;
-  --muted-foreground: 215 19% 35%;
-  --accent: 210 40% 96%;
-  --accent-foreground: 225 36% 11%;
-  --info: 200 98% 39%;
-  --info-foreground: 0 0% 100%;
-  --surface: 210 40% 96%;
-  --surface-foreground: 225 36% 11%;
-  --heading: 225 36% 11%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 214 32% 91%;
-  --input: 213 27% 84%;
-  --ring: 18 99% 50%;
-  --radius: 0.5rem;
-
-  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+body.poolar-ds {
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;
@@ -140,23 +51,30 @@ body.poolar-ds .ds-text-md {
   line-height: 24px !important;
 }
 
-body.poolar-ds .text-\[\#121726\] { color: var(--ds-text-primary) !important; }
-body.poolar-ds .text-\[\#475569\] { color: var(--ds-text-secondary) !important; }
-body.poolar-ds .text-\[\#64748B\] { color: var(--ds-text-muted) !important; }
-body.poolar-ds .text-\[\#FE4D02\] { color: var(--ds-text-brand) !important; }
-body.poolar-ds .bg-\[\#F8FAFC\] { background-color: var(--ds-bg-subtle) !important; }
-body.poolar-ds .bg-\[\#FE4D02\] { background-color: var(--ds-bg-brand) !important; }
-body.poolar-ds .border-\[\#E2E8F0\] { border-color: var(--ds-border-subtle) !important; }
-body.poolar-ds .border-\[\#CBD5E1\] { border-color: var(--ds-border-default) !important; }
-body.poolar-ds .hover\:border-\[\#FE4D02\]:hover { border-color: var(--ds-border-brand) !important; }
-body.poolar-ds .hover\:bg-\[\#F8FAFC\]:hover { background-color: var(--ds-bg-subtle) !important; }
+/* Semantic colour utilities (replace the old hard-coded hex classes) */
+.ds-text-primary { color: var(--color-text-primary); }
+.ds-text-secondary { color: var(--color-text-secondary); }
+.ds-text-muted { color: var(--color-text-muted); }
+.ds-text-brand { color: var(--color-text-brand); }
+.ds-bg-surface { background-color: var(--color-bg-surface); }
+.ds-bg-subtle { background-color: var(--color-bg-subtle); }
+.ds-bg-muted { background-color: var(--color-bg-muted); }
+.ds-bg-brand { background-color: var(--color-bg-brand); color: var(--color-text-on-brand); }
+.ds-border-subtle { border-color: var(--color-border-subtle); }
+.ds-border-default { border-color: var(--color-border-default); }
+.ds-hover-text-primary:hover { color: var(--color-text-primary); }
+.ds-hover-bg-subtle:hover { background-color: var(--color-bg-subtle); }
+.ds-hover-bg-muted:hover { background-color: var(--color-bg-muted); }
+.ds-hover-border-brand:hover { border-color: var(--color-border-brand); }
+.ds-accent-brand { accent-color: var(--color-bg-brand); }
+
 body.poolar-ds .rounded-xl { border-radius: var(--ds-radius-md) !important; }
 body.poolar-ds .rounded-lg { border-radius: var(--ds-radius-sm) !important; }
 
 body.poolar-ds code,
 body.poolar-ds kbd,
 body.poolar-ds .font-mono {
-  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace !important;
+  font-family: var(--font-mono) !important;
 }
 
 /* Rule 4: High-Contrast Replacement for any bg-primary/10 behind text or icons */
@@ -526,7 +444,7 @@ body.poolar-ds .bg-primary\/15 {
 }
 
 /* ==========================================================================
-   4. Left Struktur Docked Panel & Right Inspector Docked Panel
+   4. Left Structure Panel & Right Inspector Panel
    ========================================================================== */
 .ds-dock-panel {
   background-color: var(--ds-bg-surface);
@@ -711,97 +629,14 @@ body.poolar-ds .ds-tree-row.bg-primary\/10 {
 body.poolar-ds .v2-bcf-pin {
   width: 28px;
   height: 28px;
-  font-family: 'Geist', sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px !important;
   line-height: 16px !important;
   font-weight: 600;
   background-color: var(--ds-bg-brand);
   border: 2px solid var(--ds-bg-surface);
   box-shadow: var(--ds-shadow-md);
-}
-
-/* ==========================================================================
-   5. Floating Prototype Nav Bar (Consistent with Mobile & Tablet Prototype)
-   ========================================================================== */
-.proto-floating-bar {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 8px 6px 16px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow:
-    0 12px 32px -4px rgba(18, 23, 38, 0.16),
-    0 4px 12px -2px rgba(18, 23, 38, 0.08);
-  border-radius: 9999px;
-  z-index: 1000;
-  user-select: none;
-}
-
-.proto-floating-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.proto-floating-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: #121726;
-  white-space: nowrap;
-}
-
-.proto-floating-pills {
-  display: flex;
-  align-items: center;
-  background: rgba(241, 245, 249, 0.9);
-  padding: 3px;
-  border-radius: 9999px;
-  gap: 3px;
-}
-
-.proto-floating-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748B;
-  text-decoration: none;
-  transition: all 0.18s ease;
-  white-space: nowrap;
-}
-
-.proto-floating-pill:hover {
-  color: #121726;
-}
-
-.proto-floating-pill.active {
-  background: #FFFFFF;
-  color: #121726;
-  box-shadow: 0 2px 8px rgba(18, 23, 38, 0.1);
-}
-
-.proto-floating-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: #94A3B8;
-}
-
-.proto-floating-pill.active .proto-floating-dot {
-  background: #FE4D02;
-}
-
-/* ============================================================================
+}/* ============================================================================
    14. COLLAPSED DOCK CARDS (100% Poolar Web DS Compliant Floating Elements)
    ============================================================================ */
 .ds-collapsed-dock-btn {
@@ -827,7 +662,7 @@ body.poolar-ds .v2-bcf-pin {
 
 .ds-collapsed-dock-btn:hover {
   background-color: var(--ds-bg-subtle);
-  border-color: #CBD5E1;
+  border-color: var(--color-border-default);
   box-shadow: var(--ds-shadow-lg);
   transform: translateY(-1px);
 }
@@ -861,7 +696,7 @@ body.poolar-ds .v2-bcf-pin {
    Tree Action Buttons & "Einfärben" Color Picker Popover
    ========================================================================== */
 .ds-tree-focus-btn {
-  color: #64748B;
+  color: var(--color-text-muted);
   transition: all 0.15s ease;
 }
 .ds-tree-focus-btn:hover {
@@ -874,7 +709,7 @@ body.poolar-ds .v2-bcf-pin {
 }
 
 .ds-tree-color-btn {
-  color: #64748B;
+  color: var(--color-text-muted);
   transition: all 0.15s ease;
 }
 .ds-tree-color-btn:hover {
@@ -896,8 +731,8 @@ body.poolar-ds .v2-bcf-pin {
   display: flex;
   align-items: center;
   gap: 8px;
-  background-color: #FFFFFF;
-  border: 1px solid #CBD5E1;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
   border-radius: 9999px;
   padding: 5px 8px;
   box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.18), 0 4px 6px -2px rgba(15, 23, 42, 0.08);
@@ -941,9 +776,9 @@ body.poolar-ds .v2-bcf-pin {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  border: 1px solid #94A3B8;
-  background-color: #FFFFFF;
-  color: #64748B;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -951,17 +786,17 @@ body.poolar-ds .v2-bcf-pin {
   transition: all 0.15s ease;
 }
 .ds-color-reset-btn:hover {
-  border-color: #121726;
-  color: #121726;
-  background-color: #F8FAFC;
+  border-color: var(--color-text-primary);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-subtle);
 }
 .ds-color-reset-btn:active {
   transform: scale(0.92);
 }
 
 .ds-color-tooltip {
-  background-color: #334155;
-  color: #FFFFFF;
+  background-color: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
   font-size: 11px;
   font-weight: 500;
   line-height: 14px;
@@ -992,37 +827,7 @@ body.poolar-ds .v2-bcf-pin {
 
 #v2ToolbarContainer > #v2MainToolbar {
   pointer-events: auto !important;
-}
-
-/* Pos Switcher Buttons in Top Header */
-.v2-toolbar-pos-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 14px;
-  color: #64748B;
-  background: transparent;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  user-select: none;
-}
-.v2-toolbar-pos-btn:hover {
-  color: #121726;
-  background: rgba(255, 255, 255, 0.6);
-}
-.v2-toolbar-pos-btn.ds-pos-btn-active {
-  background: #FFFFFF;
-  color: var(--ds-text-primary);
-  border-color: #CBD5E1;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-/* Default / Top Toolbar Mode */
+}/* Default / Top Toolbar Mode */
 .toolbar-pos-top {
   top: 16px !important;
   bottom: auto !important;
@@ -1077,15 +882,7 @@ body.poolar-ds .v2-bcf-pin {
   padding: 6px 14px !important;
   gap: 2px !important;
   box-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.8) inset !important;
-}
-
-/* Hide Prototype Navigation Bar when bottom toolbar or iOS tab bar is active to avoid overlap */
-body[data-toolbar-mode="bottom"] .proto-floating-bar,
-body[data-toolbar-mode="ios"] .proto-floating-bar {
-  display: none !important;
-}
-
-.toolbar-pos-ios .ds-tb-btn {
+}.toolbar-pos-ios .ds-tb-btn {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -1096,13 +893,13 @@ body[data-toolbar-mode="ios"] .proto-floating-bar {
   border-radius: 16px !important;
   border: 1px solid transparent !important;
   background-color: transparent !important;
-  color: #64748B !important;
+  color: var(--color-text-muted) !important;
   transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .toolbar-pos-ios .ds-tb-btn:hover {
   background-color: rgba(241, 245, 249, 0.7) !important;
-  color: #121726 !important;
+  color: var(--color-text-primary) !important;
 }
 
 .toolbar-pos-ios .ds-tb-btn:active {
@@ -1114,13 +911,13 @@ body[data-toolbar-mode="ios"] .proto-floating-bar {
 .toolbar-pos-ios .ds-tb-btn[aria-pressed="true"],
 .toolbar-pos-ios .ds-tb-btn.is-active {
   background-color: rgba(254, 77, 2, 0.12) !important;
-  color: #FE4D02 !important;
+  color: var(--color-text-brand) !important;
 }
 
 .toolbar-pos-ios .ds-tb-btn.bg-primary svg,
 .toolbar-pos-ios .ds-tb-btn[aria-pressed="true"] svg,
 .toolbar-pos-ios .ds-tb-btn.is-active svg {
-  color: #FE4D02 !important;
+  color: var(--color-text-brand) !important;
 }
 
 .toolbar-pos-ios .ds-ios-tab-label {
@@ -1136,7 +933,7 @@ body[data-toolbar-mode="ios"] .proto-floating-bar {
 .toolbar-pos-ios .ds-tb-btn.bg-primary .ds-ios-tab-label,
 .toolbar-pos-ios .ds-tb-btn[aria-pressed="true"] .ds-ios-tab-label,
 .toolbar-pos-ios .ds-tb-btn.is-active .ds-ios-tab-label {
-  color: #FE4D02 !important;
+  color: var(--color-text-brand) !important;
   font-weight: 600 !important;
 }
 
@@ -1177,3 +974,31 @@ body[data-toolbar-mode="ios"] #v2MeasureHud {
 
 
 
+
+/* ==========================================================================
+   Measurement overlay (SVG drawn by viewer.js)
+   ========================================================================== */
+.v2-measure-line {
+  stroke: var(--color-bg-brand);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 3;
+}
+.v2-measure-point {
+  fill: var(--color-bg-brand);
+  stroke: var(--color-bg-surface);
+  stroke-width: 2;
+}
+.v2-measure-label-bg {
+  fill: var(--color-bg-inverse);
+}
+.v2-measure-label {
+  fill: var(--color-text-inverse);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Icons: DS glyphs are filled, Lucide glyphs are stroked (set by icons.js) */
+svg.icon {
+  flex-shrink: 0;
+}

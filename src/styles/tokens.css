@@ -1,0 +1,252 @@
+/* ==========================================================================
+   Poolar Web Design System — Design Tokens
+   --------------------------------------------------------------------------
+   Source of truth: Figma "Poolar Web Design System" (NaDVtdIG9Xj4ZiwMDbT1IA).
+   Values below were taken from the published reference site (ds.polari5.com)
+   on 2026-11-16 while Figma access is pending. Re-verify against Figma once
+   access is granted.
+
+   Palettes
+   - Default ............ official DS palette (neutral greys + Poolar orange)
+   - [data-palette=legacy] previous prototype palette (Tailwind "slate"),
+                          kept so the team can compare and roll back.
+     Switch via the "Prototype" menu in the header or ?palette=legacy.
+   ========================================================================== */
+
+:root {
+  /* ---- Primitive scales (DS) ---------------------------------------- */
+  --poolar-orange-01: #ffede6;
+  --poolar-orange-02: #ffd9c9;
+  --poolar-orange-03: #ffc5ad;
+  --poolar-orange-04: #ffb190;
+  --poolar-orange-05: #ff9d74;
+  --poolar-orange-06: #fe8957;
+  --poolar-orange-07: #fe753b;
+  --poolar-orange-08: #fe611f;
+  --poolar-orange-09: #fe4d02;
+  --poolar-orange-10: #dc3700;
+  --poolar-orange-11: #c02600;
+  --poolar-orange-12: #911600;
+
+  --poolar-grey-01: #ebebeb;
+  --poolar-grey-02: #d8d8d8;
+  --poolar-grey-03: #c4c4c4;
+  --poolar-grey-04: #b1b1b1;
+  --poolar-grey-05: #9d9d9d;
+  --poolar-grey-06: #898989;
+  --poolar-grey-07: #767676;
+  --poolar-grey-08: #626262;
+  --poolar-grey-09: #4e4e4e;
+  --poolar-grey-10: #3b3b3b;
+  --poolar-grey-11: #272727;
+  --poolar-grey-12: #141414;
+
+  /* ---- Semantic: backgrounds ---------------------------------------- */
+  --color-bg-canvas: #f8f9fa;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f4f4f5;
+  --color-bg-muted: #ebebeb;
+  --color-bg-brand: var(--poolar-orange-09);
+  --color-bg-brand-hover: var(--poolar-orange-10);
+  --color-bg-brand-subtle: var(--poolar-orange-01);
+  --color-bg-brand-muted: var(--poolar-orange-02);
+  --color-bg-brand-tint: rgba(254, 77, 2, 0.08);
+  --color-bg-inverse: #141414;
+
+  /* ---- Semantic: text ----------------------------------------------- */
+  --color-text-primary: #1c1c1b;
+  --color-text-secondary: #4e4e4e;
+  --color-text-muted: #767676;
+  --color-text-brand: var(--poolar-orange-09);
+  --color-text-on-brand: #ffffff;
+  --color-text-inverse: #ffffff;
+
+  /* ---- Semantic: borders -------------------------------------------- */
+  --color-border-subtle: #ebebeb;
+  --color-border-default: #d8d8d8;
+  --color-border-strong: #9d9d9d;
+  --color-border-brand: var(--poolar-orange-09);
+  --color-border-brand-tint: rgba(254, 77, 2, 0.22);
+
+  /* ---- Semantic: status (DS) ---------------------------------------- */
+  --color-status-error-bg: #fff5f5;
+  --color-status-error-border: #fbc4c4;
+  --color-status-error-solid: #d32f2f;
+  --color-status-error-text: #b71c1c;
+
+  --color-status-success-bg: #f2faf5;
+  --color-status-success-border: #a6e0c2;
+  --color-status-success-solid: #107c4a;
+  --color-status-success-text: #0b653b;
+
+  /* ---- Status: NOT defined in the DS yet (gap) ---------------------- *
+   * The viewer needs "warning" and "info" (e.g. BCF "In progress").     *
+   * Provisional values carried over from the previous prototype.        *
+   * TODO(design-system): confirm with DS owner.                         */
+  --color-status-warning-bg: #fffbeb;
+  --color-status-warning-border: #fde68a;
+  --color-status-warning-solid: #f59e0b;
+  --color-status-warning-text: #b45309;
+
+  --color-status-info-bg: #eff6ff;
+  --color-status-info-border: #bfdbfe;
+  --color-status-info-solid: #0284c7;
+  --color-status-info-text: #1d4ed8;
+
+  /* ---- Spacing (8px grid, 4px exemption) ---------------------------- */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  /* ---- Radii -------------------------------------------------------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px; /* not in DS reference yet; used by floating panels */
+  --radius-full: 9999px;
+
+  /* ---- Elevation (not in DS reference yet; neutral shadows) --------- */
+  --shadow-sm: 0 1px 2px 0 rgba(20, 20, 20, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(20, 20, 20, 0.08), 0 2px 4px -2px rgba(20, 20, 20, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(20, 20, 20, 0.12), 0 4px 8px -2px rgba(20, 20, 20, 0.06);
+
+  /* ---- Typography --------------------------------------------------- */
+  --font-sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ---- 3D scene colours (read by viewer.js) ------------------------- */
+  --scene-background: #f4f5f6;
+  --scene-grid-major: #d8d8d8;
+  --scene-grid-minor: #ebebeb;
+
+  /* ---- Legacy shadcn/Tailwind HSL channels ---------------------------
+   * Utility classes inherited from the Lovable build use hsl(var(--x)).
+   * They are mapped onto the DS semantic colours above.                 */
+  --background: 210 17% 98%;
+  --foreground: 60 2% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 60 2% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 60 2% 11%;
+  --primary: 18 99% 50%;
+  --primary-foreground: 0 0% 100%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 0 0% 31%;
+  --accent: 240 5% 96%;
+  --accent-foreground: 60 2% 11%;
+  --info: 200 98% 39%;
+  --info-foreground: 0 0% 100%;
+  --surface: 240 5% 96%;
+  --surface-foreground: 60 2% 11%;
+  --heading: 60 2% 11%;
+  --destructive: 0 65% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 92%;
+  --input: 0 0% 85%;
+  --ring: 18 99% 50%;
+  --radius: 0.5rem;
+
+  /* ---- Aliases used by viewer.css (do not set values here) ---------- */
+  --ds-text-primary: var(--color-text-primary);
+  --ds-text-secondary: var(--color-text-secondary);
+  --ds-text-muted: var(--color-text-muted);
+  --ds-text-inverse: var(--color-text-inverse);
+  --ds-text-brand: var(--color-text-brand);
+  --ds-bg-surface: var(--color-bg-surface);
+  --ds-bg-subtle: var(--color-bg-subtle);
+  --ds-bg-muted: var(--color-bg-muted);
+  --ds-bg-canvas: var(--color-bg-canvas);
+  --ds-bg-brand: var(--color-bg-brand);
+  --ds-bg-brand-hover: var(--color-bg-brand-hover);
+  --ds-bg-inverse: var(--color-bg-inverse);
+  --ds-border-subtle: var(--color-border-subtle);
+  --ds-border-default: var(--color-border-default);
+  --ds-border-strong: var(--color-border-strong);
+  --ds-border-brand: var(--color-border-brand);
+  --ds-status-error-solid: var(--color-status-error-solid);
+  --ds-status-error-bg: var(--color-status-error-bg);
+  --ds-status-error-border: var(--color-status-error-border);
+  --ds-status-error-text: var(--color-status-error-text);
+  --ds-status-warning-solid: var(--color-status-warning-solid);
+  --ds-status-warning-bg: var(--color-status-warning-bg);
+  --ds-status-warning-border: var(--color-status-warning-border);
+  --ds-status-warning-text: var(--color-status-warning-text);
+  --ds-status-info-solid: var(--color-status-info-solid);
+  --ds-status-info-bg: var(--color-status-info-bg);
+  --ds-status-info-border: var(--color-status-info-border);
+  --ds-status-info-text: var(--color-status-info-text);
+  --ds-status-success-solid: var(--color-status-success-solid);
+  --ds-status-success-bg: var(--color-status-success-bg);
+  --ds-status-success-border: var(--color-status-success-border);
+  --ds-status-success-text: var(--color-status-success-text);
+  --ds-space-2xs: 4px;
+  --ds-space-xs: 8px;
+  --ds-space-sm: 12px;
+  --ds-space-md: 16px;
+  --ds-space-lg: 24px;
+  --ds-space-xl: 32px;
+  --ds-space-2xl: 40px;
+  --ds-space-3xl: 48px;
+  --ds-radius-xs: var(--radius-xs);
+  --ds-radius-sm: var(--radius-sm);
+  --ds-radius-md: var(--radius-md);
+  --ds-radius-full: var(--radius-full);
+  --ds-shadow-sm: var(--shadow-sm);
+  --ds-shadow-md: var(--shadow-md);
+  --ds-shadow-lg: var(--shadow-lg);
+}
+
+/* ==========================================================================
+   Legacy palette (previous prototype, Tailwind "slate")
+   ========================================================================== */
+html[data-palette="legacy"] {
+  --color-bg-canvas: #f1f5f9;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f8fafc;
+  --color-bg-muted: #f1f5f9;
+  --color-bg-brand-hover: #e04300;
+  --color-bg-inverse: #121726;
+
+  --color-text-primary: #121726;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+
+  --color-border-subtle: #e2e8f0;
+  --color-border-default: #cbd5e1;
+  --color-border-strong: #94a3b8;
+
+  --color-status-error-bg: #fef2f2;
+  --color-status-error-border: #fecaca;
+  --color-status-error-solid: #ef4444;
+  --color-status-error-text: #b91c1c;
+
+  --color-status-success-bg: #ecfdf5;
+  --color-status-success-border: #a7f3d0;
+  --color-status-success-solid: #10b981;
+  --color-status-success-text: #047857;
+
+  --shadow-sm: 0 1px 2px 0 rgba(18, 23, 38, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(18, 23, 38, 0.08), 0 2px 4px -2px rgba(18, 23, 38, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(18, 23, 38, 0.12), 0 4px 8px -2px rgba(18, 23, 38, 0.06);
+
+  --scene-background: #f4f6f9;
+  --scene-grid-major: #cbd5e1;
+  --scene-grid-minor: #e2e8f0;
+
+  --background: 210 40% 98%;
+  --foreground: 225 36% 11%;
+  --card-foreground: 225 36% 11%;
+  --popover-foreground: 225 36% 11%;
+  --muted: 210 40% 98%;
+  --muted-foreground: 215 19% 35%;
+  --accent: 210 40% 96%;
+  --accent-foreground: 225 36% 11%;
+  --surface: 210 40% 96%;
+  --surface-foreground: 225 36% 11%;
+  --heading: 225 36% 11%;
+  --destructive: 0 84% 60%;
+  --border: 214 32% 91%;
+  --input: 213 27% 84%;
+}
