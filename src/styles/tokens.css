@@ -64,6 +64,8 @@
   --color-border-strong: #9d9d9d;
   --color-border-brand: var(--poolar-orange-09);
   --color-border-brand-tint: rgba(254, 77, 2, 0.22);
+  /* Review aid only (?ds-gaps): marks icons that are not in the DS yet. */
+  --color-prototype-ds-gap: #ba8e23;
 
   /* ---- Semantic: status (DS) ---------------------------------------- */
   --color-status-error-bg: #fff5f5;
@@ -90,8 +92,29 @@
   --color-status-info-solid: #0284c7;
   --color-status-info-text: #1d4ed8;
 
-  /* ---- Prototype-only markers (not part of the DS) ----------------- */
-  --color-prototype-ds-gap: #ba8e23; /* icons with no DS equivalent yet */
+  /* ---- Glass surfaces: NOT in the DS yet (Redesign proposal) -------- *
+   * Floating translucent surfaces over the 3D model (see glass.css).     */
+  --color-glass-surface: rgba(255, 255, 255, 0.53);
+  --color-glass-panel: rgba(255, 255, 255, 0.7); /* side panels (Structure, Inspector) */
+  --color-glass-surface-strong: rgba(255, 255, 255, 0.64); /* dense text: popovers, menus */
+  --color-glass-field: rgba(255, 255, 255, 0.48); /* inputs and white rows inside glass */
+  --color-glass-inset: rgba(20, 20, 20, 0.04); /* replaces bg-subtle inside glass */
+  --color-glass-border: rgba(255, 255, 255, 0.6);
+  --color-glass-edge: rgba(20, 20, 20, 0.08);
+  --color-glass-highlight: rgba(255, 255, 255, 0.75);
+  --color-glass-shadow: rgba(20, 20, 20, 0.16);
+  --color-glass-active: rgba(20, 20, 20, 0.84); /* selected toolbar tool */
+  --color-glass-active-hover: rgba(20, 20, 20, 0.92);
+  --color-glass-cube: rgba(255, 255, 255, 0.5); /* view cube faces */
+  --color-glass-brand-hover-tint: rgba(254, 77, 2, 0.24); /* view cube: hover preview */
+  --color-glass-brand-active-tint: rgba(254, 77, 2, 0.52); /* view cube: current view, menu icon face */
+  --color-glass-fallback: rgba(255, 255, 255, 0.96); /* no backdrop-filter / reduced transparency */
+  --glass-blur: blur(24px) saturate(180%);
+  /* Text inside glass: one step stronger than on solid surfaces (legibility). */
+  --color-glass-text-secondary: var(--poolar-grey-10);
+  --color-glass-text-muted: var(--poolar-grey-09);
+  /* WCAG 1.4.3: orange-09 text on glass is ~3.2:1; orange-11 keeps 4.5:1+. */
+  --color-glass-text-brand: var(--poolar-orange-11);
 
   /* ---- Spacing (8px grid, 4px exemption) ---------------------------- */
   --spacing-xs: 4px;
@@ -113,11 +136,85 @@
   --shadow-lg: 0 12px 24px -4px rgba(20, 20, 20, 0.12), 0 4px 8px -2px rgba(20, 20, 20, 0.06);
 
   /* ---- Typography --------------------------------------------------- */
+  /* The product uses Geist only. Geist Mono is reserved for internal
+     documents (decided 2026-11-30): numbers use tabular figures instead. */
   --font-sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* ---- 3D scene colours (read by viewer.js) ------------------------- */
   --scene-background: #f4f5f6;
   --scene-grid-major: #d8d8d8;
   --scene-grid-minor: #ebebeb;
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Dark theme — NOT defined in the DS yet (prototype proposal, 2026-11-30)
+   --------------------------------------------------------------------------
+   The DS reference only mentions "light and dark contexts" without values.
+   Built from the DS primitive scales (grey 01–12, orange 01–12); white/black
+   alpha overlays where a step between primitives is needed. Applied with
+   <html data-theme="dark"> (Settings › Appearance).
+   TODO(design-system): replace with official dark tokens once published.
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --color-bg-canvas: var(--poolar-grey-12);
+  --color-bg-surface: var(--poolar-grey-11);
+  --color-bg-subtle: rgba(255, 255, 255, 0.05);
+  --color-bg-muted: rgba(255, 255, 255, 0.1);
+  --color-bg-brand-subtle: rgba(254, 77, 2, 0.16);
+  --color-bg-brand-muted: rgba(254, 77, 2, 0.24);
+  --color-bg-brand-tint: rgba(254, 77, 2, 0.14);
+  --color-bg-inverse: var(--poolar-grey-01);
+
+  --color-text-primary: var(--poolar-grey-01);
+  --color-text-secondary: var(--poolar-grey-03);
+  --color-text-muted: var(--poolar-grey-05);
+  --color-text-brand: var(--poolar-orange-07);
+  --color-text-inverse: var(--poolar-grey-12);
+
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-border-default: rgba(255, 255, 255, 0.16);
+  --color-border-strong: var(--poolar-grey-07);
+  --color-border-brand-tint: rgba(254, 77, 2, 0.4);
+
+  --color-status-error-bg: rgba(211, 47, 47, 0.16);
+  --color-status-error-border: rgba(211, 47, 47, 0.45);
+  --color-status-error-text: #ff8a80;
+  --color-status-success-bg: rgba(16, 124, 74, 0.2);
+  --color-status-success-border: rgba(16, 124, 74, 0.55);
+  --color-status-success-text: #7ed6a8;
+  --color-status-warning-bg: rgba(245, 158, 11, 0.16);
+  --color-status-warning-border: rgba(245, 158, 11, 0.45);
+  --color-status-warning-text: #fcd34d;
+  --color-status-info-bg: rgba(2, 132, 199, 0.18);
+  --color-status-info-border: rgba(2, 132, 199, 0.5);
+  --color-status-info-text: #93c5fd;
+
+  --color-glass-surface: rgba(20, 20, 20, 0.56);
+  --color-glass-panel: rgba(20, 20, 20, 0.56); /* dark: same as the other glass */
+  --color-glass-surface-strong: rgba(20, 20, 20, 0.7);
+  --color-glass-field: rgba(255, 255, 255, 0.06);
+  --color-glass-inset: rgba(255, 255, 255, 0.07);
+  --color-glass-border: rgba(255, 255, 255, 0.1);
+  --color-glass-edge: rgba(255, 255, 255, 0.1);
+  --color-glass-highlight: rgba(255, 255, 255, 0.08);
+  --color-glass-shadow: rgba(0, 0, 0, 0.5);
+  --color-glass-active: rgba(235, 235, 235, 0.9); /* selected tool: light chip, dark icon */
+  --color-glass-active-hover: rgba(235, 235, 235, 1);
+  --color-glass-cube: rgba(39, 39, 39, 0.6);
+  --color-glass-fallback: rgba(30, 30, 30, 0.96);
+  --color-glass-text-secondary: var(--poolar-grey-03);
+  --color-glass-text-muted: var(--poolar-grey-04);
+  --color-glass-text-brand: var(--poolar-orange-07);
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.55), 0 4px 8px -2px rgba(0, 0, 0, 0.35);
+
+  --scene-background: #1b1b1b;
+  --scene-grid-major: var(--poolar-grey-10);
+  --scene-grid-minor: var(--poolar-grey-11);
+
+  color-scheme: dark;
 }

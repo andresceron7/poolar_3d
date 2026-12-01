@@ -1,0 +1,13 @@
+{
+  "name": "poolar-redesign-prototype",
+  "private": true,
+  "description": "Poolar platform redesign prototype. Builds a classic-script bundle so the page also opens from file://.",
+  "scripts": {
+    "build": "esbuild src/scripts/main.js --bundle --format=iife --target=es2020 --outfile=dist/main.bundle.js",
+    "watch": "esbuild src/scripts/main.js --bundle --format=iife --target=es2020 --outfile=dist/main.bundle.js --watch"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0",
+    "three": "0.187.0"
+  }
+}

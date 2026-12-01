@@ -31,10 +31,20 @@ Decision (2026-11-16): the official DS palette is adopted. The previous values a
 
 | DS component | Where it is used | Spec applied |
 |---|---|---|
-| Segmented Switcher | Prototype settings panel | 44px pill track, 4px padding, 36px segments, active segment brand orange |
-| Badges & Tags (Small) | "Prototype" chip in the header | 22px high, 12px SemiBold, pill shape |
-| Icons & Logos | Every icon in the viewer; Poolar wordmark in the header | DS SVG library, `currentColor` |
-| Typography | Global | Geist / Geist Mono |
+| Badges & Tags | BCF status, IFC class, counts | 24px high (was 22px; 8px grid, 2026-11-30), 12px SemiBold, pill shape |
+| Buttons (Medium, Brand CTA) | Report issue (top right, always visible) | 40px, 14px SemiBold, 8px radius, 8px gap; icon kept at 16px (project icon rule; DS shows 20px) |
+| Selects & DatePicker | BCF filters (Type, Assigned to, Phase, Due date) | DS select as the Small field (32px) with a native select; dates use the native date input in the same field style (the DS calendar popup is not built) |
+| Filter chip (prototype) | BCF filters (Status, Priority, Labels) | No DS chip yet: Badges & Tags shape (24px pill, 12px SemiBold), outlined; selected = brand tint (brand-subtle fill, brand border and text) |
+| Person picker (prototype) | Report issue › Assigned to, Reporter | DS select field (value, clear ×, chevron) that you can type in; list of users with a 24px initials avatar, name, role · company; "Loading users…" while the mock user API answers |
+| Checkbox | Report issue › Due date, Created | 16px native checkbox with brand accent; turns the date range on |
+| Issue detail (prototype) | Inspector › BCF › an issue | Reference layout with DS parts: Button S (Back, Save), 32px outlined icon buttons (previous / next, copy link, delete: red while asking for the second click), brand banner, DS fields (title 40px, description textarea), three compact DS selects in a row, label chips in a DS field, person picker, section heads 14px SemiBold + neutral count badge + outlined + button, dashed empty state, link cards (brand source line, 14px title, 12px text) |
+| Report issue panel (prototype) | Top right | Solid surface, 360px, header with icon + title in brand text, fields and issue list scroll together |
+| Segmented Switcher | Settings › Appearance (Light / Dark) | 44px pill track, 4px inset, 36px segments, active segment brand orange |
+| Menu (prototype) | Navigation / Measure / Section tool options | Solid popover (no glass); header with icon + title in brand text; 1px dividers; two rows (modes, then actions; Navigation has modes only). Measure (272px): modes as DS Button S (secondary, selected = primary orange), actions as 32px icon buttons. Navigation and Section (144px): 32px icon buttons only, selected mode in brand orange. Descriptions only in tooltips (icon menus: name + description) |
+| Tooltip | Tool menu options | Dark ink surface, 12px text, 4px × 8px padding, shown on hover / keyboard focus |
+| Measurement labels | 3D overlay | White tag with a default border, 12px Geist (tabular figures), 24px high |
+| Icons & Logos | Every icon in the viewer | DS SVG library, `currentColor` |
+| Typography | Global | Geist only. Geist Mono is reserved for internal documents (decided 2026-11-30); numbers use tabular figures |
 
 ## Gaps (decision needed)
 
@@ -46,40 +56,77 @@ The DS defines only **error** and **success**. The viewer also needs:
 Decision (2026-11-16): keep the previous prototype's blue for "info" for now. Both are marked `TODO(design-system)` in `tokens.css`.
 
 ### 2. Icons with no DS equivalent
-These fall back to a Lucide glyph and are shown in **yellow `#BA8E23`** (token `--color-prototype-ds-gap`) so they are easy to spot in the prototype:
+These fall back to a Lucide glyph in the normal icon colour. They carry a `data-ds-gap` attribute; open the prototype with `?ds-gaps` in the URL to outline them all in `#BA8E23` (they were always yellow until 2026-11-30).
 
 | Icon key | Used for |
 |---|---|
-| `pointer` | Select tool |
-| `fly` | Fly mode |
+| `pointer` | Select tool (main button of the Select / Orbit / Pan group) |
+| `orbit` | Orbit mode (Navigation menu) |
+| `hand` | Pan mode (Navigation menu; DS `Drag` is a grip handle, not a hand) |
 | `section` | Section tool |
-| `grid` | Grid toggle |
+| `grid` | Settings › Grid |
+| `moon` | Settings › Appearance |
 | `camera-cube` | Standard views |
 | `palette` | Colorize (structure tree) |
-| `save` | Saved filters / save buttons |
+| `save` | Saved filters / save buttons, Save view (floppy disk; the DS has no save icon) |
 | `panel-left-open`, `panel-left-close`, `panel-right-open`, `panel-right-close` | Collapse / expand side panels |
+| `rotate-3d` | Section › Rotate box |
+| `undo` | Measure › Undo last measurement |
 
 Approximate matches were chosen for:
 
 | Viewer use | DS icon |
 |---|---|
 | Measure | `ruler-combined` |
-| View cube | `3D-Viewer` |
+| Settings › View cube | `3D-Viewer` |
 | Focus / zoom to element | `ArrowsExpand` |
-| X-ray | `vision` |
+| X-ray › translucent | `vision` |
+| X-ray › visible / hidden | `Eye` / `Hide` (the filled 20px family, used as a pair so only the slash changes) |
+| Saved view row | `photography` (camera) |
+| Delete saved view, delete issue | `trash` |
+| Issue detail › previous issue | `chevron-up` |
+| Copy issue link, links to other modules | `Link` |
 | Load model | `Download` |
+| Section › Resize box | `Scale` (same glyph as the reference) |
+| Section › Section plane | `EditUnderlined` |
+| Section › Flip section side | `movement-arrows-left-right` (its full-frame mask is omitted: no visual effect) |
+| Section › Reset rotation, Measure › Clear all | `Reset` |
+| Measure › Vertex | `DragAlternative` (four corner points) |
+| Measure › Edge | `ArrowLeftRight` |
+| Measure › Bounding box | `package` (same as the model icon) |
 | Expand all | `ArrowUpDown` |
 
 ### 3. Radius 12px and elevation (shadows)
 Floating panels use a 12px radius and shadows. Neither appears in the DS reference yet (the DS lists 4px, 8px and full radius only). Decision (2026-11-16): keep them as they are for now; components will be reviewed later.
 
-### 4. Segmented Switcher size
-The DS shows a single 44px size. A compact size would suit dense panels (toolbar, inspector).
+### 4. Glass surfaces over the 3D model
+Approved for the prototype on 2026-11-17; not in the DS yet. Styles live in `src/styles/glass.css`, colors in the `--color-glass-*` tokens.
+
+- The 3D stage fills the viewport and the model stays visible behind every floating surface.
+- No app navigation sidebar (removed 2026-11-30 together with its orange edge tab; it is not part of this design).
+- Project card (2026-11-30, replaces the orange project tab): the project (name, number, element count) is its own white glass card, 48px high, with the model icon in a 32px brand-orange square. Structure sits 16px below it; the card stays when Structure is collapsed (the collapsed bar then sits below it).
+- No app header (removed 2026-11-30). Top right: Settings (DS `Settings` gear icon) and Profile (initials), 40px square white glass buttons, same height as the toolbar. Settings opens a dialog with Appearance › Light / Dark, View cube › Show / Hide and Grid › Show / Hide (both moved from the toolbar 2026-11-30), all DS Segmented Switchers with a 16px icon before the label; Profile opens the account menu (user, company, Account settings, Log out). Both menus are new prototype components, approved 2026-11-30.
+- Layout (2026-11-30): every floating surface keeps 16px to the stage edges (was 24px; the user asked for half, 12px, rounded to the 8px grid). Structure and the Inspector both start below the project card row (16 + 48 + 16 = 80px); the collapsed bars of both sit on that row, 40px high.
+- Glass material: 24px blur + 180% saturation, white at 53% (toolbar, project card, top-right buttons, HUDs), 70% for the side panels and their collapsed bars (light theme, 2026-11-30; dark stays 56%), 64% for the top-right menus. Saved views, Help and the tool menus are solid. Raised transparency by 20% on 2026-11-17.
+- Legibility inside glass: secondary text uses grey-10 and muted text grey-09 (one step darker than on solid surfaces). Brand text (e.g. "Measuring:") uses orange-11, and inactive tabs use grey-10 instead of the legacy slate grey (WCAG review, 2026-11-18).
+- Pending (WCAG review 2026-11-18): over dark or busy parts of a model, glass at 53% drops secondary text to ~4.0:1, muted text to ~3.2:1 and orange icons to ~1.3:1. White on orange-09 (active tab, primary buttons) is 3.35:1, a DS-level issue. Both need a design decision.
+- The selected toolbar tool is black (84%) with a white icon. Other active states (inspector tabs, segmented switchers, primary buttons) keep the brand orange.
+- While the section or measure HUD is open, the view cube moves 16px above it.
+- Collapsed Structure (2026-11-30): a horizontal 40px bar under the project card: Structure (identity), divider, Expand on its right; same height and row as the collapsed Inspector bar. Search lives only in the expanded panel (the experimental floating search was removed).
+- Toolbar › Minimize (DS `Minimize`): shortcut that collapses both side panels, or expands them when both are collapsed; pressed (black) while both are collapsed.
+- Standard views: the toolbar trigger shows a small chevron. It opens a vertical glass menu of cube icons with the target face in orange (hidden faces lighter, hidden edges dashed); the view name is in the tooltip.
+- View cube: translucent faces. Besides the 6 faces, the 12 edges and 8 corners are clickable. Hover previews the target in light translucent orange (on every face where that edge or corner appears) and the current view is marked in stronger translucent orange.
+- Fallbacks: browsers without `backdrop-filter` and the OS setting "Reduce transparency" get near-opaque white surfaces.
+
+### 5. Dark theme
+The DS reference mentions "light and dark contexts" but publishes no dark values. The prototype's dark theme (2026-11-30, Settings › Appearance) is a proposal built from the DS primitive scales: canvas grey-12, surfaces grey-11, text grey-01 / grey-03 / grey-05, brand text orange-07, borders as white alpha overlays; status colors and glass have dark variants. The selected toolbar tool becomes a light chip with a dark icon. Values live in `tokens.css` under `:root[data-theme="dark"]` (marked `TODO(design-system)`); the 3D scene background and grid follow the theme, the model colors do not.
 
 ## Pending design decisions
 
 - [x] Palette: official DS (decided 2026-11-16).
 - [x] Icons: DS icon set (decided 2026-11-16).
 - [ ] DS icons for the gaps listed above (remove the yellow marker once available).
-- [ ] Final toolbar position (top / bottom / iOS tab bar).
-- [ ] Whether the BCF role demo should change permissions in the UI. Today it only changes the comment author label.
+- [x] Toolbar position: top (decided 2026-11-30; bottom and iOS tab bar removed).
+- [x] Prototype menu and Lovable comparison page removed (2026-11-30).
+- [ ] Official dark-theme tokens (replace the prototype proposal).
+- [x] Icon sizes on the 8px grid (approved 2026-11-30): all UI icons 16px (were 13px in tree actions and 14px in buttons, tabs and fields); small chevron and color-reset icon 12px (were 10px).

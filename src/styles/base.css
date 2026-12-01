@@ -37,6 +37,30 @@
   --radius: 0.5rem;
 }
 
+/* Dark theme: same channels mapped onto the dark tokens (tokens.css).
+   Also on .poolar-v2 (the stage), which redefines the channels below. */
+:root[data-theme="dark"],
+:root[data-theme="dark"] .poolar-v2 {
+  --background: 0 0% 8%;
+  --foreground: 0 0% 92%;
+  --card: 0 0% 15%;
+  --card-foreground: 0 0% 92%;
+  --popover: 0 0% 15%;
+  --popover-foreground: 0 0% 92%;
+  --muted: 0 0% 20%;
+  --muted-foreground: 0 0% 77%;
+  --accent: 0 0% 20%;
+  --accent-foreground: 0 0% 92%;
+  --surface: 0 0% 20%;
+  --surface-foreground: 0 0% 92%;
+  --heading: 0 0% 92%;
+  --border: 0 0% 24%;
+  --input: 0 0% 30%;
+  --secondary: 0 0% 20%;
+  --secondary-foreground: 0 0% 92%;
+  --primary-soft: 18 60% 14%;
+}
+
 *,
 :before,
 :after {
@@ -210,7 +234,7 @@ code,
 kbd,
 samp,
 pre {
-  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;
+  font-family:inherit; /* no monospace font in the product (Geist only) */
   font-feature-settings:normal;
   font-variation-settings:normal;
   font-size:1em;
@@ -602,20 +626,14 @@ td {
   display:none;
 }
 
-.h-3\.5 {
-  height:.875rem;
-}
 
-.h-4 {
-  height:1rem;
-}
 
 .h-6 {
   height:1.5rem;
 }
 
-.h-7 {
-  height:1.75rem;
+.h-8 {
+  height:2rem;
 }
 
 .h-full {
@@ -634,13 +652,7 @@ td {
   min-height:100vh;
 }
 
-.w-3\.5 {
-  width:.875rem;
-}
 
-.w-4 {
-  width:1rem;
-}
 
 .w-72 {
   width:18rem;
@@ -1028,9 +1040,6 @@ td {
   text-align:right;
 }
 
-.font-mono {
-  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;
-}
 
 .text-\[10px\] {
   font-size:10px;
@@ -1203,10 +1212,6 @@ td {
   outline-offset:1px;
 }
 
-.poolar-v2 .font-mono,
-.poolar-v2 code {
-  font-family:Monaspace Neon,Consolas,monospace;
-}
 
 .last\:border-0:last-child {
   border-width:0px;
@@ -1276,11 +1281,21 @@ td {
   overflow:hidden;
   -webkit-user-select:none;
   user-select:none;
-  cursor:grab;
+  cursor:default;
   background-color:var(--scene-background);
 }
 
-.v2-model-stage:active {
+/* Touch drags move the camera instead of scrolling or zooming the page. */
+.v2-model-stage canvas {
+  touch-action:none;
+}
+
+/* Pan mode (hand tool): grab / grabbing cursor. */
+.v2-model-stage.mode-pan {
+  cursor:grab;
+}
+
+.v2-model-stage.mode-pan:active {
   cursor:grabbing;
 }
 

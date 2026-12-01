@@ -3,8 +3,9 @@
    --------------------------------------------------------------------------
    Colours, radii and shadows come from tokens.css (never hard-code hex here).
    Conventions carried over from the DS reference:
-   - Geist / Geist Mono, 12px minimum text size
-   - 8px spacing grid (4px allowed for tight gaps)
+   - Geist only (no Geist Mono in the product), 12px minimum text size
+   - 8px grid: component sizes in multiples of 8 (4 for small inline
+     elements), spacing in multiples of 4. 1px borders and hairlines excluded.
    - Buttons: SemiBold 600; size S = 32px, size M = 40px
    - Icon buttons, pins and avatars are square (1:1)
    - No all-caps text
@@ -76,7 +77,8 @@ body.poolar-ds *,
 body.poolar-ds *::before,
 body.poolar-ds *::after {
   text-transform: none !important;
-  font-variant: normal !important;
+  /* Only caps variants: numeric variants (tabular-nums) must keep working. */
+  font-variant-caps: normal !important;
 }
 
 /* Official Typography Scale Helpers & Legacy Overrides */
@@ -117,15 +119,15 @@ body.poolar-ds .ds-text-md {
 .ds-hover-bg-subtle:hover { background-color: var(--color-bg-subtle); }
 .ds-hover-bg-muted:hover { background-color: var(--color-bg-muted); }
 .ds-hover-border-brand:hover { border-color: var(--color-border-brand); }
-.ds-accent-brand { accent-color: var(--color-bg-brand); }
 
 body.poolar-ds .rounded-xl { border-radius: var(--ds-radius-md) !important; }
 body.poolar-ds .rounded-lg { border-radius: var(--ds-radius-sm) !important; }
 
+/* Keys and codes use the product font too, with tabular figures. */
 body.poolar-ds code,
-body.poolar-ds kbd,
-body.poolar-ds .font-mono {
-  font-family: var(--font-mono) !important;
+body.poolar-ds kbd {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Rule 4: High-Contrast Replacement for any bg-primary/10 behind text or icons */
@@ -137,28 +139,8 @@ body.poolar-ds .bg-primary\/15 {
 }
 
 /* ==========================================================================
-   1. Top Application Header (56px height = 7 * 8px grid)
+   1. Shared controls
    ========================================================================== */
-.ds-app-header {
-  height: 56px;
-  background-color: var(--ds-bg-surface);
-  border-bottom: 1px solid var(--ds-border-subtle);
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  position: relative;
-  z-index: 45;
-  flex-shrink: 0;
-}
-
-.ds-brand-cluster {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
 /* Strict 1:1 Aspect Ratio Icon Button (Size S = 32x32px) */
 .ds-icon-btn-s {
   width: 32px !important;
@@ -185,100 +167,16 @@ body.poolar-ds .bg-primary\/15 {
 .ds-icon-btn-s.bg-primary,
 .ds-icon-btn-s[aria-pressed="true"] {
   background-color: var(--ds-bg-brand) !important;
-  color: var(--ds-text-inverse) !important;
+  color: var(--color-text-on-brand) !important;
 }
 
-/* Official Poolar Brand Mark (32x32px 1:1 fixed) */
-.ds-logo-mark {
+/* Avatar (initials, square 1:1) */
+.ds-avatar {
   width: 32px;
   height: 32px;
   flex: 0 0 32px;
   aspect-ratio: 1 / 1;
   border-radius: var(--ds-radius-sm);
-  background-color: var(--ds-bg-brand);
-  color: var(--ds-text-inverse);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--ds-shadow-sm);
-}
-
-.ds-brand-title {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-  color: var(--ds-text-primary);
-  letter-spacing: -0.01em;
-}
-
-.ds-header-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: var(--ds-radius-xs);
-  background-color: var(--ds-bg-subtle);
-  border: 1px solid var(--ds-border-subtle);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  color: var(--ds-text-secondary);
-}
-
-/* Mode Switcher Pill (Original Lovable vs Poolar Web DS) */
-.ds-edition-switcher {
-  display: inline-flex;
-  align-items: center;
-  background-color: var(--ds-bg-subtle);
-  border: 1px solid var(--ds-border-subtle);
-  border-radius: var(--ds-radius-sm);
-  padding: 4px;
-  gap: 4px;
-}
-
-.ds-edition-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  color: var(--ds-text-secondary);
-  text-decoration: none;
-  transition: all 0.15s ease;
-}
-
-.ds-edition-link:hover {
-  color: var(--ds-text-primary);
-}
-
-.ds-edition-link.active {
-  background-color: var(--ds-bg-brand);
-  color: var(--ds-text-inverse);
-  box-shadow: var(--ds-shadow-sm);
-}
-
-/* Right User Session Chip */
-.ds-user-chip {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 12px 4px 8px;
-  border-radius: var(--ds-radius-sm);
-  background-color: var(--ds-bg-subtle);
-  border: 1px solid var(--ds-border-subtle);
-}
-
-.ds-avatar-circle {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--ds-radius-full);
   background-color: var(--ds-bg-inverse);
   color: var(--ds-text-inverse);
   font-size: 12px;
@@ -290,149 +188,24 @@ body.poolar-ds .bg-primary\/15 {
 }
 
 /* ==========================================================================
-   2. Left Application Navigation Sidebar (256px width, 8px spatial grid)
-   ========================================================================== */
-.ds-app-sidebar {
-  width: 256px;
-  background-color: var(--ds-bg-surface);
-  border-right: 1px solid var(--ds-border-subtle);
-  padding: 12px;
-  height: calc(100dvh - 56px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow-y: auto;
-  flex-shrink: 0;
-}
-
-.ds-nav-group {
-  margin-bottom: 12px;
-}
-
-.ds-nav-group-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 8px;
-  margin-bottom: 2px;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  color: var(--ds-text-secondary);
-  border-radius: var(--ds-radius-xs);
-  transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-.ds-nav-group-btn:hover {
-  color: var(--ds-text-primary);
-  background-color: var(--ds-bg-subtle);
-}
-
-.ds-nav-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ds-nav-item {
-  width: 100%;
-  min-height: 30px;
-  padding: 4px 12px;
-  border-radius: var(--ds-radius-sm);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
-  color: var(--ds-text-secondary);
-  text-align: left;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  border: 1px solid transparent;
-}
-
-.ds-nav-item:hover {
-  background-color: var(--ds-bg-subtle);
-  color: var(--ds-text-primary);
-}
-
-.ds-nav-item-active {
-  background-color: var(--ds-bg-subtle);
-  color: var(--ds-text-primary);
-  font-weight: 600;
-  border-color: var(--ds-border-subtle);
-  position: relative;
-}
-
-.ds-nav-item-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 5px;
-  bottom: 5px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background-color: var(--ds-bg-brand);
-}
-
-.ds-nav-dot {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--ds-radius-full);
-  background-color: var(--ds-border-default);
-}
-
-.ds-nav-item-active .ds-nav-dot {
-  background-color: var(--ds-bg-brand);
-}
-
-/* ==========================================================================
-   3. 3D Stage Container, Floating Top Project Card & 3D Toolbar
+   2. 3D Stage Container & 3D Toolbar
    ========================================================================== */
 .ds-stage-container {
-  --ds-left-col-w: 352px;
-  --ds-right-col-w: 352px;
   position: relative;
   width: 100%;
-  height: calc(100dvh - 56px);
+  height: 100dvh;
   overflow: hidden;
   background-color: var(--ds-bg-canvas);
-}
-
-.ds-project-card {
-  background-color: var(--ds-bg-surface);
-  border: 1px solid var(--ds-border-subtle);
-  border-radius: var(--ds-radius-md);
-  padding: 8px 16px 8px 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  box-shadow: var(--ds-shadow-md);
-}
-
-/* Rule 4 & Rule 6: 36x36px 1:1 fixed icon container on high-contrast bg/subtle */
-.ds-project-icon-box {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--ds-radius-sm);
-  background-color: var(--ds-bg-subtle);
-  border: 1px solid var(--ds-border-subtle);
-  color: var(--ds-text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .ds-toolbar-card {
   background-color: var(--ds-bg-surface);
   border: 1px solid var(--ds-border-subtle);
   border-radius: var(--ds-radius-md);
-  padding: 4px;
+  /* 40px tall: 32px buttons + 3px padding + 1px border = 4px inset */
+  box-sizing: border-box;
+  height: 40px;
+  padding: 3px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -457,14 +230,14 @@ body.poolar-ds .bg-primary\/15 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .ds-btn-s-primary {
   background-color: var(--ds-bg-brand);
-  color: var(--ds-text-inverse);
+  color: var(--color-text-on-brand);
   border: 1px solid var(--ds-bg-brand);
 }
 
@@ -494,8 +267,45 @@ body.poolar-ds .bg-primary\/15 {
   color: var(--ds-text-primary);
 }
 
+/* DS Button M (ds.polari5.com › Buttons, Medium 40px): 14px SemiBold,
+   8px radius, 8px icon gap. Icons stay 16px (project icon rule). */
+.ds-btn-m {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--ds-radius-sm);
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 600 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.ds-btn-m[hidden] {
+  display: none;
+}
+
+.ds-btn-m-primary {
+  background-color: var(--ds-bg-brand);
+  color: var(--color-text-on-brand);
+  border: 1px solid var(--ds-bg-brand);
+}
+
+.ds-btn-m-primary:hover {
+  background-color: var(--ds-bg-brand-hover);
+  border-color: var(--ds-bg-brand-hover);
+}
+
+.ds-btn-m:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+}
+
 /* ==========================================================================
-   4. Left Structure Panel & Right Inspector Panel
+   3. Left Structure Panel & Right Inspector Panel
    ========================================================================== */
 .ds-dock-panel {
   background-color: var(--ds-bg-surface);
@@ -524,12 +334,20 @@ body.poolar-ds .bg-primary\/15 {
 }
 
 .ds-panel-header {
-  padding: 12px 16px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--ds-border-subtle);
   background-color: var(--ds-bg-surface);
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Search row under a panel header: 48px including its bottom border */
+.ds-panel-search {
+  box-sizing: border-box;
+  height: 48px;
 }
 
 /* Poolar DS Input Field (Size S = 32px height, 8px radius, #CBD5E1 border) */
@@ -560,18 +378,26 @@ body.poolar-ds .bg-primary\/15 {
   padding-left: 32px !important;
 }
 
-/* Tree Rows in Struktur (32px height = 4 * 8px grid) */
+/* Leading 16px icon inside a field (pairs with .ds-input-with-icon: 8 + 16 + 8 = 32px) */
+.ds-input-icon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Tree Rows in Struktur (32px height = 4 * 8px grid, no vertical margin) */
 body.poolar-ds .ds-tree-row {
   height: 32px !important;
   padding-right: 8px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   font-size: 12px !important;
   line-height: 16px !important;
   color: var(--ds-text-primary);
   border-radius: var(--ds-radius-xs);
-  margin: 1px 4px;
+  margin: 0 4px;
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
@@ -591,12 +417,12 @@ body.poolar-ds .ds-tree-row.bg-primary\/10 {
   display: inline-flex;
   align-items: center;
   height: 20px;
-  padding: 0 6px;
+  padding: 0 4px;
   border-radius: var(--ds-radius-xs);
   background-color: var(--ds-bg-subtle);
   border: 1px solid var(--ds-border-subtle);
-  font-family: 'Geist Mono', monospace;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   line-height: 16px;
   color: var(--ds-text-secondary);
 }
@@ -615,9 +441,57 @@ body.poolar-ds .ds-tree-row.bg-primary\/10 {
   justify-content: center;
 }
 
+/* DS Segmented Switcher (ds.polari5.com): 44px pill track, 4px padding,
+   36px segments, active segment brand orange. Full width, equal segments. */
+.ds-segmented {
+  display: flex;
+  gap: 4px;
+  height: 44px;
+  padding: 3px; /* + 1px border = 4px inset */
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+}
+
+.ds-segmented > button {
+  flex: 1 1 0%;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ds-segmented > button:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-subtle);
+}
+
+.ds-segmented > button.is-active {
+  background-color: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+}
+
+.ds-segmented > button:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+}
+
 /* Right Inspector Segmented Tabs (Size S = 32px, SemiBold 12px) */
 .ds-tabs-bar {
-  padding: 8px;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 8px;
   gap: 4px;
   border-bottom: 1px solid var(--ds-border-subtle);
   background-color: var(--ds-bg-subtle);
@@ -634,7 +508,7 @@ body.poolar-ds .ds-tree-row.bg-primary\/10 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   flex: 1 1 0%;
   transition: all 0.15s ease;
 }
@@ -644,7 +518,7 @@ body.poolar-ds .ds-tree-row.bg-primary\/10 {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 22px;
+  height: 24px;
   padding: 0 8px;
   border-radius: var(--ds-radius-full);
   font-size: 12px !important;
@@ -664,7 +538,7 @@ body.poolar-ds .ds-tree-row.bg-primary\/10 {
   border: 1px solid var(--ds-status-info-border) !important;
 }
 
-.ds-badge-resolved {
+.ds-badge-closed {
   background-color: var(--ds-status-success-bg) !important;
   color: var(--ds-status-success-text) !important;
   border: 1px solid var(--ds-status-success-border) !important;
@@ -702,9 +576,9 @@ body.poolar-ds .v2-bcf-pin {
   box-shadow: var(--ds-shadow-md);
   color: var(--ds-text-primary);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 16px;
   cursor: pointer;
   transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: auto;
@@ -730,9 +604,9 @@ body.poolar-ds .v2-bcf-pin {
 }
 
 .ds-collapsed-icon-box {
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
   aspect-ratio: 1 / 1;
   border-radius: var(--ds-radius-sm);
   background-color: var(--ds-bg-subtle);
@@ -752,7 +626,7 @@ body.poolar-ds .v2-bcf-pin {
 }
 .ds-tree-focus-btn:hover {
   color: var(--ds-text-primary);
-  background-color: rgba(226, 232, 240, 0.6);
+  background-color: var(--color-bg-muted);
 }
 
 .ds-tree-visibility-btn {
@@ -765,7 +639,7 @@ body.poolar-ds .v2-bcf-pin {
 }
 .ds-tree-color-btn:hover {
   color: var(--ds-text-primary);
-  background-color: rgba(226, 232, 240, 0.6);
+  background-color: var(--color-bg-muted);
 }
 .ds-tree-color-btn.is-active {
   color: var(--ds-bg-brand);
@@ -773,7 +647,11 @@ body.poolar-ds .v2-bcf-pin {
 
 .ds-color-badge {
   display: inline-block;
-  box-shadow: 0 0 0 1.5px white;
+  box-shadow: 0 0 0 1.5px var(--color-bg-surface);
+}
+
+.ds-color-badge.hidden {
+  display: none;
 }
 
 #v2ColorPickerPopover {
@@ -785,8 +663,10 @@ body.poolar-ds .v2-bcf-pin {
   background-color: var(--color-bg-surface);
   border: 1px solid var(--color-border-default);
   border-radius: 9999px;
-  padding: 5px 8px;
-  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.18), 0 4px 6px -2px rgba(15, 23, 42, 0.08);
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 8px;
+  box-shadow: var(--shadow-lg);
   pointer-events: auto;
   user-select: none;
   animation: dsPopoverFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
@@ -807,7 +687,7 @@ body.poolar-ds .v2-bcf-pin {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border-subtle);
   cursor: pointer;
   outline: none;
   transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease;
@@ -819,7 +699,7 @@ body.poolar-ds .v2-bcf-pin {
   transform: scale(0.95);
 }
 .ds-swatch-btn.is-active {
-  box-shadow: 0 0 0 2px white, 0 0 0 3.5px var(--ds-text-primary);
+  box-shadow: 0 0 0 2px var(--color-bg-surface), 0 0 0 3.5px var(--ds-text-primary);
   transform: scale(1.15);
 }
 
@@ -848,205 +728,120 @@ body.poolar-ds .v2-bcf-pin {
 .ds-color-tooltip {
   background-color: var(--color-bg-inverse);
   color: var(--color-text-inverse);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 14px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  letter-spacing: -0.1px;
+  line-height: 16px;
+  padding: 2px 8px;
+  border-radius: var(--ds-radius-xs);
   pointer-events: none;
   white-space: nowrap;
 }
 
 /* ==========================================================================
-   Toolbar Layout Variations: Top (Default) | Bottom | iOS Tab Bar
+   Toolbar position: top, centred in the stage (offset in glass.css)
    ========================================================================== */
-
-/* Toolbar Container: Always centered in the 3D stage */
 #v2ToolbarContainer {
-  position: absolute !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  z-index: 45 !important;
-  pointer-events: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  transition: bottom 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              top 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #v2ToolbarContainer > #v2MainToolbar {
-  pointer-events: auto !important;
-}/* Default / Top Toolbar Mode */
-.toolbar-pos-top {
-  top: 16px !important;
-  bottom: auto !important;
-}
-.toolbar-pos-top .ds-toolbar-card {
-  padding: 3px 6px !important;
-  gap: 2px !important;
-}
-.toolbar-pos-top .ds-ios-tab-label {
-  display: none !important;
-}
-.toolbar-pos-top .ds-help-icon {
-  display: inline-block !important;
-}
-.toolbar-pos-top .ds-help-text {
-  display: none !important;
-}
-.toolbar-pos-top .ds-tb-chev {
-  display: none !important;
+  pointer-events: auto;
 }
 
-/* Bottom Toolbar Mode */
-.toolbar-pos-bottom {
-  top: auto !important;
-  bottom: 24px !important;
-}
-.toolbar-pos-bottom .ds-toolbar-card {
-  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.14), 0 4px 6px -2px rgba(15, 23, 42, 0.06);
-}
-.toolbar-pos-bottom .ds-ios-tab-label {
-  display: none !important;
-}
-.toolbar-pos-bottom .ds-help-icon {
-  display: none !important;
-}
-.toolbar-pos-bottom .ds-help-text {
-  display: inline !important;
-}
-
-/* iOS Tab Bar Sub-Variation */
-.toolbar-pos-ios {
-  top: auto !important;
-  bottom: 20px !important;
-}
-
-.toolbar-pos-ios .ds-toolbar-card {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1px solid rgba(226, 232, 240, 0.85) !important;
-  border-radius: 9999px !important;
-  padding: 6px 14px !important;
-  gap: 2px !important;
-  box-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.8) inset !important;
-}.toolbar-pos-ios .ds-tb-btn {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  height: 48px !important;
-  min-width: 48px !important;
-  padding: 4px 6px !important;
-  border-radius: 16px !important;
-  border: 1px solid transparent !important;
-  background-color: transparent !important;
-  color: var(--color-text-muted) !important;
-  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.toolbar-pos-ios .ds-tb-btn:hover {
-  background-color: rgba(241, 245, 249, 0.7) !important;
-  color: var(--color-text-primary) !important;
-}
-
-.toolbar-pos-ios .ds-tb-btn:active {
-  transform: scale(0.92) !important;
-}
-
-/* Active Tab in iOS mode */
-.toolbar-pos-ios .ds-tb-btn.bg-primary,
-.toolbar-pos-ios .ds-tb-btn[aria-pressed="true"],
-.toolbar-pos-ios .ds-tb-btn.is-active {
-  background-color: rgba(254, 77, 2, 0.12) !important;
-  color: var(--color-text-brand) !important;
-}
-
-.toolbar-pos-ios .ds-tb-btn.bg-primary svg,
-.toolbar-pos-ios .ds-tb-btn[aria-pressed="true"] svg,
-.toolbar-pos-ios .ds-tb-btn.is-active svg {
-  color: var(--color-text-brand) !important;
-}
-
-.toolbar-pos-ios .ds-ios-tab-label {
-  display: block !important;
-  font-size: 10px !important;
-  font-weight: 500 !important;
-  line-height: 12px !important;
-  letter-spacing: -0.15px !important;
-  margin-top: 2px !important;
-  color: inherit !important;
-}
-
-.toolbar-pos-ios .ds-tb-btn.bg-primary .ds-ios-tab-label,
-.toolbar-pos-ios .ds-tb-btn[aria-pressed="true"] .ds-ios-tab-label,
-.toolbar-pos-ios .ds-tb-btn.is-active .ds-ios-tab-label {
-  color: var(--color-text-brand) !important;
-  font-weight: 600 !important;
-}
-
-.toolbar-pos-ios .ds-tb-chev {
-  display: none !important;
-}
-
-.toolbar-pos-ios .ds-help-text {
-  display: none !important;
-}
-
-.toolbar-pos-ios .ds-help-icon {
-  display: inline-block !important;
-}
-
-.toolbar-pos-ios .ds-toolbar-divider {
-  height: 22px !important;
-  background-color: rgba(226, 232, 240, 0.75) !important;
-  margin: 0 4px !important;
-}
-
-/* Push Floating HUDs up when toolbar is at the bottom */
 #v2SectionHud,
 #v2MeasureHud {
   z-index: 50 !important;
   user-select: none;
 }
 
-body[data-toolbar-mode="bottom"] #v2SectionHud,
-body[data-toolbar-mode="bottom"] #v2MeasureHud {
-  bottom: 78px !important;
-}
-
-body[data-toolbar-mode="ios"] #v2SectionHud,
-body[data-toolbar-mode="ios"] #v2MeasureHud {
-  bottom: 86px !important;
-}
-
-
-
-
 /* ==========================================================================
-   Measurement overlay (SVG drawn by viewer.js)
+   Measurement overlay (SVG drawn by the measure tool, viewer-tools.js)
    ========================================================================== */
+/* Vertex: point-to-point distance (dashed) */
 .v2-measure-line {
   stroke: var(--color-bg-brand);
-  stroke-width: 2.2;
-  stroke-dasharray: 5 3;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+/* Edge: measured element edge (solid, thicker) */
+.v2-measure-edge {
+  stroke: var(--color-bg-brand);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+/* Bounding box: element box edges */
+.v2-measure-box {
+  stroke: var(--color-bg-brand);
+  stroke-width: 1.5;
+}
+/* Hover preview before the click */
+.v2-measure-line.is-preview,
+.v2-measure-edge.is-preview,
+.v2-measure-box.is-preview {
+  opacity: 0.6;
+}
+/* Vertex snap: ring on the corner the next click will use */
+.v2-measure-snap {
+  fill: none;
+  stroke: var(--color-bg-brand);
+  stroke-width: 2;
+}
+.v2-measure-cursor {
+  fill: var(--color-bg-brand);
+  opacity: 0.5;
 }
 .v2-measure-point {
   fill: var(--color-bg-brand);
   stroke: var(--color-bg-surface);
   stroke-width: 2;
 }
+/* Closed polyline area / bounding box top face */
+.v2-measure-area {
+  fill: var(--color-bg-brand);
+  fill-opacity: 0.18;
+}
+.v2-measure-area.is-preview {
+  fill-opacity: 0.1;
+}
+/* Labels: white tag with a border, like the reference */
 .v2-measure-label-bg {
-  fill: var(--color-bg-inverse);
+  fill: var(--color-bg-surface);
+  stroke: var(--color-border-default);
+  stroke-width: 1;
 }
 .v2-measure-label {
-  fill: var(--color-text-inverse);
+  fill: var(--color-text-primary);
   font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* DS Tooltip: dark ink surface, 12px text (tooltip.js places it) */
+.ds-tooltip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  max-width: 240px;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  font-size: 12px;
+  line-height: 16px;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+}
+
+.ds-tooltip[hidden] {
+  display: none;
 }
 
 /* Icons (filled by icons.js) */
@@ -1054,7 +849,3 @@ svg.icon {
   flex-shrink: 0;
 }
 
-/* Prototype marker: icon has no DS equivalent yet (see docs/design-system-notes.md) */
-svg[data-ds-gap] {
-  color: var(--color-prototype-ds-gap) !important;
-}

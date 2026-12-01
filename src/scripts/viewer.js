@@ -2,8 +2,8 @@
  * 3D Viewer V2 — interactive Three.js BIM prototype.
  *
  * Builds a procedural multi-storey building, and wires the viewer UI:
- * toolbar tools (select, x-ray, measure, section, grid, view cube, ortho),
- * saved/standard views, the structure tree (left) and the inspector
+ * toolbar tools (select / orbit / pan, x-ray, measure, section, ortho),
+ * saved/standard views, the Report issue panel (top right), the structure tree (left) and the inspector
  * (object, filter, BCF) on the right.
  *
  * All data is mock data from ./data/sample-project.js.
@@ -15,17 +15,36 @@ import {
   SAMPLE_OBJECTS,
   BCF_ISSUES as BCF_ISSUE_DATA,
   BCF_STATUSES,
+  BCF_PRIORITIES,
+  BCF_TYPES,
+  BCF_CATEGORIES,
+  BCF_PHASES,
+  BCF_LABELS,
   DISCIPLINE_COUNTS,
   DEFAULT_SAVED_VIEWS,
 } from './data/sample-project.js';
+import { userById } from './data/users.js';
+import { escapeHtml, formatDate } from './format.js';
 import { iconMarkup } from './icons.js';
-import { getRoleLabel } from './prototype-controls.js';
+import { renderIssueDetail } from './issue-detail.js';
+import { initReportIssuePanel } from './report-issue.js';
+import { createMeasureTool, createSectionTool } from './viewer-tools.js';
 
-/** Working copy of the BCF issues (the demo mutates status and comments). */
+/** Author label for new BCF comments (demo user, BCF role Admin). */
+const COMMENT_AUTHOR = 'Poolarserver GmbH (BCF: Admin)';
+
+/**
+ * Working copy of the BCF issues (the demo edits, comments and deletes them).
+ * Each issue starts with one viewpoint (the view of its pin) and links to its
+ * model element; more can be added in the issue detail.
+ */
 const BCF_ISSUES = BCF_ISSUE_DATA.map((iss) => ({
   ...iss,
+  labels: [...iss.labels],
   comments: [...iss.comments],
   pos3D: new THREE.Vector3(...iss.pos3D),
+  viewpoints: [{ name: 'Issue view', theta: 0.98, phi: 1.05, radius: 38, target: [...iss.pos3D] }],
+  links: [...(iss.elementId ? [{ elementId: iss.elementId }] : []), ...(iss.links || []).map((link) => ({ ...link }))],
 }));
 
 /** Read a design token (CSS custom property) from :root. */
@@ -41,17 +60,12 @@ export function initViewer() {
     activeTab: 'filter',
     selectedMesh: null,
     selectedBcfId: null,
-    bcfStatusFilter: 'all',
     bcfSearchQuery: '',
-    xray: false,
+    // BCF filters: chips are multi-select (any of), the other fields one value ('' = all).
+    bcfFilters: { status: new Set(), priority: new Set(), labels: new Set(), type: '', assignee: '', phase: '', from: '', to: '' },
     gridVisible: true,
-    viewCubeVisible: true,
     orthoMode: false,
-    flyMode: false,
-    measureMode: false,
-    measurePoints3D: [],
-    sectionMode: false,
-    sectionHeight: 38,
+    navMode: 'select', // toolbar › Select menu: 'select' | 'orbit' | 'pan' (left-drag pans)
     savedViews: DEFAULT_SAVED_VIEWS.map((v) => ({ ...v })),
     savedFilters: [],
     loadedModels: new Set(['Architecture']),
@@ -66,6 +80,83 @@ export function initViewer() {
   const measureSvg = document.getElementById('v2MeasureSvg');
   const viewCubeNav = document.getElementById('v2ViewCube');
   const viewCubeInner = viewCubeNav ? viewCubeNav.querySelector('[style*="matrix3d"]') : null;
+
+  // ViewCube: 6 faces × 9 cells. Each cell maps to one of the 26 view
+  // directions (6 faces, 12 edges, 8 corners), in Three.js world space.
+  // n / u / v = face normal, local column axis and local row axis in CSS
+  // cube space (Y down); Three.js space is the same with Y flipped.
+  const CUBE_FACES = [
+    { label: 'Front', transform: 'translateZ(32px)', n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] },
+    { label: 'Back', transform: 'rotateY(180deg) translateZ(32px)', n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] },
+    { label: 'Right', transform: 'rotateY(90deg) translateZ(32px)', n: [1, 0, 0], u: [0, 0, -1], v: [0, 1, 0] },
+    { label: 'Left', transform: 'rotateY(-90deg) translateZ(32px)', n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] },
+    { label: 'Top', transform: 'rotateX(90deg) translateZ(32px)', n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
+    { label: 'Bottom', transform: 'rotateX(-90deg) translateZ(32px)', n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, -1] },
+  ];
+  const cubeCellsByKey = new Map(); // "x,y,z" -> cells on every face showing that direction
+  let cubeActiveKey = null;
+  const CUBE_ACTIVE_COS = Math.cos(THREE.MathUtils.degToRad(10));
+
+  function cubeDirName([x, y, z]) {
+    const parts = [];
+    if (y) parts.push(y > 0 ? 'top' : 'bottom');
+    if (z) parts.push(z > 0 ? 'front' : 'back');
+    if (x) parts.push(x > 0 ? 'right' : 'left');
+    const name = parts.join(' ');
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  }
+
+  function buildViewCube() {
+    if (!viewCubeInner) return;
+    const frag = document.createDocumentFragment();
+    CUBE_FACES.forEach((face) => {
+      const faceEl = document.createElement('div');
+      faceEl.className = 'v2-cube-face';
+      faceEl.style.transform = face.transform;
+      for (let row = -1; row <= 1; row++) {
+        for (let col = -1; col <= 1; col++) {
+          const css = [0, 1, 2].map((i) => face.n[i] + col * face.u[i] + row * face.v[i]);
+          const dir = [css[0], -css[1], css[2]]; // CSS (Y down) -> Three.js (Y up)
+          const key = dir.join(',');
+          const isFace = row === 0 && col === 0;
+          const name = cubeDirName(dir);
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = `v2-cube-cell${isFace ? ' is-face' : ''}`;
+          cell.dataset.dir = key;
+          cell.title = `${name} view`;
+          cell.setAttribute('aria-label', `${name} view`);
+          if (isFace) cell.textContent = face.label;
+          if (!cubeCellsByKey.has(key)) cubeCellsByKey.set(key, []);
+          cubeCellsByKey.get(key).push(cell);
+          faceEl.appendChild(cell);
+        }
+      }
+      frag.appendChild(faceEl);
+    });
+    viewCubeInner.replaceChildren(frag);
+  }
+  buildViewCube();
+
+  /** Marks the cube cells matching the current camera direction (if any). */
+  function updateViewCubeActive() {
+    if (!cubeCellsByKey.size) return;
+    const cam = new THREE.Vector3().setFromSpherical(new THREE.Spherical(1, spherical.phi, spherical.theta));
+    let bestKey = null;
+    let bestDot = CUBE_ACTIVE_COS;
+    cubeCellsByKey.forEach((_, key) => {
+      const d = new THREE.Vector3(...key.split(',').map(Number)).normalize();
+      const dot = d.dot(cam);
+      if (dot > bestDot) {
+        bestDot = dot;
+        bestKey = key;
+      }
+    });
+    if (bestKey === cubeActiveKey) return;
+    cubeCellsByKey.get(cubeActiveKey)?.forEach((c) => c.classList.remove('is-active'));
+    cubeCellsByKey.get(bestKey)?.forEach((c) => c.classList.add('is-active'));
+    cubeActiveKey = bestKey;
+  }
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(cssVar('--scene-background', '#f4f5f6'));
@@ -85,8 +176,12 @@ export function initViewer() {
     console.warn('WebGLRenderer unavailable, running in fallback mode:', err);
   }
 
-  // Clipping plane for the section box (Z-height in BIM = Y-axis in Three.js)
-  const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 40);
+  // Section clipping planes, shared by every model material (filled by the
+  // section tool: 6 planes for the box, 1 for a plane, none when off).
+  const clipPlanes = [];
+  // Measure and section tools (viewer-tools.js), created with the toolbar.
+  let measureTool = null;
+  let sectionTool = null;
 
   // Cameras (Perspective & Orthographic)
   const perspCam = new THREE.PerspectiveCamera(38, 1, 0.5, 600);
@@ -96,10 +191,12 @@ export function initViewer() {
   // Camera spherical orbit state
   const camTarget = new THREE.Vector3(1, 8.0, 0);
   const spherical = new THREE.Spherical(105, 1.12, 0.58);
+  const RADIUS_MIN = 16;
+  const RADIUS_MAX = 190;
 
   function syncCameraFromSpherical() {
     spherical.phi = Math.max(0.08, Math.min(Math.PI - 0.08, spherical.phi));
-    spherical.radius = Math.max(16, Math.min(190, spherical.radius));
+    spherical.radius = Math.max(RADIUS_MIN, Math.min(RADIUS_MAX, spherical.radius));
     const offset = new THREE.Vector3().setFromSpherical(spherical);
 
     perspCam.position.copy(camTarget).add(offset);
@@ -117,6 +214,9 @@ export function initViewer() {
 
     // Sync CSS 3D ViewCube rotation matrix from camera orientation
     if (viewCubeInner) {
+      // lookAt() above does not refresh matrixWorldInverse (render does): update it
+      // now, or the cube starts flat on load and lags one frame behind the camera.
+      activeCamera.updateMatrixWorld();
       const m = new THREE.Matrix4().extractRotation(activeCamera.matrixWorldInverse);
       // Convert Three.js Y-up right-handed to CSS 3D Y-down
       const e = m.elements;
@@ -127,6 +227,7 @@ export function initViewer() {
         0, 0, 0, 1,
       ];
       viewCubeInner.style.transform = `matrix3d(${cssMat.map((v) => v.toFixed(5)).join(',')})`;
+      updateViewCubeActive();
     }
   }
 
@@ -155,8 +256,24 @@ export function initViewer() {
   scene.add(fillLight);
 
   // Ground Grid & Shadow Receiver
-  const gridHelper = createGrid();
+  let gridHelper = createGrid();
   scene.add(gridHelper);
+
+  /** Light / dark theme (Settings › Appearance): re-read the scene tokens. */
+  function applySceneTheme() {
+    scene.background.set(cssVar('--scene-background', '#f4f5f6'));
+    const visible = gridHelper.visible;
+    scene.remove(gridHelper);
+    gridHelper.geometry.dispose();
+    gridHelper.material.dispose();
+    gridHelper = createGrid();
+    gridHelper.visible = visible;
+    scene.add(gridHelper);
+  }
+  new MutationObserver(applySceneTheme).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
 
   function createGrid() {
     const grid = new THREE.GridHelper(
@@ -179,13 +296,6 @@ export function initViewer() {
   groundPlane.receiveShadow = true;
   scene.add(groundPlane);
 
-  // Section Box Wireframe Helper
-  const sectionPlaneMesh = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(44, 0.05, 36)),
-    new THREE.LineBasicMaterial({ color: 0xfe4d02 })
-  );
-  sectionPlaneMesh.visible = false;
-  scene.add(sectionPlaneMesh);
 
   // ---------------------------------------------------------------------------
   // 3. Construct Procedural Multi-Storey BIM Campus Model
@@ -200,7 +310,7 @@ export function initViewer() {
     color: 0x475569,
     transparent: true,
     opacity: 0.28,
-    clippingPlanes: [clipPlane],
+    clippingPlanes: clipPlanes,
   });
 
   function makeBimMat(hex, opts = {}) {
@@ -210,7 +320,6 @@ export function initViewer() {
       metalness: opts.metalness ?? 0.08,
       transparent: opts.transparent ?? false,
       opacity: opts.opacity ?? 1.0,
-      clippingPlanes: [clipPlane],
       clipShadows: true,
       side: THREE.DoubleSide,
     });
@@ -241,6 +350,8 @@ export function initViewer() {
     elementSeq += 1;
     const geom = new THREE.BoxGeometry(w, h, d);
     const mat = baseMat.clone();
+    // Shared array (Material.clone() would copy the planes instead).
+    mat.clippingPlanes = clipPlanes;
     const mesh = new THREE.Mesh(geom, mat);
     mesh.position.set(x, y + h / 2, z);
     mesh.castShadow = !mat.transparent;
@@ -536,10 +647,23 @@ export function initViewer() {
   const highlightEmissive = new THREE.Color(0xfe4d02);
   const filterEmissive = new THREE.Color(0x0284c7);
 
-  function updateMaterialsForState(filteredClass = null) {
+  /** @param {((ifcClass: string) => boolean) | null} classFilter highlights matching meshes */
+  // ---- X-ray (toolbar eye) ----------------------------------------------------
+  // Works on the selected element: visible → translucent → hidden → visible.
+  // Without a selection the eye is shown but unavailable.
+  const XRAY_OPACITY = 0.24;
+  const XRAY_NEXT = { visible: 'translucent', translucent: 'hidden', hidden: 'visible' };
+  const XRAY_UI = {
+    visible: { icon: 'eye-open', label: 'X-ray: make the selected element translucent' },
+    translucent: { icon: 'xray', label: 'X-ray: hide the selected element' },
+    hidden: { icon: 'eye-off', label: 'X-ray: show the selected element again' },
+  };
+  const btnXray = document.querySelector('[data-tool="xray"]');
+
+  function updateMaterialsForState(classFilter = null) {
     selectableMeshes.forEach((m) => {
       const isSelected = state.selectedMesh === m;
-      const isFiltered = filteredClass && m.userData.ifcClass === filteredClass;
+      const isFiltered = Boolean(classFilter && classFilter(m.userData.ifcClass));
 
       if (isSelected) {
         m.material.color.setHex(0xfe4d02);
@@ -557,16 +681,40 @@ export function initViewer() {
         m.material.color.setHex(m.userData.customTint !== undefined ? m.userData.customTint : m.userData.baseColor);
         m.material.emissive.setHex(0x000000);
         m.material.emissiveIntensity = 0;
-        if (state.xray) {
-          m.material.transparent = true;
-          m.material.opacity = 0.24;
-        } else {
-          m.material.transparent = m.userData.baseTransparent;
-          m.material.opacity = m.userData.baseOpacity;
-        }
+        m.material.transparent = m.userData.baseTransparent;
+        m.material.opacity = m.userData.baseOpacity;
       }
+      // X-ray state of the element (kept when it is no longer selected).
+      const xray = m.userData.xray || 'visible';
+      if (xray === 'translucent') {
+        m.material.transparent = true;
+        m.material.opacity = XRAY_OPACITY;
+      }
+      m.visible = xray !== 'hidden';
+      m.castShadow = !m.userData.baseTransparent && xray === 'visible';
       m.material.needsUpdate = true;
     });
+    syncXrayButton();
+  }
+
+  function syncXrayButton() {
+    if (!btnXray) return;
+    const mesh = state.selectedMesh;
+    const ui = XRAY_UI[mesh?.userData.xray || 'visible'];
+    btnXray.disabled = !mesh;
+    btnXray.title = mesh ? ui.label : 'X-ray: select an element first';
+    btnXray.setAttribute('aria-label', btnXray.title);
+    if (btnXray.dataset.icon !== ui.icon) {
+      btnXray.dataset.icon = ui.icon;
+      btnXray.innerHTML = iconMarkup(ui.icon);
+    }
+  }
+
+  function cycleXray() {
+    const mesh = state.selectedMesh;
+    if (!mesh) return;
+    mesh.userData.xray = XRAY_NEXT[mesh.userData.xray || 'visible'];
+    updateMaterialsForState();
   }
 
   // ---------------------------------------------------------------------------
@@ -614,31 +762,8 @@ export function initViewer() {
       });
     }
 
-    // Update Measurement 2D SVG overlay
-    if (measureSvg) {
-      if (state.measurePoints3D.length === 0) {
-        measureSvg.innerHTML = '';
-      } else if (state.measurePoints3D.length === 1) {
-        const p1 = projectTo2D(state.measurePoints3D[0]);
-        measureSvg.innerHTML = `<circle class="v2-measure-point" cx="${p1.x}" cy="${p1.y}" r="5" />`;
-      } else {
-        const [v1, v2] = state.measurePoints3D;
-        const p1 = projectTo2D(v1);
-        const p2 = projectTo2D(v2);
-        const dist = v1.distanceTo(v2).toFixed(2);
-        const mx = (p1.x + p2.x) / 2;
-        const my = (p1.y + p2.y) / 2;
-        measureSvg.innerHTML = `
-          <line class="v2-measure-line" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" />
-          <circle class="v2-measure-point" cx="${p1.x}" cy="${p1.y}" r="5" />
-          <circle class="v2-measure-point" cx="${p2.x}" cy="${p2.y}" r="5" />
-          <g transform="translate(0, -12)">
-            <rect class="v2-measure-label-bg" x="${mx - 34}" y="${my - 11}" width="68" height="22" rx="4" />
-            <text class="v2-measure-label" x="${mx}" y="${my + 1}" text-anchor="middle" dominant-baseline="middle">${dist} m</text>
-          </g>
-        `;
-      }
-    }
+    // Measurements (lines, points, labels) drawn by the measure tool
+    if (measureSvg) measureSvg.innerHTML = measureTool ? measureTool.render() : '';
   }
 
   // ---------------------------------------------------------------------------
@@ -660,103 +785,224 @@ export function initViewer() {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
 
+  // ---------------------------------------------------------------------------
+  // Camera navigation with inertia
+  // ---------------------------------------------------------------------------
+  // Dragging moves the camera 1:1. On release, the camera keeps the drag
+  // velocity and slows down smoothly (exponential damping), so the model
+  // never stops abruptly. The wheel zooms towards a target radius with the
+  // same damping. "Reduce motion" (OS setting) turns both effects off.
+  const ORBIT_SPEED_X = 0.0065; // rad per px
+  const ORBIT_SPEED_Y = 0.0055; // rad per px
+  const PAN_SPEED = 0.0012; // world units per px, × radius
+  const INERTIA_DECAY_MS = 220; // time constant: higher = longer glide
+  const INERTIA_SAMPLE_MS = 100; // drag samples used to measure the release speed
+  const INERTIA_RELEASE_MS = 60; // no glide if the pointer rested this long before release
+  const INERTIA_MAX_SPEED = 3; // px per ms
+  const INERTIA_MIN_SPEED = 0.005; // px per ms: below this the glide stops
+  const ZOOM_DECAY_MS = 90;
+  const ZOOM_PER_WHEEL_PX = 0.0008; // log-radius per wheel pixel (~8% per mouse notch)
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   let isDragging = false;
   let isPanning = false;
+  let activePointerId = null; // one pointer drives the camera (extra touch points are ignored)
   let downX = 0;
   let downY = 0;
   let lastX = 0;
   let lastY = 0;
+  let dragSamples = []; // { t, dx, dy }
+  const inertia = { mode: null, vx: 0, vy: 0 }; // velocity in px per ms
+  let zoomTargetRadius = null;
+  let lastMotionTime = performance.now();
 
-  canvas.addEventListener('mousedown', (e) => {
+  function orbitBy(dx, dy) {
+    spherical.theta -= dx * ORBIT_SPEED_X;
+    spherical.phi -= dy * ORBIT_SPEED_Y;
+  }
+
+  function panBy(dx, dy) {
+    const panSpeed = spherical.radius * PAN_SPEED;
+    const right = new THREE.Vector3().setFromMatrixColumn(activeCamera.matrix, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(activeCamera.matrix, 1);
+    camTarget.addScaledVector(right, -dx * panSpeed);
+    camTarget.addScaledVector(up, dy * panSpeed);
+  }
+
+  /** Stops any glide or smooth zoom (new drag, camera animation, view change). */
+  function stopCameraMotion() {
+    inertia.mode = null;
+    inertia.vx = 0;
+    inertia.vy = 0;
+    zoomTargetRadius = null;
+  }
+
+  // Pointer events: mouse, touch and pen share the same navigation.
+  canvas.addEventListener('pointerdown', (e) => {
+    if (isDragging || !e.isPrimary) return;
+    stopCameraMotion(); // also when a section handle takes the pointer: the view holds still
+    // Section handles and the rotation gizmo take the pointer before the camera.
+    if (sectionTool?.isBusy() || sectionTool?.pointerDown(e)) return;
     isDragging = true;
-    isPanning = e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey;
+    activePointerId = e.pointerId;
+    // Pan: Pan mode (left-drag / one-finger drag), right or middle button, Ctrl or Shift.
+    isPanning = state.navMode === 'pan' || e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey;
     downX = e.clientX;
     downY = e.clientY;
     lastX = e.clientX;
     lastY = e.clientY;
+    dragSamples = [];
   });
 
-  window.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
+  window.addEventListener('pointermove', (e) => {
+    if (!isDragging || e.pointerId !== activePointerId) return;
+    // Touch has no hover: the gizmo may only claim the pointer after it went down.
+    if (sectionTool?.isBusy()) {
+      isDragging = false;
+      return;
+    }
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
 
-    if (isPanning) {
-      const panSpeed = spherical.radius * 0.0012;
-      const right = new THREE.Vector3().setFromMatrixColumn(activeCamera.matrix, 0);
-      const up = new THREE.Vector3().setFromMatrixColumn(activeCamera.matrix, 1);
-      camTarget.addScaledVector(right, -dx * panSpeed);
-      camTarget.addScaledVector(up, dy * panSpeed);
-    } else {
-      spherical.theta -= dx * 0.0065;
-      spherical.phi -= dy * 0.0055;
-    }
+    const now = performance.now();
+    dragSamples.push({ t: now, dx, dy });
+    while (dragSamples.length && now - dragSamples[0].t > INERTIA_SAMPLE_MS) dragSamples.shift();
+
+    if (isPanning) panBy(dx, dy);
+    else orbitBy(dx, dy);
     syncCameraFromSpherical();
   });
 
-  window.addEventListener('mouseup', (e) => {
-    if (!isDragging) return;
+  /** Release speed from the last drag samples (0 if the pointer had stopped). */
+  function releaseVelocity(now) {
+    const last = dragSamples[dragSamples.length - 1];
+    if (!last || now - last.t > INERTIA_RELEASE_MS) return null;
+    const span = Math.max(16, now - dragSamples[0].t);
+    let sx = 0;
+    let sy = 0;
+    dragSamples.forEach((sample) => {
+      sx += sample.dx;
+      sy += sample.dy;
+    });
+    const clamp = (v) => Math.max(-INERTIA_MAX_SPEED, Math.min(INERTIA_MAX_SPEED, v));
+    return { vx: clamp(sx / span), vy: clamp(sy / span) };
+  }
+
+  window.addEventListener('pointerup', (e) => {
+    if (!isDragging || e.pointerId !== activePointerId) return;
     isDragging = false;
     const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
     if (moveDist < 5 && e.button === 0) {
       handleCanvasClick(e);
+      return;
     }
+    const v = reducedMotion.matches ? null : releaseVelocity(performance.now());
+    if (v && Math.hypot(v.vx, v.vy) > INERTIA_MIN_SPEED) {
+      inertia.mode = isPanning ? 'pan' : 'orbit';
+      inertia.vx = v.vx;
+      inertia.vy = v.vy;
+      lastMotionTime = performance.now();
+    }
+    dragSamples = [];
+  });
+
+  window.addEventListener('pointercancel', (e) => {
+    if (e.pointerId !== activePointerId) return;
+    isDragging = false;
+    dragSamples = [];
   });
 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // Measure tool: live snap / edge / element preview under the pointer.
+  canvas.addEventListener('mousemove', (e) => {
+    if (!isDragging) measureTool?.pointerMove(e);
+  });
+  canvas.addEventListener('mouseleave', () => measureTool?.pointerLeave());
 
   canvas.addEventListener(
     'wheel',
     (e) => {
       e.preventDefault();
-      spherical.radius *= e.deltaY > 0 ? 1.08 : 0.92;
-      syncCameraFromSpherical();
+      // Normalise line / page deltas to pixels; cap single big jumps.
+      const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
+      const delta = Math.max(-120, Math.min(120, e.deltaY * unit));
+      const base = zoomTargetRadius ?? spherical.radius;
+      const next = Math.max(RADIUS_MIN, Math.min(RADIUS_MAX, base * Math.exp(delta * ZOOM_PER_WHEEL_PX)));
+      inertia.mode = null; // zooming stops a running glide
+      if (reducedMotion.matches) {
+        spherical.radius = next;
+        syncCameraFromSpherical();
+        return;
+      }
+      if (zoomTargetRadius === null) lastMotionTime = performance.now();
+      zoomTargetRadius = next;
     },
     { passive: false }
   );
 
-  function handleCanvasClick(e) {
+  /** One frame of glide / smooth zoom. Called from the render loop. */
+  function updateCameraMotion(now) {
+    const dt = Math.min(50, now - lastMotionTime); // cap after a hidden tab
+    lastMotionTime = now;
+    if (isDragging || (!inertia.mode && zoomTargetRadius === null)) return;
+
+    if (inertia.mode) {
+      const dx = inertia.vx * dt;
+      const dy = inertia.vy * dt;
+      if (inertia.mode === 'pan') panBy(dx, dy);
+      else orbitBy(dx, dy);
+      const decay = Math.exp(-dt / INERTIA_DECAY_MS);
+      inertia.vx *= decay;
+      inertia.vy *= decay;
+      if (Math.hypot(inertia.vx, inertia.vy) < INERTIA_MIN_SPEED) inertia.mode = null;
+    }
+
+    if (zoomTargetRadius !== null) {
+      const k = 1 - Math.exp(-dt / ZOOM_DECAY_MS);
+      spherical.radius += (zoomTargetRadius - spherical.radius) * k;
+      if (Math.abs(zoomTargetRadius - spherical.radius) < 0.01) {
+        spherical.radius = zoomTargetRadius;
+        zoomTargetRadius = null;
+      }
+    }
+    syncCameraFromSpherical();
+  }
+
+  function isMeshVisible(m) {
+    for (let p = m; p; p = p.parent) if (!p.visible) return false;
+    return true;
+  }
+
+  /**
+   * First model element under the pointer that is visible and not cut away by
+   * the section. Returns the mesh, the point and the face normal (world).
+   */
+  function pickModel(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, activeCamera);
+    const hits = raycaster.intersectObjects(selectableMeshes.filter(isMeshVisible), false);
+    const hit = hits.find((h) => !sectionTool?.isClipped(h.point));
+    if (!hit) return null;
+    const normal = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
+    return { mesh: hit.object, point: hit.point.clone(), normal };
+  }
 
-    const visibleMeshes = selectableMeshes.filter((m) => {
-      let p = m;
-      while (p) {
-        if (!p.visible) return false;
-        p = p.parent;
-      }
-      return true;
-    });
-
-    const hits = raycaster.intersectObjects(visibleMeshes, false);
-
-    if (state.measureMode) {
-      if (hits.length > 0) {
-        const pt = hits[0].point.clone();
-        if (state.measurePoints3D.length >= 2) {
-          state.measurePoints3D = [pt];
-        } else {
-          state.measurePoints3D.push(pt);
-        }
-        const measureStatus = document.getElementById('v2MeasureStatus');
-        if (measureStatus) {
-          if (state.measurePoints3D.length === 1) {
-            measureStatus.textContent = 'Point 1 set – click a second point on the model';
-          } else {
-            const d = state.measurePoints3D[0]
-              .distanceTo(state.measurePoints3D[1])
-              .toFixed(2);
-            measureStatus.textContent = `Distance: ${d} m`;
-          }
-        }
-        updateOverlay2D();
-      }
+  function handleCanvasClick(e) {
+    if (measureTool?.active) {
+      measureTool.click(e);
       return;
     }
+    if (sectionTool?.wantsClick()) {
+      sectionTool.click(e);
+      return;
+    }
+    const hit = pickModel(e.clientX, e.clientY);
+    const hits = hit ? [{ object: hit.mesh }] : [];
 
     if (hits.length > 0) {
       const hitMesh = hits[0].object;
@@ -772,6 +1018,7 @@ export function initViewer() {
   let animFrame = null;
   function animateCameraTo(targetTheta, targetPhi, targetRadius = spherical.radius, newTarget = null) {
     if (animFrame) cancelAnimationFrame(animFrame);
+    stopCameraMotion();
     const startTheta = spherical.theta;
     const startPhi = spherical.phi;
     const startRadius = spherical.radius;
@@ -796,8 +1043,10 @@ export function initViewer() {
   }
 
   // Main Render Loop
-  function renderLoop() {
+  function renderLoop(now = performance.now()) {
     requestAnimationFrame(renderLoop);
+    updateCameraMotion(now);
+    sectionTool?.update();
     if (renderer) renderer.render(scene, activeCamera);
     updateOverlay2D();
   }
@@ -811,14 +1060,93 @@ export function initViewer() {
   const btnSavedViews = document.querySelector('[data-tool="saved-views"]');
   const btnHelp = document.querySelector('[data-tool="help"]');
   const btnStandardViews = document.querySelector('[data-tool="standard-views"]');
+  const stdViewsPopper = document.getElementById('v2StdViewsPopover');
 
+  // Tool option menus (Select, Measure, Section): open from the chevron next to the tool.
+  const toolMenus = Object.fromEntries(
+    ['select', 'measure', 'section'].map((name) => [
+      name,
+      {
+        popper: document.getElementById(`v2${name[0].toUpperCase()}${name.slice(1)}Popover`),
+        chevron: document.querySelector(`[data-tool-menu="${name}"]`),
+        anchor: document.querySelector(`[data-tool="${name}"]`),
+      },
+    ])
+  );
+
+  function isToolMenuOpen(name) {
+    return toolMenus[name].popper?.style.display === 'block';
+  }
+
+  function setToolMenuOpen(name, open) {
+    const menu = toolMenus[name];
+    if (!menu.popper) return;
+    if (open) Object.keys(toolMenus).forEach((other) => other !== name && setToolMenuOpen(other, false));
+    menu.popper.style.display = open ? 'block' : 'none';
+    menu.chevron?.setAttribute('aria-expanded', String(open));
+    if (open) positionPopper(menu.popper, menu.anchor, false);
+  }
+
+  const POPPER_GAP = 8;
+  const VIEWPORT_MARGIN = 16; // = --layout-gap (glass.css)
+
+  /**
+   * Places the popover next to its trigger: below it when there is room,
+   * otherwise above it. Always kept inside the viewport.
+   */
   function positionPopper(wrapper, triggerBtn, alignRight = true) {
     if (!wrapper || !triggerBtn) return;
     const rect = triggerBtn.getBoundingClientRect();
-    const popWidth = wrapper === helpPopper ? 350 : 256;
-    const left = alignRight ? Math.max(12, rect.right - popWidth) : Math.max(12, rect.left);
-    const top = rect.bottom + 8;
+    const popWidth = wrapper.offsetWidth;
+    const popHeight = wrapper.offsetHeight;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let left = alignRight ? rect.right - popWidth : rect.left;
+    left = Math.min(Math.max(VIEWPORT_MARGIN, left), Math.max(VIEWPORT_MARGIN, vw - popWidth - VIEWPORT_MARGIN));
+
+    const spaceBelow = vh - rect.bottom - POPPER_GAP - VIEWPORT_MARGIN;
+    const spaceAbove = rect.top - POPPER_GAP - VIEWPORT_MARGIN;
+    const placeAbove = popHeight > spaceBelow && spaceAbove > spaceBelow;
+    // When opening upwards, also clear any floating HUD sitting between the
+    // trigger and the popover (section box / measure HUD above a bottom toolbar).
+    let anchorTop = rect.top;
+    if (placeAbove) {
+      for (const hud of getVisibleHuds()) {
+        const h = hud.getBoundingClientRect();
+        const overlapsX = h.left < left + popWidth && h.right > left;
+        if (overlapsX && h.bottom <= rect.top + 1) anchorTop = Math.min(anchorTop, h.top);
+      }
+    }
+    let top = placeAbove ? anchorTop - POPPER_GAP - popHeight : rect.bottom + POPPER_GAP;
+    top = Math.max(VIEWPORT_MARGIN, top);
+
     wrapper.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  }
+
+  const floatingHuds = ['v2SectionHud', 'v2MeasureHud']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  function getVisibleHuds() {
+    return floatingHuds.filter((hud) => !hud.classList.contains('hidden') && hud.offsetParent !== null);
+  }
+
+  /** Re-anchors open popovers (e.g. after the toolbar changed width or position). */
+  function repositionOpenPoppers() {
+    if (savedViewsPopper?.style.display === 'block') positionPopper(savedViewsPopper, btnSavedViews);
+    if (helpPopper?.style.display === 'block') positionPopper(helpPopper, btnHelp);
+    if (stdViewsPopper?.style.display === 'block') positionPopper(stdViewsPopper, btnStandardViews, false);
+    Object.entries(toolMenus).forEach(([name, menu]) => {
+      if (isToolMenuOpen(name)) positionPopper(menu.popper, menu.anchor, false);
+    });
+  }
+
+  function closeAllPoppers() {
+    setPopperOpen(savedViewsPopper, btnSavedViews, false);
+    setPopperOpen(helpPopper, btnHelp, false);
+    setPopperOpen(stdViewsPopper, btnStandardViews, false);
+    Object.keys(toolMenus).forEach((name) => setToolMenuOpen(name, false));
   }
 
   function setPopperOpen(wrapper, triggerBtn, isOpen) {
@@ -844,6 +1172,10 @@ export function initViewer() {
       setPopperOpen(helpPopper, btnHelp, false);
       setPopperOpen(savedViewsPopper, btnSavedViews, willOpen);
       renderSavedViewsList();
+      // The list height changed after rendering: re-anchor (matters when placed above).
+      repositionOpenPoppers();
+      // Ready to type the name of the current view.
+      if (willOpen) document.getElementById('v2SavedViewInput')?.focus();
     });
   }
 
@@ -855,6 +1187,8 @@ export function initViewer() {
       setPopperOpen(helpPopper, btnHelp, willOpen);
     });
   }
+
+  const SAVED_VIEW_NAME_MAX = 50;
 
   function renderSavedViewsList() {
     if (!savedViewsPopper) return;
@@ -871,7 +1205,7 @@ export function initViewer() {
         if (e.key === 'Enter' && input.value.trim()) saveBtn.click();
       });
       saveBtn.addEventListener('click', () => {
-        const name = input.value.trim();
+        const name = input.value.trim().slice(0, SAVED_VIEW_NAME_MAX);
         if (!name) return;
         state.savedViews.unshift({
           name,
@@ -883,6 +1217,7 @@ export function initViewer() {
         input.value = '';
         saveBtn.disabled = true;
         renderSavedViewsList();
+        repositionOpenPoppers();
       });
     }
 
@@ -890,20 +1225,30 @@ export function initViewer() {
     listContainer.innerHTML = state.savedViews
       .map(
         (v, idx) => `
-      <div class="group flex items-center justify-between rounded-md px-2 py-1.5 text-[11px] hover:bg-muted cursor-pointer" data-view-idx="${idx}">
-        <span class="truncate font-medium text-foreground">${v.name}</span>
-        <button type="button" data-del-view="${idx}" title="Delete view" aria-label="Delete view" class="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground px-1">×</button>
+      <div class="v2-saved-view" data-view-idx="${idx}" role="button" tabindex="0" title="Go to view: ${escapeHtml(v.name)}">
+        ${iconMarkup('camera', { className: 'ds-text-secondary' })}
+        <span class="v2-saved-view-name">${escapeHtml(v.name)}</span>
+        <button type="button" data-del-view="${idx}" title="Delete view" aria-label="Delete view ${escapeHtml(v.name)}" class="ds-icon-btn-s v2-saved-view-delete">
+          ${iconMarkup('trash')}
+        </button>
       </div>`
       )
       .join('');
 
     listContainer.querySelectorAll('[data-view-idx]').forEach((row) => {
+      row.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === row) {
+          e.preventDefault();
+          row.click();
+        }
+      });
       row.addEventListener('click', (e) => {
-        const delIdx = e.target.getAttribute('data-del-view');
+        const delIdx = e.target.closest('[data-del-view]')?.getAttribute('data-del-view') ?? null;
         if (delIdx !== null) {
           e.stopPropagation();
           state.savedViews.splice(Number(delIdx), 1);
           renderSavedViewsList();
+          repositionOpenPoppers();
           return;
         }
         const v = state.savedViews[Number(row.dataset.viewIdx)];
@@ -914,7 +1259,7 @@ export function initViewer() {
     });
   }
 
-  // Standard views (inline expansion next to the camera button)
+  // Standard views: vertical menu of cube icons (selected face in orange)
   const STANDARD_ANGLES = {
     front: { label: 'Front', theta: 0, phi: Math.PI / 2 },
     back: { label: 'Back', theta: Math.PI, phi: Math.PI / 2 },
@@ -924,57 +1269,119 @@ export function initViewer() {
     bottom: { label: 'Bottom', theta: 0, phi: Math.PI - 0.08 },
   };
 
-  if (btnStandardViews) {
-    const stdContainer = document.createElement('div');
-    stdContainer.className = 'hidden items-center gap-0.5 px-1';
-    stdContainer.innerHTML = Object.entries(STANDARD_ANGLES)
+  /** Shortest-way equivalent of an angle, so the camera never spins the long way round. */
+  function nearestAngle(current, target) {
+    const TAU = Math.PI * 2;
+    const delta = ((((target - current) % TAU) + TAU * 1.5) % TAU) - Math.PI;
+    return current + delta;
+  }
+
+  function goToView(theta, phi, radius, target) {
+    animateCameraTo(nearestAngle(spherical.theta, theta), phi, radius, target);
+  }
+
+  /** 24px cube (front, right and top visible; hidden edges dashed) with one face in orange. */
+  function cubeFaceIcon(face) {
+    const FACE_POINTS = {
+      front: '4,20 17,20 17,7 4,7',
+      back: '9,15 22,15 22,2 9,2',
+      right: '17,20 22,15 22,2 17,7',
+      left: '4,20 9,15 9,2 4,7',
+      top: '4,7 17,7 22,2 9,2',
+      bottom: '4,20 17,20 22,15 9,15',
+    };
+    const hidden = face === 'back' || face === 'left' || face === 'bottom';
+    return `<svg class="v2-std-view-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <polygon class="v2-std-view-face${hidden ? ' is-hidden' : ''}" points="${FACE_POINTS[face]}" stroke="none"/>
+      <path d="M9 15H22M9 15V2M9 15L4 20" stroke-dasharray="1.5 2" opacity="0.55"/>
+      <path d="M4 20H17V7H4Z M17 20L22 15V2L17 7 M4 7L9 2H22"/>
+    </svg>`;
+  }
+
+  const stdViewsMenu = document.getElementById('v2StdViewsMenu');
+  if (btnStandardViews && stdViewsPopper && stdViewsMenu) {
+    stdViewsMenu.innerHTML = Object.entries(STANDARD_ANGLES)
       .map(
         ([key, cfg]) =>
-          `<button type="button" data-std-view="${key}" class="h-7 rounded px-2 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">${cfg.label}</button>`
+          `<button type="button" role="menuitem" data-std-view="${key}" class="v2-std-view-btn" title="${cfg.label} view" aria-label="${cfg.label} view">${cubeFaceIcon(key)}</button>`
       )
       .join('');
-    btnStandardViews.insertAdjacentElement('afterend', stdContainer);
 
     btnStandardViews.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isHidden = stdContainer.classList.contains('hidden');
-      stdContainer.classList.toggle('hidden', !isHidden);
-      stdContainer.classList.toggle('flex', isHidden);
-      const chev = btnStandardViews.querySelector('[data-icon="chevron-right"]');
-      if (chev) chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      const willOpen = stdViewsPopper.style.display === 'none';
+      setPopperOpen(savedViewsPopper, btnSavedViews, false);
+      setPopperOpen(helpPopper, btnHelp, false);
+      setPopperOpen(stdViewsPopper, btnStandardViews, willOpen);
+      if (willOpen) positionPopper(stdViewsPopper, btnStandardViews, false);
     });
 
-    stdContainer.querySelectorAll('[data-std-view]').forEach((btn) => {
+    stdViewsMenu.querySelectorAll('[data-std-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const cfg = STANDARD_ANGLES[btn.dataset.stdView];
-        if (cfg) animateCameraTo(cfg.theta, cfg.phi, 68, [1, 7.5, 0]);
+        if (cfg) goToView(cfg.theta, cfg.phi, 68, [1, 7.5, 0]);
+        setPopperOpen(stdViewsPopper, btnStandardViews, false);
+        btnStandardViews.focus();
       });
+    });
+
+    // Arrow keys move between the menu items.
+    stdViewsMenu.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const items = [...stdViewsMenu.querySelectorAll('[role="menuitem"]')];
+      const i = items.indexOf(document.activeElement);
+      const next = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+      items[next].focus();
     });
   }
 
-  // ViewCube Clicks
+  // ViewCube: click a face, edge or corner to look from that direction.
   if (viewCubeNav) {
-    viewCubeNav.querySelectorAll('button').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const view = btn.dataset.view;
-        if (STANDARD_ANGLES[view]) {
-          animateCameraTo(STANDARD_ANGLES[view].theta, STANDARD_ANGLES[view].phi);
-        } else if (view === 'corner') {
-          animateCameraTo(spherical.theta + Math.PI / 4, 1.05);
-        } else {
-          animateCameraTo(spherical.theta + Math.PI / 6, 1.15);
-        }
+    cubeCellsByKey.forEach((cells, key) => {
+      const dir = new THREE.Vector3(...key.split(',').map(Number)).normalize();
+      const isVertical = Math.abs(dir.y) > 0.999;
+      const theta = isVertical ? 0 : Math.atan2(dir.x, dir.z);
+      const phi = Math.acos(dir.y);
+      cells.forEach((cell) => {
+        cell.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToView(theta, phi);
+        });
+        // Highlight the same edge / corner on every face where it appears.
+        cell.addEventListener('pointerenter', () => cells.forEach((c) => c.classList.add('is-hover')));
+        cell.addEventListener('pointerleave', () => cells.forEach((c) => c.classList.remove('is-hover')));
       });
     });
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      setPopperOpen(savedViewsPopper, btnSavedViews, false);
-      setPopperOpen(helpPopper, btnHelp, false);
-    }
+    if (e.key === 'Escape') closeAllPoppers();
   });
+
+  // Close on click outside the popover and its trigger.
+  document.addEventListener('pointerdown', (e) => {
+    const target = e.target;
+    [
+      [savedViewsPopper, btnSavedViews],
+      [helpPopper, btnHelp],
+      [stdViewsPopper, btnStandardViews],
+    ].forEach(([popper, trigger]) => {
+      if (!popper || popper.style.display !== 'block') return;
+      if (popper.contains(target) || trigger?.contains(target)) return;
+      setPopperOpen(popper, trigger, false);
+    });
+    Object.entries(toolMenus).forEach(([name, menu]) => {
+      if (!isToolMenuOpen(name)) return;
+      if (menu.popper.contains(target) || menu.anchor?.parentElement?.contains(target)) return;
+      setToolMenuOpen(name, false);
+    });
+  });
+
+  window.addEventListener('resize', repositionOpenPoppers);
+  // Showing or hiding a floating HUD changes where upward popovers must sit.
+  const hudObserver = new MutationObserver(repositionOpenPoppers);
+  floatingHuds.forEach((hud) => hudObserver.observe(hud, { attributes: true, attributeFilter: ['class'] }));
 
   // ---------------------------------------------------------------------------
   // 8. Top 3D Toolbar Buttons
@@ -982,22 +1389,14 @@ export function initViewer() {
   const toolBtn = (name) => document.querySelector(`[data-tool="${name}"]`);
   const btnHome = toolBtn('home');
   const btnSelect = toolBtn('select');
-  const btnXray = toolBtn('xray');
-  const btnFly = toolBtn('fly');
   const btnMeasure = toolBtn('measure');
   const btnSection = toolBtn('section');
-  const btnGrid = toolBtn('grid');
-  const btnViewCube = toolBtn('viewcube');
   const btnOrtho = toolBtn('ortho');
 
-  const sectionHud = document.getElementById('v2SectionHud');
-  const sectionSlider = document.getElementById('v2SectionSlider');
-  const sectionLabel = document.getElementById('v2SectionLabel');
-  const sectionReset = document.getElementById('v2SectionReset');
   const measureHud = document.getElementById('v2MeasureHud');
-  const measureClear = document.getElementById('v2MeasureClear');
-
-  if (btnXray) btnXray.removeAttribute('disabled');
+  const measureStatus = document.getElementById('v2MeasureStatus');
+  const sectionHud = document.getElementById('v2SectionHud');
+  const sectionStatus = document.getElementById('v2SectionStatus');
 
   function setToolbarBtnActive(btn, active) {
     if (!btn) return;
@@ -1007,28 +1406,81 @@ export function initViewer() {
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
   }
 
-  const measureClose = document.getElementById('v2MeasureClose');
-  const sectionClose = document.getElementById('v2SectionClose');
+  // ---- Measure & section tools (viewer-tools.js) ---------------------------
+  measureTool = createMeasureTool({
+    canvas,
+    pick: pickModel,
+    toScreen: projectTo2D,
+    onChange: syncToolUi,
+  });
 
-  function closeMeasureTool() {
-    state.measureMode = false;
-    state.measurePoints3D = [];
-    if (measureSvg) measureSvg.innerHTML = '';
-    const measureStatus = document.getElementById('v2MeasureStatus');
-    if (measureStatus) measureStatus.textContent = 'Click 2 points on the 3D model';
-    setToolbarBtnActive(btnMeasure, false);
-    setToolbarBtnActive(btnSelect, true);
-    if (measureHud) measureHud.classList.add('hidden');
-    if (modelStage) modelStage.classList.remove('mode-measure');
-    updateOverlay2D();
+  sectionTool = createSectionTool({
+    scene,
+    canvas,
+    modelRoot: bimRoot,
+    clipPlanes,
+    materials: () => [edgeMat, ...selectableMeshes.map((m) => m.material)],
+    getCamera: () => activeCamera,
+    pick: pickModel,
+    onChange: syncToolUi,
+  });
+
+  /** Toolbar states, menu selections, disabled actions and HUD hints. */
+  function syncToolUi() {
+    if (!measureTool || !sectionTool) return;
+    // Select group (Select / Orbit / Pan) is the tool when not measuring or editing the section.
+    const selectGroupActive = !measureTool.active && !sectionTool.editing;
+    setToolbarBtnActive(btnSelect, selectGroupActive);
+    setToolbarBtnActive(btnMeasure, measureTool.active);
+    setToolbarBtnActive(btnSection, sectionTool.enabled);
+    modelStage?.classList.toggle('mode-measure', measureTool.active || sectionTool.wantsClick());
+    modelStage?.classList.toggle('mode-pan', state.navMode === 'pan');
+
+    document.querySelectorAll('[data-nav-mode]').forEach((item) => {
+      item.setAttribute('aria-checked', String(item.dataset.navMode === state.navMode));
+    });
+
+    document.querySelectorAll('[data-measure-mode]').forEach((item) => {
+      item.setAttribute('aria-checked', String(item.dataset.measureMode === measureTool.mode));
+    });
+    document.querySelectorAll('[data-section-mode]').forEach((item) => {
+      item.setAttribute('aria-checked', String(item.dataset.sectionMode === sectionTool.mode));
+    });
+    const setDisabled = (selector, disabled) => {
+      const el = document.querySelector(selector);
+      if (el) el.disabled = disabled;
+    };
+    setDisabled('[data-measure-action="undo"]', !measureTool.canUndo());
+    setDisabled('[data-measure-action="clear"]', !measureTool.canUndo());
+    setDisabled('[data-section-action="flip"]', !sectionTool.canFlip());
+    setDisabled('[data-section-action="reset-rotation"]', !sectionTool.canResetRotation());
+
+    measureHud?.classList.toggle('hidden', !measureTool.active);
+    if (measureStatus) measureStatus.textContent = measureTool.status();
+    sectionHud?.classList.toggle('hidden', !sectionTool.editing);
+    if (sectionStatus) sectionStatus.textContent = sectionTool.status();
   }
 
   function openMeasureTool() {
-    state.measureMode = true;
-    setToolbarBtnActive(btnMeasure, true);
-    setToolbarBtnActive(btnSelect, false);
-    if (measureHud) measureHud.classList.remove('hidden');
-    if (modelStage) modelStage.classList.add('mode-measure');
+    sectionTool.setEditing(false); // the section stays, only its handles hide
+    measureTool.setActive(true);
+  }
+
+  function closeMeasureTool() {
+    measureTool.setActive(false);
+    setToolMenuOpen('measure', false);
+  }
+
+  /** Section on (or back to editing it): the measure tool hands over. */
+  function editSectionTool() {
+    if (measureTool.active) closeMeasureTool();
+    if (sectionTool.enabled) sectionTool.setEditing(true);
+    else sectionTool.setEnabled(true);
+  }
+
+  function closeSectionTool() {
+    sectionTool.setEnabled(false);
+    setToolMenuOpen('section', false);
   }
 
   if (btnHome) {
@@ -1037,132 +1489,109 @@ export function initViewer() {
     });
   }
 
-  if (btnSelect) {
-    btnSelect.addEventListener('click', () => {
+  /**
+   * Select group: Select (click to inspect, drag to orbit the camera),
+   * Orbit (drag rotates the view) or Pan (drag moves the view).
+   * Choosing one makes the group the active tool: measuring ends and the
+   * section handles hide (the section itself stays).
+   */
+  function setNavMode(mode) {
+    if (measureTool.active) closeMeasureTool();
+    sectionTool.setEditing(false);
+    state.navMode = mode;
+    syncToolUi();
+  }
+
+  // The arrow is the main button: it always goes back to Select.
+  btnSelect?.addEventListener('click', () => {
+    setNavMode('select');
+    closeAllPoppers();
+  });
+
+  btnXray?.addEventListener('click', cycleXray);
+
+  // Measure: the button toggles the tool; turning it on also opens its options.
+  btnMeasure?.addEventListener('click', () => {
+    if (measureTool.active) {
       closeMeasureTool();
-    });
-  }
-
-  if (btnXray) {
-    btnXray.addEventListener('click', () => {
-      state.xray = !state.xray;
-      setToolbarBtnActive(btnXray, state.xray);
-      updateMaterialsForState();
-    });
-  }
-
-  if (btnFly) {
-    btnFly.addEventListener('click', () => {
-      state.flyMode = !state.flyMode;
-      setToolbarBtnActive(btnFly, state.flyMode);
-    });
-  }
-
-  if (btnMeasure) {
-    btnMeasure.addEventListener('click', () => {
-      if (state.measureMode) {
-        closeMeasureTool();
-      } else {
-        openMeasureTool();
-      }
-    });
-  }
-
-  if (measureClear) {
-    measureClear.addEventListener('click', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      closeMeasureTool();
-    });
-  }
-
-  if (measureClose) {
-    measureClose.addEventListener('click', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      closeMeasureTool();
-    });
-  }
-
-  function closeSectionTool() {
-    state.sectionMode = false;
-    setToolbarBtnActive(btnSection, false);
-    if (sectionHud) sectionHud.classList.add('hidden');
-    if (sectionPlaneMesh) sectionPlaneMesh.visible = false;
-    if (clipPlane) clipPlane.constant = 40;
-    if (sectionSlider) sectionSlider.value = '38';
-    if (sectionLabel) sectionLabel.textContent = '+38.00 m';
-  }
-
-  function openSectionTool() {
-    state.sectionMode = true;
-    setToolbarBtnActive(btnSection, true);
-    if (sectionHud) sectionHud.classList.remove('hidden');
-    if (sectionPlaneMesh) sectionPlaneMesh.visible = true;
-    if (sectionSlider) {
-      const val = Number(sectionSlider.value);
-      clipPlane.constant = val * 0.65;
-      sectionPlaneMesh.position.y = val * 0.65;
+    } else {
+      openMeasureTool();
+      setToolMenuOpen('measure', true);
     }
-  }
+  });
 
-  if (btnSection) {
-    btnSection.addEventListener('click', () => {
-      if (state.sectionMode) {
-        closeSectionTool();
-      } else {
-        openSectionTool();
-      }
-    });
-  }
-
-  if (sectionClose) {
-    sectionClose.addEventListener('click', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
+  // Section: on → edit; on but not editing (measuring) → edit again; editing → off.
+  btnSection?.addEventListener('click', () => {
+    if (sectionTool.enabled && sectionTool.editing) {
       closeSectionTool();
-    });
-  }
+    } else {
+      editSectionTool();
+      setToolMenuOpen('section', true);
+    }
+  });
 
-  if (sectionSlider) {
-    sectionSlider.addEventListener('input', () => {
-      const meters = Number(sectionSlider.value);
-      const yCut = meters * 0.65;
-      clipPlane.constant = yCut;
-      sectionPlaneMesh.visible = true;
-      sectionPlaneMesh.position.y = yCut;
-      if (sectionLabel) {
-        sectionLabel.textContent = `+${meters.toFixed(2)} m`;
-      }
-    });
-  }
+  // Chevrons: open the options (and switch to that tool).
+  toolMenus.select.chevron?.addEventListener('click', () => {
+    if (isToolMenuOpen('select')) return setToolMenuOpen('select', false);
+    setNavMode(state.navMode);
+    setToolMenuOpen('select', true);
+  });
+  toolMenus.measure.chevron?.addEventListener('click', () => {
+    if (isToolMenuOpen('measure')) return setToolMenuOpen('measure', false);
+    if (!measureTool.active) openMeasureTool();
+    setToolMenuOpen('measure', true);
+  });
+  toolMenus.section.chevron?.addEventListener('click', () => {
+    if (isToolMenuOpen('section')) return setToolMenuOpen('section', false);
+    if (!sectionTool.editing) editSectionTool();
+    setToolMenuOpen('section', true);
+  });
 
-  if (sectionReset && sectionSlider) {
-    sectionReset.addEventListener('click', (e) => {
-      e.stopPropagation();
+  toolMenus.select.popper?.addEventListener('click', (e) => {
+    const item = e.target.closest('button');
+    if (!item || item.disabled) return;
+    if (item.dataset.navMode) setNavMode(item.dataset.navMode);
+  });
+
+  toolMenus.measure.popper?.addEventListener('click', (e) => {
+    const item = e.target.closest('button');
+    if (!item || item.disabled) return;
+    if (item.dataset.measureMode) measureTool.setMode(item.dataset.measureMode);
+    const action = item.dataset.measureAction;
+    if (action === 'undo') measureTool.undo();
+    if (action === 'clear') measureTool.clear();
+    if (action === 'exit') closeMeasureTool();
+  });
+
+  toolMenus.section.popper?.addEventListener('click', (e) => {
+    const item = e.target.closest('button');
+    if (!item || item.disabled) return;
+    if (item.dataset.sectionMode) sectionTool.setMode(item.dataset.sectionMode);
+    const action = item.dataset.sectionAction;
+    if (action === 'flip') sectionTool.flip();
+    if (action === 'reset-rotation') sectionTool.resetRotation();
+    if (action === 'exit') closeSectionTool();
+  });
+
+  // Menus: arrow keys move between enabled items (rows and lists alike).
+  Object.values(toolMenus).forEach(({ popper }) => {
+    popper?.addEventListener('keydown', (e) => {
+      const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+      if (!forward && e.key !== 'ArrowUp' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
-      sectionSlider.value = '38';
-      clipPlane.constant = 40;
-      if (sectionPlaneMesh) sectionPlaneMesh.position.y = 24.7;
-      if (sectionLabel) sectionLabel.textContent = '+38.00 m';
+      const items = [...popper.querySelectorAll('[role^="menuitem"]:not(:disabled)')];
+      const i = items.indexOf(document.activeElement);
+      const next = forward ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+      items[next]?.focus();
     });
-  }
+  });
 
-  if (btnGrid) {
-    btnGrid.addEventListener('click', () => {
-      state.gridVisible = !state.gridVisible;
-      gridHelper.visible = state.gridVisible;
-      setToolbarBtnActive(btnGrid, state.gridVisible);
-    });
-  }
+  // Esc ends a polyline that is being drawn (menus close in the handler above).
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') measureTool.finishPending();
+  });
 
-  if (btnViewCube) {
-    btnViewCube.addEventListener('click', () => {
-      state.viewCubeVisible = !state.viewCubeVisible;
-      if (viewCubeNav) viewCubeNav.style.display = state.viewCubeVisible ? 'block' : 'none';
-      setToolbarBtnActive(btnViewCube, state.viewCubeVisible);
-    });
-  }
+  syncToolUi();
 
   if (btnOrtho) {
     btnOrtho.addEventListener('click', () => {
@@ -1170,6 +1599,9 @@ export function initViewer() {
       activeCamera = state.orthoMode ? orthoCam : perspCam;
       syncCameraFromSpherical();
       setToolbarBtnActive(btnOrtho, state.orthoMode);
+      btnOrtho.title = state.orthoMode
+        ? 'Orthographic – switch to perspective'
+        : 'Perspective – switch to orthographic';
     });
   }
 
@@ -1214,8 +1646,22 @@ export function initViewer() {
   if (btnTabFilter) btnTabFilter.addEventListener('click', () => switchRightTab('filter'));
   if (btnTabBcf) btnTabBcf.addEventListener('click', () => switchRightTab('bcf'));
 
+  /** Toolbar › Minimize shows as pressed while both side panels are collapsed. */
+  function syncPanelsButton() {
+    const btn = document.querySelector('[data-tool="panels"]');
+    if (!btn) return;
+    const collapsed = !!(state.leftCollapsed && state.rightCollapsed);
+    btn.classList.toggle('bg-primary', collapsed);
+    btn.classList.toggle('text-primary-foreground', collapsed);
+    btn.setAttribute('aria-pressed', String(collapsed));
+    const label = collapsed ? 'Show side panels' : 'Hide side panels';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+
   function updateRightPanelState(isCollapsed) {
     state.rightCollapsed = isCollapsed;
+    syncPanelsButton();
     if (rightAside) {
       if (isCollapsed) {
         rightAside.classList.add('hidden');
@@ -1288,7 +1734,7 @@ export function initViewer() {
       const psetRows = Object.entries(info.pset)
         .map(
           ([k, v]) => `
-        <div class="flex items-center justify-between border-b border-border/60 py-1.5 last:border-0">
+        <div class="flex items-center justify-between border-b border-border/60 py-2 last:border-0">
           <span class="text-muted-foreground">${k}</span>
           <span class="font-medium text-foreground text-right">${v}</span>
         </div>`
@@ -1298,40 +1744,40 @@ export function initViewer() {
       const qtyRows = Object.entries(info.quantities)
         .map(
           ([k, v]) => `
-        <div class="flex items-center justify-between border-b border-border/60 py-1.5 last:border-0">
+        <div class="flex items-center justify-between border-b border-border/60 py-2 last:border-0">
           <span class="text-muted-foreground">${k}</span>
-          <span class="font-mono font-medium text-foreground">${v}</span>
+          <span class="tabular-nums font-medium text-foreground">${v}</span>
         </div>`
         )
         .join('');
 
       objectDetail.innerHTML = `
         <div class="flex items-center justify-between">
-          <span class="rounded bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">${info.ifcClass}</span>
+          <span class="rounded bg-primary/10 px-2 py-1 tabular-nums text-[10px] font-semibold text-primary">${info.ifcClass}</span>
           <button type="button" id="v2ObjectClearBtn" class="text-[10px] text-muted-foreground hover:text-foreground">Clear selection ×</button>
         </div>
         <div>
           <div class="text-[13px] font-semibold text-heading leading-snug">${info.name}</div>
-          <div class="mt-0.5 font-mono text-[10px] text-muted-foreground">GlobalId: ${info.globalId}</div>
+          <div class="mt-1 tabular-nums text-[10px] text-muted-foreground">GlobalId: ${info.globalId}</div>
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" id="v2ObjFocusBtn" class="flex h-7 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Focus</button>
-          <button type="button" id="v2ObjXrayBtn" class="flex h-7 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">X-ray</button>
-          <button type="button" id="v2ObjBcfBtn" class="flex h-7 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">BCF issue</button>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="v2ObjFocusBtn" class="flex h-8 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Focus</button>
+          <button type="button" id="v2ObjXrayBtn" class="flex h-8 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">X-ray</button>
+          <button type="button" id="v2ObjBcfBtn" class="flex h-8 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">BCF issue</button>
         </div>
-        <section class="rounded-md border border-border bg-background p-2.5 space-y-1">
+        <section class="rounded-md border border-border bg-background p-3 space-y-1">
           <div class="text-[10px] font-semibold text-primary mb-1">Base data &amp; location</div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Element no. (tag)</span><span class="font-mono font-medium">${info.tag}</span></div>
+          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Element no. (tag)</span><span class="tabular-nums font-medium">${info.tag}</span></div>
           <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Discipline model</span><span class="font-medium">${info.model}</span></div>
           <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Storey</span><span class="font-medium">${info.storey}</span></div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Elevation</span><span class="font-mono">${info.elevation}</span></div>
+          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Elevation</span><span class="tabular-nums">${info.elevation}</span></div>
           <div class="flex items-center justify-between py-1"><span class="text-muted-foreground">Material</span><span class="font-medium text-right max-w-[11rem]">${info.material}</span></div>
         </section>
-        <section class="rounded-md border border-border bg-background p-2.5 space-y-0.5">
+        <section class="rounded-md border border-border bg-background p-3 space-y-1">
           <div class="text-[10px] font-semibold text-primary mb-1">${info.psetName}</div>
           ${psetRows}
         </section>
-        <section class="rounded-md border border-border bg-background p-2.5 space-y-0.5">
+        <section class="rounded-md border border-border bg-background p-3 space-y-1">
           <div class="text-[10px] font-semibold text-primary mb-1">BaseQuantities</div>
           ${qtyRows}
         </section>
@@ -1349,11 +1795,8 @@ export function initViewer() {
         animateCameraTo(spherical.theta, spherical.phi, 36, [worldPos.x, worldPos.y, worldPos.z]);
       });
 
-      document.getElementById('v2ObjXrayBtn')?.addEventListener('click', () => {
-        state.xray = !state.xray;
-        setToolbarBtnActive(btnXray, state.xray);
-        updateMaterialsForState();
-      });
+      // Same as the toolbar eye: visible → translucent → hidden.
+      document.getElementById('v2ObjXrayBtn')?.addEventListener('click', cycleXray);
 
       document.getElementById('v2ObjBcfBtn')?.addEventListener('click', () => {
         switchRightTab('bcf');
@@ -1369,9 +1812,6 @@ export function initViewer() {
     if (found) selectMeshInInspector(found);
   }
 
-  document.querySelectorAll('[data-obj-id]').forEach((el) => {
-    el.addEventListener('click', () => selectObjectById(el.dataset.objId));
-  });
 
   // ---------------------------------------------------------------------------  // ---------------------------------------------------------------------------
   // 10. Filter tab (search groups highlight matching meshes in 3D)
@@ -1388,17 +1828,33 @@ export function initViewer() {
     const selectionCount = document.getElementById('v2SelectionCount');
     const selectionResults = document.getElementById('v2SelectionResults');
 
-    /** The value input of the first filter row drives the demo search. */
+    /** The first filter row (operator + value) drives the demo search. */
     const getValueInput = () => tabFilterPanel.querySelector('[data-role="filter-value"]');
+    const getOperatorSelect = () => tabFilterPanel.querySelector('[data-role="filter-operator"]');
 
+    /**
+     * Builds the IFC class predicate for the current operator and value.
+     * Returns null when no value is entered.
+     */
+    function getClassFilter() {
+      const value = (getValueInput()?.value || '').trim().toLowerCase();
+      if (!value) return null;
+      const operator = getOperatorSelect()?.value || 'contains';
+      return (ifcClass) => {
+        const cls = String(ifcClass || '').toLowerCase();
+        if (operator === 'equals') return cls === value;
+        if (operator === 'notEquals') return cls !== value;
+        return cls.includes(value);
+      };
+    }
+
+    /** Mock project-wide count: sum of all IFC classes that match the filter. */
     function getCurrentMatchCount() {
-      const rawVal = getValueInput()?.value.trim() || '';
-      if (!rawVal) return 0;
-      if (IFC_CLASS_COUNTS[rawVal] !== undefined) return IFC_CLASS_COUNTS[rawVal];
-      const matchKey = Object.keys(IFC_CLASS_COUNTS).find((k) =>
-        k.toLowerCase().includes(rawVal.toLowerCase())
-      );
-      return matchKey ? IFC_CLASS_COUNTS[matchKey] : 42;
+      const classFilter = getClassFilter();
+      if (!classFilter) return 0;
+      return Object.entries(IFC_CLASS_COUNTS)
+        .filter(([cls]) => classFilter(cls))
+        .reduce((sum, [, n]) => sum + n, 0);
     }
 
     function updateFilterMatchBadge() {
@@ -1408,8 +1864,11 @@ export function initViewer() {
     tabFilterPanel.addEventListener('input', (e) => {
       if (e.target.matches('[data-role="filter-value"]')) updateFilterMatchBadge();
     });
+    tabFilterPanel.addEventListener('change', (e) => {
+      if (e.target.matches('[data-role="filter-operator"]')) updateFilterMatchBadge();
+    });
 
-    function renderSelectionResults(count, label) {
+    function renderSelectionResults(count, label, classFilter = null) {
       if (selectionCount) selectionCount.textContent = `${count} selected`;
       if (!selectionResults) return;
 
@@ -1417,30 +1876,38 @@ export function initViewer() {
         updateMaterialsForState(null);
         selectionResults.className =
           'rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary';
-        selectionResults.textContent = 'No elements selected yet. Start a search.';
+        selectionResults.textContent = label
+          ? 'No elements match this filter.'
+          : 'No elements selected yet. Start a search.';
         return;
       }
 
-      const clsName = label || 'IfcWallStandardCase';
-      updateMaterialsForState(clsName);
+      const clsName = label;
+      updateMaterialsForState(classFilter);
 
-      const matchingMeshes = selectableMeshes
-        .filter((m) => m.userData.ifcClass === clsName)
-        .slice(0, 5);
+      const matchingMeshes = classFilter
+        ? selectableMeshes.filter((m) => classFilter(m.userData.ifcClass)).slice(0, 5)
+        : [];
 
-      selectionResults.className = 'space-y-1.5';
+      selectionResults.className = 'space-y-2';
       selectionResults.innerHTML = `
         <div class="rounded-md border border-border bg-background p-2 space-y-1">
           <div class="flex items-center justify-between text-[11px] font-semibold text-foreground">
             <span>${clsName}</span>
-            <span class="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">${count} elements</span>
+            <span class="rounded-full bg-primary/10 px-2 py-1 tabular-nums text-[10px] text-primary">${count} elements</span>
           </div>
           <div class="space-y-1 pt-1" data-role="matched-list"></div>
         </div>
       `;
 
       const listEl = selectionResults.querySelector('[data-role="matched-list"]');
-      (matchingMeshes.length ? matchingMeshes : selectableMeshes.slice(0, 3)).forEach((m) => {
+      if (!matchingMeshes.length) {
+        const note = document.createElement('p');
+        note.className = 'px-2 py-1 text-[11px] text-muted-foreground';
+        note.textContent = 'No matching elements in the loaded demo model.';
+        listEl.appendChild(note);
+      }
+      matchingMeshes.forEach((m) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className =
@@ -1453,15 +1920,15 @@ export function initViewer() {
 
     searchSelectBtn?.addEventListener('click', () => {
       const valInput = getValueInput();
-      let count = getCurrentMatchCount();
-      let label = valInput ? valInput.value.trim() : '';
-      if (count === 0) {
-        label = 'IfcWindow';
-        if (valInput) valInput.value = label;
-        count = IFC_CLASS_COUNTS[label];
+      // Demo shortcut: an empty search runs a sample query for windows.
+      if (valInput && !valInput.value.trim()) {
+        valInput.value = 'IfcWindow';
         updateFilterMatchBadge();
       }
-      renderSelectionResults(count, label);
+      const operator = getOperatorSelect()?.value || 'contains';
+      const opLabel = { contains: 'contains', equals: 'equals', notEquals: 'is not' }[operator] || operator;
+      const label = `Class ${opLabel} "${valInput ? valInput.value.trim() : ''}"`;
+      renderSelectionResults(getCurrentMatchCount(), label, getClassFilter());
     });
 
     addSelectBtn?.addEventListener('click', () => searchSelectBtn?.click());
@@ -1516,7 +1983,8 @@ export function initViewer() {
         const name = saveNameInput.value.trim();
         if (!name) return;
         const cls = getValueInput()?.value.trim() || 'IfcWindow';
-        state.savedFilters.push({ name, cls });
+        const op = getOperatorSelect()?.value || 'contains';
+        state.savedFilters.push({ name, cls, op });
         saveNameInput.value = '';
         saveFilterBtn.disabled = true;
 
@@ -1525,7 +1993,7 @@ export function initViewer() {
         body.innerHTML = state.savedFilters
           .map(
             (sf, i) => `
-            <button type="button" data-sf-idx="${i}" class="inline-flex items-center gap-1 rounded bg-card border border-border px-2 py-0.5 text-[10px] font-medium text-foreground hover:border-primary hover:text-primary">
+            <button type="button" data-sf-idx="${i}" class="inline-flex items-center gap-1 rounded bg-card border border-border px-2 py-1 text-[10px] font-medium text-foreground hover:border-primary hover:text-primary">
               <span>${sf.name}</span>
               <span class="text-muted-foreground">(${sf.cls})</span>
             </button>`
@@ -1537,6 +2005,8 @@ export function initViewer() {
             const valInput = getValueInput();
             if (sf && valInput) {
               valInput.value = sf.cls;
+              const opSelect = getOperatorSelect();
+              if (opSelect && sf.op) opSelect.value = sf.op;
               updateFilterMatchBadge();
               searchSelectBtn?.click();
             }
@@ -1547,7 +2017,7 @@ export function initViewer() {
   }
 
   // ---------------------------------------------------------------------------
-  // 11. BCF tab (issue list, status filter, issue detail, 3D pins)
+  // 11. BCF tab (issue list, filters, issue detail, 3D pins)
   // ---------------------------------------------------------------------------
   if (tabBcfPanel) {
     const bcfHeader = document.getElementById('v2BcfHeader');
@@ -1556,53 +2026,130 @@ export function initViewer() {
     const bcfFilterBtn = document.getElementById('v2BcfFilterBtn');
     const bcfCountBadge = document.getElementById('v2BcfCount');
 
+    const bcfBody = document.getElementById('v2BcfBody');
+    const bcfFilters = document.getElementById('v2BcfFilters');
+    const bcfFilterCount = document.getElementById('v2BcfFilterCount');
+    const bcfFilterClear = document.getElementById('v2BcfFilterClear');
+
     const STATUS_BADGE_CLASS = {
       open: 'ds-badge-open',
       'in-progress': 'ds-badge-progress',
-      resolved: 'ds-badge-resolved',
+      closed: 'ds-badge-closed',
     };
-    const statusLabel = (status) => BCF_STATUSES[status] || status;
-    const countByStatus = (status) => BCF_ISSUES.filter((i) => i.status === status).length;
-
-    const filterPillsBar = document.createElement('div');
-    filterPillsBar.className = 'hidden flex-wrap gap-1 pt-2';
-    bcfHeader?.appendChild(filterPillsBar);
-
-    function renderStatusPills() {
-      const pills = [
-        { key: 'all', label: `All (${BCF_ISSUES.length})` },
-        { key: 'open', label: `Open (${countByStatus('open')})` },
-        { key: 'in-progress', label: `In progress (${countByStatus('in-progress')})` },
-        { key: 'resolved', label: `Resolved (${countByStatus('resolved')})` },
-      ];
-      filterPillsBar.innerHTML = pills
-        .map((f) => {
-          const active = f.key === state.bcfStatusFilter;
-          return `<button type="button" data-bcf-filter="${f.key}" aria-pressed="${active}" class="rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-            active
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'border-border bg-background text-muted-foreground hover:text-foreground'
-          }">${f.label}</button>`;
-        })
-        .join('');
-    }
+    const statusLabel = (status) => BCF_STATUSES[status] || 'No status';
+    const statusBadgeClass = (status) => STATUS_BADGE_CLASS[status] || 'ds-badge-neutral';
 
     const bcfDetailView = document.createElement('div');
-    bcfDetailView.className = 'hidden min-h-0 flex-1 flex-col overflow-y-auto p-3 text-[11px] space-y-3';
+    bcfDetailView.className = 'v2-issue-detail hidden';
     tabBcfPanel.appendChild(bcfDetailView);
 
-    bcfFilterBtn?.addEventListener('click', () => {
-      const isHidden = filterPillsBar.classList.contains('hidden');
-      filterPillsBar.classList.toggle('hidden', !isHidden);
-      filterPillsBar.classList.toggle('flex', isHidden);
+    // ---- Filters (Filter button) -------------------------------------------
+    // Status, Priority and Labels are chips (several at once = any of them);
+    // Type, Assigned to and Phase are selects; Due date is a from / to range.
+    // Groups combine: an issue must match every group that is set.
+    const f = state.bcfFilters;
+    const CHIP_OPTIONS = {
+      status: Object.entries(BCF_STATUSES).map(([value, label]) => ({ value, label })),
+      priority: [...BCF_PRIORITIES].reverse().map((v) => ({ value: v, label: v })), // highest first
+      labels: BCF_LABELS.map((v) => ({ value: v, label: v })),
+    };
+    const assigneeIds = [...new Set(BCF_ISSUES.map((iss) => iss.assignee))];
+    const SELECT_OPTIONS = {
+      type: BCF_TYPES,
+      assignee: assigneeIds
+        .map((id) => ({ value: id, label: userById(id)?.name || id }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+      phase: BCF_PHASES,
+    };
+
+    bcfFilters?.querySelectorAll('[data-bcf-chips]').forEach((row) => {
+      const group = row.dataset.bcfChips;
+      row.innerHTML = CHIP_OPTIONS[group]
+        .map((o) => `<button type="button" class="v2-chip" data-value="${escapeHtml(o.value)}" aria-pressed="false">${escapeHtml(o.label)}</button>`)
+        .join('');
+      row.addEventListener('click', (e) => {
+        const chip = e.target.closest('.v2-chip');
+        if (!chip) return;
+        const set = f[group];
+        if (set.has(chip.dataset.value)) set.delete(chip.dataset.value);
+        else set.add(chip.dataset.value);
+        applyBcfFilters();
+      });
+    });
+    bcfFilters?.querySelectorAll('[data-bcf-select]').forEach((select) => {
+      const key = select.dataset.bcfSelect;
+      select.insertAdjacentHTML(
+        'beforeend',
+        SELECT_OPTIONS[key]
+          .map((o) => (typeof o === 'string' ? { value: o, label: o } : o))
+          .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+          .join('')
+      );
+      select.addEventListener('change', () => {
+        f[key] = select.value;
+        applyBcfFilters();
+      });
+    });
+    bcfFilters?.querySelectorAll('[data-bcf-date]').forEach((input) => {
+      input.addEventListener('change', () => {
+        f[input.dataset.bcfDate] = input.value;
+        applyBcfFilters();
+      });
     });
 
-    filterPillsBar.addEventListener('click', (e) => {
-      const pill = e.target.closest('[data-bcf-filter]');
-      if (!pill) return;
-      state.bcfStatusFilter = pill.dataset.bcfFilter;
-      renderStatusPills();
+    function activeBcfFilterCount() {
+      return f.status.size + f.priority.size + f.labels.size + [f.type, f.assignee, f.phase, f.from, f.to].filter(Boolean).length;
+    }
+
+    function matchesBcfFilters(iss) {
+      const anyOf = (set, value) => !set.size || set.has(value);
+      return (
+        anyOf(f.status, iss.status) &&
+        anyOf(f.priority, iss.priority) &&
+        (!f.labels.size || iss.labels.some((label) => f.labels.has(label))) &&
+        (!f.type || iss.type === f.type) &&
+        (!f.assignee || iss.assignee === f.assignee) &&
+        (!f.phase || iss.phase === f.phase) &&
+        (!f.from || iss.due >= f.from) && // YYYY-MM-DD compares as text
+        (!f.to || iss.due <= f.to)
+      );
+    }
+
+    /** Chips and fields show the filter state, the Filter button its count; the list is filtered again. */
+    function applyBcfFilters() {
+      bcfFilters?.querySelectorAll('[data-bcf-chips]').forEach((row) => {
+        const set = f[row.dataset.bcfChips];
+        row.querySelectorAll('.v2-chip').forEach((chip) => chip.setAttribute('aria-pressed', String(set.has(chip.dataset.value))));
+      });
+      bcfFilters?.querySelectorAll('[data-bcf-select]').forEach((select) => {
+        select.value = f[select.dataset.bcfSelect];
+      });
+      bcfFilters?.querySelectorAll('[data-bcf-date]').forEach((input) => {
+        input.value = f[input.dataset.bcfDate];
+      });
+      const count = activeBcfFilterCount();
+      if (bcfFilterCount) {
+        bcfFilterCount.hidden = !count;
+        bcfFilterCount.textContent = count ? String(count) : '';
+      }
+      bcfFilterBtn?.classList.toggle('is-filtering', count > 0);
+      if (bcfFilterClear) bcfFilterClear.disabled = !count;
       renderBcfIssuesList();
+    }
+
+    bcfFilterBtn?.addEventListener('click', () => {
+      if (!bcfFilters) return;
+      const open = bcfFilters.hidden;
+      bcfFilters.hidden = !open;
+      bcfFilterBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    bcfFilterClear?.addEventListener('click', () => {
+      f.status.clear();
+      f.priority.clear();
+      f.labels.clear();
+      Object.assign(f, { type: '', assignee: '', phase: '', from: '', to: '' });
+      applyBcfFilters();
     });
 
     bcfSearchInput?.addEventListener('input', () => {
@@ -1610,18 +2157,22 @@ export function initViewer() {
       renderBcfIssuesList();
     });
 
-    function renderBcfIssuesList() {
-      if (!bcfListContainer) return;
-      const filtered = BCF_ISSUES.filter((iss) => {
-        const matchStatus = state.bcfStatusFilter === 'all' || iss.status === state.bcfStatusFilter;
-        const q = state.bcfSearchQuery;
+    /** Issues shown by the list (search + filters); previous / next follow this order. */
+    function filteredBcfIssues() {
+      const q = state.bcfSearchQuery;
+      return BCF_ISSUES.filter((iss) => {
         const matchQuery =
           !q ||
-          iss.id.toLowerCase().includes(q) ||
-          iss.title.toLowerCase().includes(q) ||
-          iss.subtitle.toLowerCase().includes(q);
-        return matchStatus && matchQuery;
+          [iss.id, iss.title, iss.discipline, iss.company, userById(iss.assignee)?.name || '', ...iss.labels].some((text) =>
+            text.toLowerCase().includes(q)
+          );
+        return matchQuery && matchesBcfFilters(iss);
       });
+    }
+
+    function renderBcfIssuesList() {
+      if (!bcfListContainer) return;
+      const filtered = filteredBcfIssues();
 
       if (bcfCountBadge) bcfCountBadge.textContent = String(filtered.length);
 
@@ -1631,16 +2182,16 @@ export function initViewer() {
               (iss) => `
           <button type="button" data-issue-id="${iss.id}" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left transition-all ds-hover-border-brand ds-hover-bg-subtle">
             <div class="flex items-center gap-2">
-              <span class="font-mono text-[12px] ds-text-secondary">#${iss.id}</span>
-              <span class="ds-badge ${STATUS_BADGE_CLASS[iss.status] || ''}">${statusLabel(iss.status)}</span>
-              ${iconMarkup('chevron-right', { size: 14, className: 'ml-auto h-3.5 w-3.5 ds-text-muted' })}
+              <span class="tabular-nums text-[12px] ds-text-secondary">#${iss.id}</span>
+              <span class="ds-badge ${statusBadgeClass(iss.status)}">${statusLabel(iss.status)}</span>
+              ${iconMarkup('chevron-right', { className: 'ml-auto ds-text-muted' })}
             </div>
-            <div class="mt-1.5 truncate text-[14px] font-semibold ds-text-primary">${iss.title}</div>
-            <div class="mt-0.5 truncate text-[12px] ds-text-secondary">${iss.subtitle}</div>
+            <div class="mt-2 truncate text-[14px] font-semibold ds-text-primary">${escapeHtml(iss.title)}</div>
+            <div class="mt-1 truncate text-[12px] ds-text-secondary">${escapeHtml(userById(iss.assignee)?.name || 'Not assigned')} · Due ${formatDate(iss.due) || '—'}</div>
           </button>`
             )
             .join('')
-        : '<div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">No issues match the current filter.</div>';
+        : '<div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">No issues match the current filters.</div>';
 
       bcfListContainer.querySelectorAll('[data-issue-id]').forEach((card) => {
         card.addEventListener('click', () => openBcfIssueDetail(card.dataset.issueId));
@@ -1649,16 +2200,53 @@ export function initViewer() {
 
     function closeBcfIssueDetail() {
       bcfDetailView.classList.add('hidden');
-      bcfDetailView.classList.remove('flex');
       bcfHeader?.classList.remove('hidden');
-      bcfListContainer?.classList.remove('hidden');
+      bcfBody?.classList.remove('hidden');
       Object.values(bcfPinEls).forEach((el) => el.classList.remove('active'));
       state.selectedBcfId = null;
-      renderStatusPills();
       renderBcfIssuesList();
     }
 
-    function openBcfIssueDetail(issueId) {
+    /** Issue detail context (issue-detail.js): navigation, saving and the 3D links. */
+    const issueDetailCtx = {
+      options: { priority: BCF_PRIORITIES, status: BCF_STATUSES, type: BCF_TYPES, phase: BCF_PHASES, labels: BCF_LABELS },
+      neighbors: (id) => {
+        const shown = filteredBcfIssues();
+        const list = shown.some((iss) => iss.id === id) ? shown : BCF_ISSUES;
+        const i = list.findIndex((iss) => iss.id === id);
+        return { prev: list[i - 1]?.id || null, next: list[i + 1]?.id || null };
+      },
+      open: (id) => openBcfIssueDetail(id),
+      back: closeBcfIssueDetail,
+      save: (iss, draft) => {
+        Object.assign(iss, draft, { labels: [...draft.labels] });
+        iss.company = userById(iss.assignee)?.company || '';
+        openBcfIssueDetail(iss.id, { fly: false });
+      },
+      remove: (iss) => {
+        const i = BCF_ISSUES.indexOf(iss);
+        if (i >= 0) BCF_ISSUES.splice(i, 1);
+        bcfPinEls[iss.id]?.remove();
+        delete bcfPinEls[iss.id];
+        closeBcfIssueDetail();
+      },
+      copyLink: (id) => {
+        const url = `${window.location.href.split('#')[0]}#issue-${id}`;
+        return navigator.clipboard ? navigator.clipboard.writeText(url).then(() => true, () => false) : Promise.resolve(false);
+      },
+      captureView: () => ({ theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, target: camTarget.toArray() }),
+      goToView: (vp) => animateCameraTo(nearestAngle(spherical.theta, vp.theta), vp.phi, vp.radius, vp.target),
+      element: (id) => {
+        const ud = selectableMeshes.find((m) => m.userData.id === id)?.userData || {};
+        const preset = SAMPLE_OBJECTS[id] || {};
+        return { ifcClass: preset.ifcClass || ud.ifcClass, name: preset.name || ud.name, storey: preset.storey || ud.storey };
+      },
+      selectElement: (id) => selectObjectById(id),
+      selectedElementId: () => state.selectedMesh?.userData.id || null,
+      commentAuthor: COMMENT_AUTHOR,
+    };
+
+    function openBcfIssueDetail(issueId, { fly = true } = {}) {
       const iss = BCF_ISSUES.find((x) => x.id === issueId);
       if (!iss) return;
       state.selectedBcfId = issueId;
@@ -1668,93 +2256,12 @@ export function initViewer() {
         el.classList.toggle('in-progress', BCF_ISSUES.find((x) => x.id === id)?.status === 'in-progress');
       });
 
-      animateCameraTo(spherical.theta, 1.1, 42, [iss.pos3D.x, iss.pos3D.y, iss.pos3D.z]);
+      if (fly) animateCameraTo(spherical.theta, 1.1, 42, [iss.pos3D.x, iss.pos3D.y, iss.pos3D.z]);
 
       bcfHeader?.classList.add('hidden');
-      bcfListContainer?.classList.add('hidden');
+      bcfBody?.classList.add('hidden');
       bcfDetailView.classList.remove('hidden');
-      bcfDetailView.classList.add('flex');
-
-      const commentsHtml =
-        iss.comments.length === 0
-          ? '<div class="text-[11px] italic text-muted-foreground">No comments yet.</div>'
-          : iss.comments
-              .map(
-                (c) => `
-              <div class="rounded-md border border-border bg-muted/40 p-2 space-y-1">
-                <div class="flex items-center justify-between text-[10px]">
-                  <span class="font-semibold text-foreground">${c.author}</span>
-                  <span class="text-muted-foreground">${c.date}</span>
-                </div>
-                <p class="text-[11px] text-foreground leading-snug">${c.text}</p>
-              </div>`
-              )
-              .join('');
-
-      const statusOptions = Object.entries(BCF_STATUSES)
-        .map(([value, label]) => `<option value="${value}" ${iss.status === value ? 'selected' : ''}>${label}</option>`)
-        .join('');
-
-      bcfDetailView.innerHTML = `
-        <div class="flex items-center justify-between border-b border-border pb-2">
-          <button type="button" data-role="bcf-back" class="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
-            <span>← All BCF issues</span>
-          </button>
-          <span class="font-mono text-[10px] text-muted-foreground">#${iss.id}</span>
-        </div>
-        <div class="space-y-1.5">
-          <div class="flex items-center gap-2">
-            <select data-role="bcf-status" aria-label="Issue status" class="h-6 rounded-full px-2.5 text-[10px] font-semibold outline-none border border-border ds-badge ${STATUS_BADGE_CLASS[iss.status] || ''}">
-              ${statusOptions}
-            </select>
-            <span class="ml-auto text-[10px] text-muted-foreground">Priority: <strong class="text-foreground">${iss.priority}</strong></span>
-          </div>
-          <h4 class="text-[13px] font-semibold text-heading leading-snug">${iss.title}</h4>
-          <p class="text-[11px] text-muted-foreground leading-relaxed">${iss.description}</p>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" data-role="bcf-camera" class="flex h-7 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">3D camera view</button>
-          <button type="button" data-role="bcf-element" class="flex h-7 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Linked element</button>
-        </div>
-        <section class="rounded-md border border-border bg-background p-2.5 space-y-1">
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Assignee</span><span class="font-medium text-right">${iss.company}</span></div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Discipline</span><span class="font-medium text-right max-w-[11rem] truncate">${iss.discipline}</span></div>
-          <div class="flex items-center justify-between border-b border-border/60 py-1"><span class="text-muted-foreground">Due date</span><span class="font-mono font-medium">${iss.dueDate}</span></div>
-          <div class="flex items-center justify-between py-1"><span class="text-muted-foreground">Created</span><span class="font-mono">${iss.createdAt}</span></div>
-        </section>
-        <section class="space-y-2 pt-1">
-          <div class="text-[10px] font-semibold text-primary">Comments (${iss.comments.length})</div>
-          <div class="space-y-1.5">${commentsHtml}</div>
-          <div class="flex gap-1 pt-1">
-            <input data-role="bcf-comment-input" placeholder="Add comment…" aria-label="Add comment" class="h-7 flex-1 rounded-md border border-border bg-background px-2 text-[11px] outline-none focus:border-primary" />
-            <button type="button" data-role="bcf-comment-send" class="h-7 rounded-md bg-primary px-2.5 text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">Send</button>
-          </div>
-        </section>
-      `;
-
-      const q = (role) => bcfDetailView.querySelector(`[data-role="${role}"]`);
-      q('bcf-back')?.addEventListener('click', closeBcfIssueDetail);
-      q('bcf-status')?.addEventListener('change', (e) => {
-        iss.status = e.target.value;
-        openBcfIssueDetail(issueId);
-      });
-      q('bcf-camera')?.addEventListener('click', () => {
-        animateCameraTo(spherical.theta + 0.4, 1.05, 38, [iss.pos3D.x, iss.pos3D.y, iss.pos3D.z]);
-      });
-      q('bcf-element')?.addEventListener('click', () => selectObjectById(iss.elementId || 'wall-301'));
-
-      const commentInput = q('bcf-comment-input');
-      const sendComment = () => {
-        const txt = commentInput?.value.trim();
-        if (!txt) return;
-        iss.comments.push({ author: `Poolarserver GmbH (${getRoleLabel()})`, date: 'Today · Now', text: txt });
-        openBcfIssueDetail(issueId);
-      };
-      q('bcf-comment-send')?.addEventListener('click', sendComment);
-      commentInput?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') sendComment();
-      });
-
+      renderIssueDetail(bcfDetailView, iss, issueDetailCtx);
       switchRightTab('bcf');
     }
 
@@ -1765,8 +2272,34 @@ export function initViewer() {
       });
     });
 
-    renderStatusPills();
-    renderBcfIssuesList();
+    applyBcfFilters();
+
+    // Report issue (top right): same issues, its own search and filters.
+    initReportIssuePanel({
+      panel: document.getElementById('v2ReportPanel'),
+      trigger: document.getElementById('v2ReportIssueBtn'),
+      issues: BCF_ISSUES,
+      options: {
+        status: Object.entries(BCF_STATUSES).map(([value, label]) => ({ value, label })),
+        priority: [...BCF_PRIORITIES].reverse(), // highest first
+        category: BCF_CATEGORIES,
+        phase: BCF_PHASES,
+        label: BCF_LABELS,
+      },
+      statusLabel,
+      statusBadgeClass,
+      openIssue: (issueId) => {
+        updateRightPanelState(false); // the Inspector may be collapsed
+        openBcfIssueDetail(issueId);
+      },
+    });
+
+    // A copied issue link (…#issue-000006) opens that issue.
+    const linkedIssue = /^#issue-(\w+)$/.exec(window.location.hash);
+    if (linkedIssue && BCF_ISSUES.some((iss) => iss.id === linkedIssue[1])) {
+      updateRightPanelState(false);
+      openBcfIssueDetail(linkedIssue[1]);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -1775,39 +2308,26 @@ export function initViewer() {
   const leftStructurePanel = document.getElementById('v2StructurePanel');
   const btnCollapseLeft = document.getElementById('v2CollapseLeftPanelBtn');
   const btnOpenLeft = document.getElementById('v2OpenLeftPanelBtn');
+  // The project card stays visible; collapsing hides only the Structure card.
+  const structureCard = document.getElementById('v2StructureCard');
+  const structureRail = document.getElementById('v2StructureRail');
+  const railIdentity = document.getElementById('v2RailIdentity');
   const structureSearchInput = document.getElementById('v2StructureSearch');
   const loadedSubtitle = document.getElementById('v2ModelsLoadedLabel');
   const topProjectPartsCounter = document.getElementById('v2ProjectPartsLabel');
 
   function updateLeftPanelState(isCollapsed) {
     state.leftCollapsed = isCollapsed;
-    if (leftStructurePanel) {
-      if (isCollapsed) {
-        leftStructurePanel.classList.add('hidden');
-        leftStructurePanel.style.display = 'none';
-      } else {
-        leftStructurePanel.classList.remove('hidden');
-        leftStructurePanel.style.display = '';
-      }
+    if (structureCard) {
+      structureCard.classList.toggle('hidden', isCollapsed);
+      structureCard.style.display = isCollapsed ? 'none' : '';
     }
-    if (btnOpenLeft) {
-      if (isCollapsed) {
-        btnOpenLeft.classList.remove('hidden');
-        btnOpenLeft.style.display = 'inline-flex';
-      } else {
-        btnOpenLeft.classList.add('hidden');
-        btnOpenLeft.style.display = 'none';
-      }
-    }
-    if (viewCubeNav) {
-      if (isCollapsed) {
-        viewCubeNav.classList.remove('left-[23.5rem]');
-        viewCubeNav.classList.add('left-4');
-      } else {
-        viewCubeNav.classList.add('left-[23.5rem]');
-        viewCubeNav.classList.remove('left-4');
-      }
-    }
+    leftStructurePanel?.classList.toggle('is-collapsed', isCollapsed);
+    if (structureRail) structureRail.hidden = !isCollapsed;
+    if (railIdentity && loadedSubtitle) railIdentity.title = `Structure · ${loadedSubtitle.textContent.trim()}`;
+    // The view cube follows the panel edge (position in glass.css).
+    viewCubeNav?.classList.toggle('is-structure-collapsed', isCollapsed);
+    syncPanelsButton();
   }
 
   if (btnCollapseLeft && leftStructurePanel && btnOpenLeft) {
@@ -1816,15 +2336,26 @@ export function initViewer() {
   }
   updateLeftPanelState(false);
 
-  if (structureSearchInput && leftStructurePanel) {
-    const rows = Array.from(leftStructurePanel.querySelectorAll('.ds-tree-row'));
-    structureSearchInput.addEventListener('input', () => {
-      const q = structureSearchInput.value.trim().toLowerCase();
-      rows.forEach((r) => {
-        r.style.display = !q || r.textContent.toLowerCase().includes(q) ? '' : 'none';
-      });
+  // Toolbar › Minimize: one click collapses both side panels (whole model in
+  // view); when both are collapsed it expands them again. It shows as pressed
+  // while both are collapsed, also when they were collapsed one by one.
+  document.querySelector('[data-tool="panels"]')?.addEventListener('click', () => {
+    const expand = state.leftCollapsed && state.rightCollapsed;
+    updateLeftPanelState(!expand);
+    updateRightPanelState(!expand);
+  });
+
+  const structureRows = leftStructurePanel ? Array.from(leftStructurePanel.querySelectorAll('.ds-tree-row')) : [];
+
+  /** Filters the tree (search field of the expanded panel). */
+  function applyStructureFilter(query) {
+    const q = query.trim().toLowerCase();
+    structureRows.forEach((r) => {
+      r.style.display = !q || r.textContent.toLowerCase().includes(q) ? '' : 'none';
     });
   }
+
+  structureSearchInput?.addEventListener('input', () => applyStructureFilter(structureSearchInput.value));
 
   if (leftStructurePanel) {
     leftStructurePanel.querySelectorAll('.ds-tree-visibility-btn').forEach((eyeBtn) => {
@@ -1950,9 +2481,9 @@ export function initViewer() {
           colorPopover.style.display = 'flex';
           const popoverWidth = 280;
           let left = rect.right - popoverWidth;
-          if (left < 10) left = rect.left;
-          colorPopover.style.left = `${Math.max(12, left)}px`;
-          colorPopover.style.top = `${rect.bottom + 6}px`;
+          if (left < VIEWPORT_MARGIN) left = rect.left;
+          colorPopover.style.left = `${Math.max(VIEWPORT_MARGIN, left)}px`;
+          colorPopover.style.top = `${rect.bottom + POPPER_GAP}px`;
 
           // Update active swatch indicator in popover
           const currentTint = colorBtn.dataset.tintColor;
@@ -2064,7 +2595,7 @@ export function initViewer() {
           statusSpan.className = 'shrink-0 text-[10px] tabular-nums text-muted-foreground';
           statusSpan.textContent = String(count);
         }
-        loadBtn.innerHTML = iconMarkup('check', { size: 14, className: 'h-3.5 w-3.5 text-primary' });
+        loadBtn.innerHTML = iconMarkup('check', { className: 'text-primary' });
         loadBtn.title = `${modelName} loaded`;
         loadBtn.setAttribute('aria-label', `${modelName} loaded`);
 
@@ -2082,27 +2613,15 @@ export function initViewer() {
       });
     });
   }
-  // ---------------------------------------------------------------------------
-  // 13. App navigation sidebar (left)
-  // ---------------------------------------------------------------------------
-  const btnMainMenu = document.getElementById('v2MainMenuBtn');
-  const mainNavAside = document.getElementById('v2AppSidebar');
-  if (btnMainMenu && mainNavAside) {
-    btnMainMenu.addEventListener('click', () => {
-      mainNavAside.classList.toggle('lg:block');
-      mainNavAside.classList.toggle('hidden');
-      setTimeout(resizeRenderer, 50);
-    });
-  }
 
-  mainNavAside?.querySelectorAll('.ds-nav-group-btn').forEach((grpBtn) => {
-    grpBtn.addEventListener('click', () => {
-      const ul = grpBtn.parentElement.querySelector('ul');
-      const chevron = grpBtn.querySelector('svg');
-      if (!ul) return;
-      const isHidden = ul.classList.toggle('hidden');
-      grpBtn.setAttribute('aria-expanded', String(!isHidden));
-      if (chevron) chevron.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
-    });
-  });
+  // Settings that live in the top-right menu (top-actions.js).
+  return {
+    grid: {
+      get: () => (state.gridVisible ? 'show' : 'hide'),
+      set: (value) => {
+        state.gridVisible = value !== 'hide';
+        gridHelper.visible = state.gridVisible;
+      },
+    },
+  };
 }

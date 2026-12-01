@@ -4,6 +4,5 @@
 # Local notes with credentials - never commit
 poolar_links.rtf
 
-# Dependencies / build output
+# Dependencies (dist/ is committed so the pages open from file:// without a build)
 node_modules/
-dist/

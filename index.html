@@ -4,147 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Poolar — 3D Viewer V2</title>
+  <!-- Apply the saved theme before first paint (Settings › Appearance; see src/scripts/theme.js) -->
+  <script>try { if (localStorage.getItem('poolar.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./src/styles/tokens.css" />
   <link rel="stylesheet" href="./src/styles/base.css" />
   <link rel="stylesheet" href="./src/styles/viewer.css" />
-  <link rel="stylesheet" href="./src/styles/prototype-controls.css" />
+  <!-- Glass surfaces over the 3D model + floating layout -->
+  <link rel="stylesheet" href="./src/styles/glass.css" />
 
-  <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
-  </script>
 </head>
 <body class="poolar-ds">
   <div id="root" class="min-h-screen flex flex-col">
     <!-- ====================================================================
-         1. APP HEADER (56px · 8px grid)
-         ==================================================================== -->
-    <header class="ds-app-header">
-      <div class="ds-brand-cluster">
-        <button type="button" id="v2MainMenuBtn" aria-label="Toggle main menu" title="Toggle navigation" class="ds-icon-btn-s">
-          <svg data-icon="menu" class="icon" width="18" height="18" aria-hidden="true"></svg>
-        </button>
-
-        <img class="brand-logo-ds" src="./src/assets/poolar-logo.svg" alt="Poolar" width="88" height="20" />
-
-        <span class="ds-header-badge">3D Viewer V2 · Web DS</span>
-
-        <!-- Prototype controls (review-only), rendered by src/scripts/prototype-controls.js -->
-        <div class="proto-menu" id="protoMenu" data-view="redesign" data-root="./"></div>
-      </div>
-
-      <div class="hidden sm:flex items-center gap-3">
-        <div class="ds-user-chip">
-          <div class="ds-avatar-circle" title="Poolarserver GmbH">PS</div>
-          <div class="text-left">
-            <div class="text-[12px] font-semibold ds-text-primary leading-4">intern-selfservice-demo</div>
-            <div class="text-[12px] ds-text-secondary leading-4">Poolarserver GmbH</div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- ====================================================================
-         2. MAIN WORKSPACE (Left DS Navigation + 3D BIM Viewport)
+         1. MAIN WORKSPACE (3D BIM Viewport)
+         No app header: the stage fills the viewport and every floating
+         surface keeps the same 24px gap to the edges (8px grid).
          ==================================================================== -->
     <div class="flex flex-1 relative min-h-0">
-      <!-- Left Application Navigation Sidebar (256px · Poolar Web DS) -->
-      <aside id="v2AppSidebar" class="hidden lg:block ds-app-sidebar">
-        <nav aria-label="Project navigation">
-          <div class="ds-nav-group">
-            <button type="button" class="ds-nav-group-btn" aria-expanded="true">
-              <span>Project &amp; start</span>
-              <svg data-icon="chevron-down" class="icon" width="14" height="14" aria-hidden="true"></svg>
-            </button>
-            <ul class="ds-nav-list">
-              <li><a href="#" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Create BIM core</span></a></li>
-              <li><a href="#" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Home</span></a></li>
-            </ul>
-          </div>
-
-          <div class="ds-nav-group">
-            <button type="button" class="ds-nav-group-btn" aria-expanded="true">
-              <span>Documents &amp; files</span>
-              <svg data-icon="chevron-down" class="icon" width="14" height="14" aria-hidden="true"></svg>
-            </button>
-            <ul class="ds-nav-list">
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Upload</span></button></li>
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>File keys</span></button></li>
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Files</span></button></li>
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Plan review</span></button></li>
-            </ul>
-          </div>
-
-          <div class="ds-nav-group">
-            <button type="button" class="ds-nav-group-btn" aria-expanded="true">
-              <span>Minutes &amp; jour fixe</span>
-              <svg data-icon="chevron-down" class="icon" width="14" height="14" aria-hidden="true"></svg>
-            </button>
-            <ul class="ds-nav-list">
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Decisions</span></button></li>
-              <li><a href="#bauherr" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Client jour fixe</span></a></li>
-              <li><a href="#planer" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Planner jour fixe</span></a></li>
-              <li><a href="#baustelle" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Site jour fixe</span></a></li>
-              <li><a href="#lop" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Open items (LOP)</span></a></li>
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Address list</span></button></li>
-            </ul>
-          </div>
-
-          <div class="ds-nav-group">
-            <button type="button" class="ds-nav-group-btn" aria-expanded="true">
-              <span>Project controlling</span>
-              <svg data-icon="chevron-down" class="icon" width="14" height="14" aria-hidden="true"></svg>
-            </button>
-            <ul class="ds-nav-list">
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Upload invoices etc.</span></button></li>
-            </ul>
-          </div>
-
-          <div class="ds-nav-group">
-            <button type="button" class="ds-nav-group-btn" aria-expanded="true">
-              <span>Site tools</span>
-              <svg data-icon="chevron-down" class="icon" width="14" height="14" aria-hidden="true"></svg>
-            </button>
-            <ul class="ds-nav-list">
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Site diary</span></button></li>
-              <li><a href="#maengel" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Defect list</span></a></li>
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>App photos</span></button></li>
-            </ul>
-          </div>
-
-          <div class="ds-nav-group">
-            <button type="button" class="ds-nav-group-btn" aria-expanded="true">
-              <span>Additional modules</span>
-              <svg data-icon="chevron-down" class="icon" width="14" height="14" aria-hidden="true"></svg>
-            </button>
-            <ul class="ds-nav-list">
-              <li><a href="#bcf" class="ds-nav-item"><span class="ds-nav-dot"></span><span>BCF issue management</span></a></li>
-              <li><a href="#viewer" class="ds-nav-item"><span class="ds-nav-dot"></span><span>3D Viewer (IFC)</span></a></li>
-              <li><a href="./index.html" class="ds-nav-item ds-nav-item-active" aria-current="page"><span class="ds-nav-dot"></span><span>3D Viewer V2 (new)</span></a></li>
-            </ul>
-          </div>
-
-          <div class="ds-nav-group">
-            <button type="button" class="ds-nav-group-btn" aria-expanded="true">
-              <span>Poolarserver &amp; account</span>
-              <svg data-icon="chevron-down" class="icon" width="14" height="14" aria-hidden="true"></svg>
-            </button>
-            <ul class="ds-nav-list">
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Project selection</span></button></li>
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Request support</span></button></li>
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Privacy</span></button></li>
-              <li><button type="button" class="ds-nav-item"><span class="ds-nav-dot"></span><span>Log out</span></button></li>
-            </ul>
-          </div>
-        </nav>
-      </aside>
-
       <!-- ==================================================================
-           3. INTERACTIVE 3D BIM STAGE & FLOATING DS PANELS
+           2. INTERACTIVE 3D BIM STAGE & FLOATING DS PANELS
            ================================================================== -->
       <main class="flex-1 min-w-0">
         <div class="poolar-v2 ds-stage-container">
@@ -157,25 +40,16 @@
                 <div id="v2BcfPinsLayer" class="pointer-events-none absolute inset-0"></div>
               </div>
 
-              <!-- Section Box Floating HUD (Poolar DS Card + Button S) -->
-              <div id="v2SectionHud" class="hidden pointer-events-auto absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-xl border ds-border-subtle ds-bg-surface px-4 py-2 shadow-md">
-                <span class="text-[12px] font-semibold ds-text-primary">Section box (Z height):</span>
-                <input id="v2SectionSlider" type="range" min="2" max="38" step="0.5" value="38" class="w-36 ds-accent-brand" />
-                <span id="v2SectionLabel" class="font-mono text-[12px] ds-text-brand font-semibold">+38.00 m</span>
-                <button type="button" id="v2SectionReset" class="ds-btn-s ds-btn-s-secondary">Reset</button>
-                <button type="button" id="v2SectionClose" title="Exit section" aria-label="Exit section" class="ds-icon-btn-s ds-text-muted ds-hover-text-primary ds-hover-bg-muted ml-0.5">
-                  <svg data-icon="close" class="icon" width="14" height="14" aria-hidden="true"></svg>
-                </button>
+              <!-- Section hint (options in the toolbar menu) -->
+              <div id="v2SectionHud" class="hidden pointer-events-auto absolute left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-xl border ds-border-subtle ds-bg-surface px-4 shadow-md" role="status" aria-live="polite">
+                <span class="text-[12px] font-semibold ds-text-brand">Section:</span>
+                <span id="v2SectionStatus" class="text-[12px] ds-text-secondary">Drag the orange handles to resize the section box.</span>
               </div>
 
-              <!-- Distance Measurement Floating HUD -->
-              <div id="v2MeasureHud" class="hidden pointer-events-auto absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-xl border ds-border-subtle ds-bg-surface px-4 py-2 shadow-md">
+              <!-- Measure hint (options in the toolbar menu) -->
+              <div id="v2MeasureHud" class="hidden pointer-events-auto absolute left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-xl border ds-border-subtle ds-bg-surface px-4 shadow-md" role="status" aria-live="polite">
                 <span class="text-[12px] font-semibold ds-text-brand">Measuring:</span>
-                <span id="v2MeasureStatus" class="text-[12px] ds-text-secondary">Click 2 points on the 3D model</span>
-                <button type="button" id="v2MeasureClear" class="ds-btn-s ds-btn-s-secondary">Clear measurement</button>
-                <button type="button" id="v2MeasureClose" title="Exit measure" aria-label="Exit measure" class="ds-icon-btn-s ds-text-muted ds-hover-text-primary ds-hover-bg-muted ml-0.5">
-                  <svg data-icon="close" class="icon" width="14" height="14" aria-hidden="true"></svg>
-                </button>
+                <span id="v2MeasureStatus" class="text-[12px] ds-text-secondary">Click two points. Points snap to corners.</span>
               </div>
 
               
@@ -184,150 +58,258 @@
 
 
 
-              <!-- Interactive 3D ViewCube (Synced to Three.js Camera) -->
-          <div class="pointer-events-auto select-none absolute bottom-4 z-30 transition-[left] left-[23.5rem]" style="width: 104px; height: 104px; perspective: 600px;" id="v2ViewCube" aria-label="View cube navigation">
+          <!-- Interactive 3D ViewCube (Synced to Three.js Camera); position in glass.css -->
+          <div class="pointer-events-auto select-none absolute z-30" style="width: 104px; height: 104px; perspective: 600px;" id="v2ViewCube" aria-label="View cube navigation">
             <div class="relative h-full w-full" style="transform-style: preserve-3d;">
               <div class="absolute left-1/2 top-1/2" style="width: 64px; height: 64px; margin-left: -32px; margin-top: -32px; transform-style: preserve-3d; transform: matrix3d(0.814438, 0.192575, 0.547362, 0, 0, 0.943321, -0.331883, 0, -0.580251, 0.270298, 0.768276, 0, 0, 0, 0, 1);">
-                <div class="absolute inset-0 grid rounded-[4px] border ds-border-default bg-white/95 shadow-sm" style="transform: translateZ(32px); grid-template-columns: 20% 1fr 20%; grid-template-rows: 20% 1fr 20%; backface-visibility: hidden;">
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                  <button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="front" title="Front" aria-label="Front view" class="flex items-center justify-center text-[11px] font-semibold ds-text-primary">Front</button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button>
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                </div>
-                <div class="absolute inset-0 grid rounded-[4px] border ds-border-default bg-white/95 shadow-sm" style="transform: rotateY(180deg) translateZ(32px); grid-template-columns: 20% 1fr 20%; grid-template-rows: 20% 1fr 20%; backface-visibility: hidden;">
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                  <button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="back" title="Back" aria-label="Back view" class="flex items-center justify-center text-[11px] font-semibold ds-text-primary">Back</button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button>
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                </div>
-                <div class="absolute inset-0 grid rounded-[4px] border ds-border-default bg-white/95 shadow-sm" style="transform: rotateY(90deg) translateZ(32px); grid-template-columns: 20% 1fr 20%; grid-template-rows: 20% 1fr 20%; backface-visibility: hidden;">
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                  <button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="right" title="Right" aria-label="Right view" class="flex items-center justify-center text-[11px] font-semibold ds-text-primary">Right</button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button>
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                </div>
-                <div class="absolute inset-0 grid rounded-[4px] border ds-border-default bg-white/95 shadow-sm" style="transform: rotateY(-90deg) translateZ(32px); grid-template-columns: 20% 1fr 20%; grid-template-rows: 20% 1fr 20%; backface-visibility: hidden;">
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                  <button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="left" title="Left" aria-label="Left view" class="flex items-center justify-center text-[11px] font-semibold ds-text-primary">Left</button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button>
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                </div>
-                <div class="absolute inset-0 grid rounded-[4px] border ds-border-default bg-white/95 shadow-sm" style="transform: rotateX(90deg) translateZ(32px); grid-template-columns: 20% 1fr 20%; grid-template-rows: 20% 1fr 20%; backface-visibility: hidden;">
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                  <button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="top" title="Top" aria-label="Top view" class="flex items-center justify-center text-[11px] font-semibold ds-text-primary">Top</button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button>
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                </div>
-                <div class="absolute inset-0 grid rounded-[4px] border ds-border-default bg-white/95 shadow-sm" style="transform: rotateX(-90deg) translateZ(32px); grid-template-columns: 20% 1fr 20%; grid-template-rows: 20% 1fr 20%; backface-visibility: hidden;">
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                  <button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="bottom" title="Bottom" aria-label="Bottom view" class="flex items-center justify-center text-[11px] font-semibold ds-text-primary">Bottom</button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button>
-                  <button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button><button type="button" data-view="edge" title="Edge" aria-label="Edge view"></button><button type="button" data-view="corner" title="Corner" aria-label="Corner view"></button>
-                </div>
+                <!-- 6 faces × 9 cells (faces, edges, corners), built by viewer.js -->
               </div>
             </div>
           </div>
 
-          <!-- Top Floating Bar: Left Stack (Project Card + Collapsed Panel Trigger) + 3D Tool Dock (Center) + Right Collapsed Trigger -->
-          <div class="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-4 p-4">
-            <!-- Left Stack: Project Card + Collapsed Left Menu Trigger (placed below the Architecture card) -->
-            <div class="flex flex-col items-start gap-2">
-              <div class="pointer-events-auto ds-project-card">
-                <span class="ds-project-icon-box" aria-hidden="true">
-                  <svg data-icon="model" class="icon" width="18" height="18" aria-hidden="true"></svg>
-                </span>
-                <div>
-                  <div class="text-[14px] font-semibold ds-text-primary leading-5">Architecture</div>
-                  <div id="v2ProjectPartsLabel" class="text-[12px] ds-text-secondary leading-4">Project Number · 14,409 elements</div>
+          <!-- Top right: Settings + Profile, and the collapsed Inspector trigger below them -->
+          <div id="v2TopBar" class="pointer-events-none">
+            <div class="ds-top-actions pointer-events-auto">
+              <!-- Report issue (DS Button M, brand CTA): opens the issue panel (search, filters, issue list) -->
+              <div class="ds-top-action">
+                <button type="button" id="v2ReportIssueBtn" class="ds-btn-m ds-btn-m-primary" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2ReportPanel" title="Report issue">
+                  <svg data-icon="plus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                  <span class="ds-btn-m-label">Report issue</span>
+                </button>
+                <div id="v2ReportPanel" class="v2-report-panel" role="dialog" aria-labelledby="v2ReportTitle" hidden>
+                  <div class="v2-report-header">
+                    <svg data-icon="message" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <span id="v2ReportTitle">Report issue</span>
+                  </div>
+                  <div class="v2-report-body">
+                    <div class="relative">
+                      <svg data-icon="search" class="icon ds-input-icon ds-text-muted pointer-events-none" width="16" height="16" aria-hidden="true"></svg>
+                      <input type="search" data-rp="search" placeholder="Search issues" aria-label="Search issues" class="ds-input-s ds-input-with-icon w-full" />
+                    </div>
+
+                    <div class="v2-filter-pair">
+                      <label class="v2-filter-group">
+                        <span class="v2-filter-label">Status</span>
+                        <select class="ds-input-s w-full" data-rp="status"><option value="">All</option></select>
+                      </label>
+                      <label class="v2-filter-group">
+                        <span class="v2-filter-label">Priority</span>
+                        <select class="ds-input-s w-full" data-rp="priority"><option value="">All</option></select>
+                      </label>
+                    </div>
+
+                    <!-- Person pickers: users come from the (mock) user database, see data/users.js -->
+                    <div class="v2-filter-group">
+                      <span id="v2RpAssigneeLbl" class="v2-filter-label">Assigned to</span>
+                      <div class="v2-combobox" data-rp-person="assignee">
+                        <input type="text" role="combobox" aria-labelledby="v2RpAssigneeLbl" aria-autocomplete="list" aria-expanded="false" aria-controls="v2RpAssigneeList" autocomplete="off" placeholder="Select a person" class="ds-input-s w-full" />
+                        <button type="button" class="v2-combobox-clear" aria-label="Clear assigned to" hidden><svg data-icon="close" class="icon" width="12" height="12" aria-hidden="true"></svg></button>
+                        <svg data-icon="chevron-down" class="icon v2-combobox-chevron" width="12" height="12" aria-hidden="true"></svg>
+                        <ul id="v2RpAssigneeList" class="v2-combobox-list" role="listbox" aria-labelledby="v2RpAssigneeLbl" hidden></ul>
+                      </div>
+                    </div>
+                    <div class="v2-filter-group">
+                      <span id="v2RpReporterLbl" class="v2-filter-label">Reporter</span>
+                      <div class="v2-combobox" data-rp-person="reporter">
+                        <input type="text" role="combobox" aria-labelledby="v2RpReporterLbl" aria-autocomplete="list" aria-expanded="false" aria-controls="v2RpReporterList" autocomplete="off" placeholder="Type a name" class="ds-input-s w-full" />
+                        <button type="button" class="v2-combobox-clear" aria-label="Clear reporter" hidden><svg data-icon="close" class="icon" width="12" height="12" aria-hidden="true"></svg></button>
+                        <svg data-icon="chevron-down" class="icon v2-combobox-chevron" width="12" height="12" aria-hidden="true"></svg>
+                        <ul id="v2RpReporterList" class="v2-combobox-list" role="listbox" aria-labelledby="v2RpReporterLbl" hidden></ul>
+                      </div>
+                    </div>
+
+                    <div class="v2-filter-pair">
+                      <label class="v2-filter-group">
+                        <span class="v2-filter-label">Category</span>
+                        <select class="ds-input-s w-full" data-rp="category"><option value="">All</option></select>
+                      </label>
+                      <label class="v2-filter-group">
+                        <span class="v2-filter-label">Phase</span>
+                        <select class="ds-input-s w-full" data-rp="phase"><option value="">All</option></select>
+                      </label>
+                    </div>
+                    <div class="v2-filter-pair">
+                      <label class="v2-filter-group">
+                        <span class="v2-filter-label">Label</span>
+                        <select class="ds-input-s w-full" data-rp="label"><option value="">All</option></select>
+                      </label>
+                    </div>
+
+                    <!-- Date ranges: the checkbox turns the range on (dates follow the browser's day / month / year order) -->
+                    <div class="v2-filter-group">
+                      <label class="v2-checkbox"><input type="checkbox" data-rp-range="due" /><span>Due date</span></label>
+                      <div class="v2-filter-pair" data-rp-range-fields="due" hidden>
+                        <label class="v2-filter-sub"><span>From</span><input type="date" class="ds-input-s w-full tabular-nums" data-rp-date="dueFrom" /></label>
+                        <label class="v2-filter-sub"><span>To</span><input type="date" class="ds-input-s w-full tabular-nums" data-rp-date="dueTo" /></label>
+                      </div>
+                    </div>
+                    <div class="v2-filter-group">
+                      <label class="v2-checkbox"><input type="checkbox" data-rp-range="created" /><span>Created</span></label>
+                      <div class="v2-filter-pair" data-rp-range-fields="created" hidden>
+                        <label class="v2-filter-sub"><span>From</span><input type="date" class="ds-input-s w-full tabular-nums" data-rp-date="createdFrom" /></label>
+                        <label class="v2-filter-sub"><span>To</span><input type="date" class="ds-input-s w-full tabular-nums" data-rp-date="createdTo" /></label>
+                      </div>
+                    </div>
+
+                    <!-- Issue list: scroll the panel to see all issues -->
+                    <div class="v2-report-list-head">
+                      <span class="v2-filter-label">Issues</span>
+                      <span data-rp="count" class="ds-badge ds-badge-neutral tabular-nums">0</span>
+                      <button type="button" data-rp="clear" class="ds-btn-s ds-btn-s-ghost ml-auto" disabled>Clear filters</button>
+                    </div>
+                    <div data-rp="list" class="v2-report-list"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="ds-top-action">
+                <button type="button" id="v2SettingsBtn" class="ds-top-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2SettingsMenu" aria-label="Settings" title="Settings">
+                  <svg data-icon="settings" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                </button>
+                <div id="v2SettingsMenu" class="ds-top-menu" role="dialog" aria-labelledby="v2SettingsTitle" hidden>
+                  <div id="v2SettingsTitle" class="ds-top-menu-title">Settings</div>
+                  <div class="ds-top-menu-divider" role="separator"></div>
+                  <div class="ds-settings-field">
+                    <span id="v2ThemeLabel" class="ds-settings-label"><svg data-icon="moon" class="icon" width="16" height="16" aria-hidden="true"></svg>Appearance</span>
+                    <div class="ds-segmented" role="radiogroup" aria-labelledby="v2ThemeLabel">
+                      <button type="button" role="radio" data-theme-option="light" aria-checked="true" class="is-active">Light</button>
+                      <button type="button" role="radio" data-theme-option="dark" aria-checked="false" tabindex="-1">Dark</button>
+                    </div>
+                  </div>
+                  <div class="ds-settings-field">
+                    <span id="v2ViewCubeLabel" class="ds-settings-label"><svg data-icon="view-cube" class="icon" width="16" height="16" aria-hidden="true"></svg>View cube</span>
+                    <div class="ds-segmented" role="radiogroup" aria-labelledby="v2ViewCubeLabel" data-setting="view-cube">
+                      <button type="button" role="radio" data-option="show" aria-checked="true" class="is-active">Show</button>
+                      <button type="button" role="radio" data-option="hide" aria-checked="false" tabindex="-1">Hide</button>
+                    </div>
+                  </div>
+                  <div class="ds-settings-field">
+                    <span id="v2GridLabel" class="ds-settings-label"><svg data-icon="grid" class="icon" width="16" height="16" aria-hidden="true"></svg>Grid</span>
+                    <div class="ds-segmented" role="radiogroup" aria-labelledby="v2GridLabel" data-setting="grid">
+                      <button type="button" role="radio" data-option="show" aria-checked="true" class="is-active">Show</button>
+                      <button type="button" role="radio" data-option="hide" aria-checked="false" tabindex="-1">Hide</button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <!-- Collapsed Left Menu Trigger (placed below the Architecture card) -->
-              <button type="button" id="v2OpenLeftPanelBtn" title="Show structure" aria-label="Show structure" class="hidden pointer-events-auto ds-collapsed-dock-btn" style="display: none;">
-                <span class="ds-collapsed-icon-box" aria-hidden="true">
-                  <svg data-icon="panel-left-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                </span>
-                <span class="text-[13px] font-semibold ds-text-primary">Structure</span>
-                <span class="rounded ds-bg-muted px-1.5 py-0.5 text-[11px] font-semibold ds-text-secondary">1 / 7</span>
-                <svg data-icon="chevron-right" class="icon ds-text-muted ml-0.5" width="14" height="14" aria-hidden="true"></svg>
-              </button>
+              <div class="ds-top-action">
+                <button type="button" id="v2AccountBtn" class="ds-top-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="v2AccountMenu" aria-label="Account: intern-selfservice-demo, Poolarserver GmbH" title="Account">PS</button>
+                <div id="v2AccountMenu" class="ds-top-menu" role="menu" aria-label="Account" hidden>
+                  <div class="ds-account-menu-header">
+                    <span class="ds-avatar" aria-hidden="true">PS</span>
+                    <div class="min-w-0">
+                      <div class="ds-account-name">intern-selfservice-demo</div>
+                      <div class="ds-account-org">Poolarserver GmbH</div>
+                    </div>
+                  </div>
+                  <div class="ds-top-menu-divider" role="separator"></div>
+                  <button type="button" role="menuitem" class="ds-top-menu-item">Account settings</button>
+                  <button type="button" role="menuitem" class="ds-top-menu-item">Log out</button>
+                </div>
+              </div>
             </div>
 
-            <!-- Right Stack: Collapsed Right Menu Trigger (Aligned with top bar) -->
-            <div class="flex items-start justify-end">
-              <button type="button" id="v2OpenRightPanelBtn" title="Show inspector" aria-label="Show inspector" class="hidden pointer-events-auto ds-collapsed-dock-btn" style="display: none;">
-                <svg data-icon="chevron-left" class="icon ds-text-muted mr-0.5" width="14" height="14" aria-hidden="true"></svg>
-                <span class="rounded ds-bg-muted px-2 py-0.5 text-[11px] font-semibold ds-text-secondary">Object · Filter · BCF</span>
-                <span class="text-[13px] font-semibold ds-text-primary">Inspector</span>
-                <span class="ds-collapsed-icon-box" aria-hidden="true">
-                  <svg data-icon="panel-right-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                </span>
-              </button>
-            </div>
+            <button type="button" id="v2OpenRightPanelBtn" title="Show inspector" aria-label="Show inspector" class="hidden pointer-events-auto ds-collapsed-dock-btn" style="display: none;">
+              <svg data-icon="chevron-left" class="icon ds-text-muted" width="16" height="16" aria-hidden="true"></svg>
+              <span class="rounded ds-bg-muted px-2 py-1 text-[11px] font-semibold ds-text-secondary">Object · Filter · BCF</span>
+              <span class="text-[13px] font-semibold ds-text-primary">Inspector</span>
+              <span class="ds-collapsed-icon-box" aria-hidden="true">
+                <svg data-icon="panel-right-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
+              </span>
+            </button>
           </div>
 
-          <!-- Floating 3D Toolbar Container (Top | Bottom | iOS Tab Bar) - Centered between Left and Right Columns -->
-          <div id="v2ToolbarContainer" class="toolbar-pos-top pointer-events-none">
+          <!-- Floating 3D Toolbar (top, centred in the stage) -->
+          <div id="v2ToolbarContainer" class="pointer-events-none">
             <div id="v2MainToolbar" class="hidden md:flex ds-toolbar-card pointer-events-auto" role="toolbar" aria-label="3D tools">
               <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="home" title="Home view" aria-label="Home view">
                 <svg data-icon="home" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Home</span>
               </button>
-              <button type="button" class="ds-icon-btn-s ds-tb-btn bg-primary text-primary-foreground" data-tool="select" title="Select" aria-label="Select" aria-pressed="true">
-                <svg data-icon="pointer" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Select</span>
+              <!-- Select / Orbit / Pan: the arrow is the main button, the chevron opens the modes -->
+              <div class="ds-tb-split">
+                <button type="button" class="ds-icon-btn-s ds-tb-btn bg-primary text-primary-foreground" data-tool="select" title="Select" aria-label="Select" aria-pressed="true">
+                  <svg data-icon="pointer" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                </button>
+                <button type="button" class="ds-tb-chevron ds-tb-btn" data-tool-menu="select" title="Navigation tools" aria-label="Navigation tools" aria-haspopup="menu" aria-expanded="false" aria-controls="v2SelectMenu">
+                  <svg data-icon="chevron-down" class="icon" width="12" height="12" aria-hidden="true"></svg>
+                </button>
+              </div>
+
+              <span class="ds-toolbar-divider" aria-hidden="true"></span>
+
+              <!-- X-ray: acts on the selected element (visible → translucent → hidden); unavailable without a selection -->
+              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="xray" data-icon="eye-open" title="X-ray: select an element first" aria-label="X-ray: select an element first" disabled>
+                <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
               </button>
-              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="xray" title="X-ray (transparent)" aria-label="X-ray (transparent)">
-                <svg data-icon="xray" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">X-ray</span>
-              </button>
-              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="fly" title="Switch to fly mode" aria-label="Fly mode" aria-pressed="false">
-                <svg data-icon="fly" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Fly</span>
-              </button>
-              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="measure" title="Measure" aria-label="Measure">
-                <svg data-icon="ruler" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Measure</span>
-              </button>
-              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="section" title="Section" aria-label="Section">
-                <svg data-icon="section" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Section</span>
-              </button>
-              <button type="button" class="ds-icon-btn-s ds-tb-btn bg-primary text-primary-foreground" data-tool="grid" title="Grid" aria-label="Grid" aria-pressed="true">
-                <svg data-icon="grid" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Grid</span>
-              </button>
-              <button type="button" class="ds-icon-btn-s ds-tb-btn bg-primary text-primary-foreground" data-tool="viewcube" title="View cube" aria-label="View cube" aria-pressed="true">
-                <svg data-icon="view-cube" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Cube</span>
-              </button>
+              <!-- Measure / Section: tool button + chevron with the tool options -->
+              <div class="ds-tb-split">
+                <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="measure" title="Measure" aria-label="Measure" aria-pressed="false">
+                  <svg data-icon="ruler" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                </button>
+                <button type="button" class="ds-tb-chevron ds-tb-btn" data-tool-menu="measure" title="Measure tools" aria-label="Measure tools" aria-haspopup="menu" aria-expanded="false" aria-controls="v2MeasureMenu">
+                  <svg data-icon="chevron-down" class="icon" width="12" height="12" aria-hidden="true"></svg>
+                </button>
+              </div>
+              <div class="ds-tb-split">
+                <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="section" title="Section" aria-label="Section" aria-pressed="false">
+                  <svg data-icon="section" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                </button>
+                <button type="button" class="ds-tb-chevron ds-tb-btn" data-tool-menu="section" title="Section tools" aria-label="Section tools" aria-haspopup="menu" aria-expanded="false" aria-controls="v2SectionMenu">
+                  <svg data-icon="chevron-down" class="icon" width="12" height="12" aria-hidden="true"></svg>
+                </button>
+              </div>
 
               <span class="ds-toolbar-divider" aria-hidden="true"></span>
 
               <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="saved-views" title="Saved views" aria-label="Saved views" aria-haspopup="dialog" aria-expanded="false">
                 <svg data-icon="bookmark" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Views</span>
               </button>
               <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="ortho" title="Perspective – switch to orthographic" aria-label="Orthographic view" aria-pressed="false">
                 <svg data-icon="model" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Ortho</span>
               </button>
-              <button type="button" data-tool="standard-views" title="Standard views" class="ds-btn-s ds-btn-s-ghost px-2 ds-tb-btn">
-                <svg data-icon="camera-cube" class="icon h-4 w-4" width="1.75" data-stroke-width="1.75" aria-hidden="true"></svg>
-                <svg data-icon="chevron-right" class="icon transition-transform ds-tb-chev" width="14" height="14" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Camera</span>
+              <button type="button" data-tool="standard-views" title="Standard views" aria-label="Standard views" aria-haspopup="menu" aria-expanded="false" aria-controls="v2StdViewsMenu" class="ds-btn-s ds-btn-s-ghost px-2 ds-tb-btn">
+                <svg data-icon="camera-cube" class="icon" width="16" height="16" data-stroke-width="1.75" aria-hidden="true"></svg>
+                <svg data-icon="chevron-down" class="icon ds-std-views-chev" width="12" height="12" aria-hidden="true"></svg>
               </button>
 
               <span class="ds-toolbar-divider" aria-hidden="true"></span>
 
-              <button type="button" class="ds-btn-s ds-btn-s-ghost ds-tb-btn" data-tool="help" aria-label="Help" title="Keyboard &amp; mouse controls" aria-haspopup="dialog" aria-expanded="false">
-                <svg data-icon="help" class="icon ds-help-icon" width="16" height="16" aria-hidden="true"></svg>
-                <span class="ds-help-text">Help</span>
-                <svg data-icon="chevron-down" class="icon ds-tb-chev" width="14" height="14" aria-hidden="true"></svg>
-                <span class="ds-ios-tab-label">Help</span>
+              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="help" aria-label="Help" title="Keyboard &amp; mouse controls" aria-haspopup="dialog" aria-expanded="false">
+                <svg data-icon="help" class="icon" width="16" height="16" aria-hidden="true"></svg>
+              </button>
+              <!-- Shortcut: collapse both side panels to see the whole model (click again to expand them) -->
+              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="panels" aria-label="Hide side panels" title="Hide side panels" aria-pressed="false">
+                <svg data-icon="minimize" class="icon" width="16" height="16" aria-hidden="true"></svg>
               </button>
             </div>
           </div>
 
           <!-- ================================================================
-               4. LEFT STRUCTURE DOCKED PANEL (Poolar Web DS Card · 336px)
+               3. LEFT STRUCTURE DOCKED PANEL (Poolar Web DS Card · 336px)
                ================================================================ -->
-          <div id="v2StructurePanel" class="absolute inset-y-0 left-0 z-30 flex flex-col items-start p-4 pt-20 pointer-events-none">
-            <div class="ds-dock-panel ds-panel-hug w-[21rem] max-w-[88vw] pointer-events-auto">
+          <div id="v2StructurePanel" class="absolute inset-y-0 left-0 z-30 flex flex-col items-start pointer-events-none">
+            <!-- Left column: project card, then the Structure card (separate cards) -->
+            <div class="ds-structure-stack w-[21rem] max-w-[88vw] pointer-events-auto">
+            <div id="v2ProjectCard" class="ds-project-card">
+              <span class="ds-project-card-icon" aria-hidden="true">
+                <svg data-icon="model" class="icon" width="16" height="16" aria-hidden="true"></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="ds-project-card-title">Architecture</div>
+                <div id="v2ProjectPartsLabel" class="ds-project-card-meta">Project Number · 14,409 elements</div>
+              </div>
+            </div>
+            <!-- Collapsed Structure: horizontal bar (identity, then expand); same height and row as the collapsed Inspector -->
+            <div id="v2StructureRail" class="ds-structure-rail" role="toolbar" aria-label="Structure (collapsed)" aria-orientation="horizontal" hidden>
+              <span class="ds-rail-identity" id="v2RailIdentity" title="Structure" aria-hidden="true">
+                <svg data-icon="hierarchy" class="icon" width="16" height="16" aria-hidden="true"></svg>
+              </span>
+              <span class="ds-rail-divider" aria-hidden="true"></span>
+              <button type="button" id="v2OpenLeftPanelBtn" class="ds-rail-btn" title="Expand structure" aria-label="Expand structure">
+                <svg data-icon="panel-left-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
+              </button>
+            </div>
+            <div id="v2StructureCard" class="ds-dock-panel ds-panel-hug w-full pointer-events-auto">
               <div class="ds-panel-header">
                 <span class="ds-icon-btn-s ds-bg-subtle border ds-border-subtle ds-text-primary" aria-hidden="true">
                   <svg data-icon="hierarchy" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -341,14 +323,14 @@
                 </button>
               </div>
 
-              <!-- Search Input Row (Size S = 32px) -->
-              <div class="flex items-center gap-2 border-b ds-border-subtle px-3 py-2 ds-bg-subtle">
+              <!-- Search Input Row (48px: 32px field + 8px padding) -->
+              <div class="ds-panel-search flex items-center gap-2 border-b ds-border-subtle px-3 ds-bg-subtle">
                 <div class="relative flex-1">
-                  <svg data-icon="search" class="icon absolute left-2.5 top-1/2 -translate-y-1/2 ds-text-muted pointer-events-none" width="14" height="14" aria-hidden="true"></svg>
+                  <svg data-icon="search" class="icon ds-input-icon ds-text-muted pointer-events-none" width="16" height="16" aria-hidden="true"></svg>
                   <input id="v2StructureSearch" placeholder="Search structure…" class="ds-input-s ds-input-with-icon w-full pr-2" value="" />
                 </div>
                 <button type="button" title="Expand all" aria-label="Expand all" class="ds-icon-btn-s ds-bg-surface border ds-border-default">
-                  <svg data-icon="expand-all" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                  <svg data-icon="expand-all" class="icon" width="16" height="16" aria-hidden="true"></svg>
                 </button>
               </div>
 
@@ -356,40 +338,40 @@
               <div class="min-h-0 flex-1 overflow-y-auto py-2">
                 <!-- Root Project -->
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 8px;">
-                  <button type="button" class="ds-icon-btn-xs ds-text-muted"><svg data-icon="chevron-down" class="icon" width="14" height="14" aria-hidden="true"></svg></button>
-                  <svg data-icon="building" class="icon ds-text-primary shrink-0" width="14" height="14" aria-hidden="true"></svg>
+                  <button type="button" class="ds-icon-btn-xs ds-text-muted"><svg data-icon="chevron-down" class="icon" width="16" height="16" aria-hidden="true"></svg></button>
+                  <svg data-icon="building" class="icon ds-text-primary shrink-0" width="16" height="16" aria-hidden="true"></svg>
                   <span class="min-w-0 flex-1 truncate font-semibold ds-text-primary" title="IfcProject/Project Number">IfcProject/Project Number</span>
-                  <span class="shrink-0 font-mono text-[12px] tabular-nums ds-text-secondary">14409</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="shrink-0 text-[12px] tabular-nums ds-text-secondary">14409</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
 
                 <!-- Loaded model: Architecture -->
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 20px;">
-                  <button type="button" class="ds-icon-btn-xs ds-text-muted"><svg data-icon="chevron-down" class="icon" width="14" height="14" aria-hidden="true"></svg></button>
-                  <svg data-icon="file" class="icon ds-text-brand shrink-0" width="14" height="14" aria-hidden="true"></svg>
+                  <button type="button" class="ds-icon-btn-xs ds-text-muted"><svg data-icon="chevron-down" class="icon" width="16" height="16" aria-hidden="true"></svg></button>
+                  <svg data-icon="file" class="icon ds-text-brand shrink-0" width="16" height="16" aria-hidden="true"></svg>
                   <span class="min-w-0 flex-1 truncate font-semibold ds-text-primary" title="Architecture">Architecture</span>
-                  <span class="shrink-0 font-mono text-[12px] tabular-nums ds-text-secondary">14409</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="shrink-0 text-[12px] tabular-nums ds-text-secondary">14409</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
@@ -398,136 +380,136 @@
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 32px;">
                   <span class="min-w-0 flex-1 truncate ds-text-primary" title="IfcBuildingStorey/Level 7">IfcBuildingStorey/Level 7</span>
                   <span class="ds-elevation-badge" title="Storey elevation">+34.00 m</span>
-                  <span class="w-8 text-right font-mono text-[12px] tabular-nums ds-text-secondary">19</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">19</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 32px;">
                   <span class="min-w-0 flex-1 truncate ds-text-primary" title="IfcBuildingStorey/Level 7A">IfcBuildingStorey/Level 7A</span>
                   <span class="ds-elevation-badge" title="Storey elevation">+31.00 m</span>
-                  <span class="w-8 text-right font-mono text-[12px] tabular-nums ds-text-secondary">154</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">154</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 32px;">
                   <span class="min-w-0 flex-1 truncate ds-text-primary" title="IfcBuildingStorey/Level 6">IfcBuildingStorey/Level 6</span>
                   <span class="ds-elevation-badge" title="Storey elevation">+26.00 m</span>
-                  <span class="w-8 text-right font-mono text-[12px] tabular-nums ds-text-secondary">439</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">439</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 32px;">
                   <span class="min-w-0 flex-1 truncate ds-text-primary" title="IfcBuildingStorey/Level 5">IfcBuildingStorey/Level 5</span>
                   <span class="ds-elevation-badge" title="Storey elevation">+21.00 m</span>
-                  <span class="w-8 text-right font-mono text-[12px] tabular-nums ds-text-secondary">748</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">748</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 32px;">
                   <span class="min-w-0 flex-1 truncate ds-text-primary" title="IfcBuildingStorey/Level 4">IfcBuildingStorey/Level 4</span>
                   <span class="ds-elevation-badge" title="Storey elevation">+16.00 m</span>
-                  <span class="w-8 text-right font-mono text-[12px] tabular-nums ds-text-secondary">800</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">800</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 32px;">
                   <span class="min-w-0 flex-1 truncate ds-text-primary" title="IfcBuildingStorey/Level 3">IfcBuildingStorey/Level 3</span>
                   <span class="ds-elevation-badge" title="Storey elevation">+11.00 m</span>
-                  <span class="w-8 text-right font-mono text-[12px] tabular-nums ds-text-secondary">1081</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">1081</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 32px;">
                   <span class="min-w-0 flex-1 truncate ds-text-primary" title="IfcBuildingStorey/Level 2">IfcBuildingStorey/Level 2</span>
                   <span class="ds-elevation-badge" title="Storey elevation">+6.00 m</span>
-                  <span class="w-8 text-right font-mono text-[12px] tabular-nums ds-text-secondary">888</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">888</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
                 <div class="group flex h-6 ds-tree-row" style="padding-left: 32px;">
                   <span class="min-w-0 flex-1 truncate ds-text-primary" title="IfcBuildingStorey/Level 1">IfcBuildingStorey/Level 1</span>
                   <span class="ds-elevation-badge" title="Storey elevation">+0.00 m</span>
-                  <span class="w-8 text-right font-mono text-[12px] tabular-nums ds-text-secondary">826</span>
-                  <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                  <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">826</span>
+                  <div class="flex items-center gap-1 shrink-0 ml-1">
                     <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="13" height="13" aria-hidden="true"></svg>
+                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
-                      <svg data-icon="palette" class="icon" width="13" height="13" aria-hidden="true"></svg>
-                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid white;"></span>
+                      <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span class="ds-color-badge hidden" style="position: absolute; bottom: 0px; right: 0px; width: 6px; height: 6px; border-radius: 9999px; border: 1px solid var(--color-bg-surface);"></span>
                     </button>
                   </div>
                 </div>
@@ -536,91 +518,72 @@
                 <div class="mt-2 pt-2 border-t ds-border-subtle">
                   <div class="px-3 pb-1 text-[12px] font-semibold ds-text-secondary">More discipline models (cloud)</div>
                   <div class="group flex h-6 ds-tree-row" style="padding-left: 20px;">
-                    <button type="button" title="Load model (7 MB)" aria-label="Load ventilation" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="14" height="14" aria-hidden="true"></svg></button>
+                    <button type="button" title="Load model (7 MB)" aria-label="Load ventilation" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="16" height="16" aria-hidden="true"></svg></button>
                     <span class="min-w-0 flex-1 truncate font-medium ds-text-secondary" title="Ventilation">Ventilation</span>
                     <span class="shrink-0 text-[12px] ds-text-muted">not loaded · 7 MB</span>
                   </div>
                   <div class="group flex h-6 ds-tree-row" style="padding-left: 20px;">
-                    <button type="button" title="Load model (0.4 MB)" aria-label="Load electrical" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="14" height="14" aria-hidden="true"></svg></button>
+                    <button type="button" title="Load model (0.4 MB)" aria-label="Load electrical" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="16" height="16" aria-hidden="true"></svg></button>
                     <span class="min-w-0 flex-1 truncate font-medium ds-text-secondary" title="Electrical">Electrical</span>
                     <span class="shrink-0 text-[12px] ds-text-muted">not loaded · 0.4 MB</span>
                   </div>
                   <div class="group flex h-6 ds-tree-row" style="padding-left: 20px;">
-                    <button type="button" title="Load model (21 MB)" aria-label="Load plumbing" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="14" height="14" aria-hidden="true"></svg></button>
+                    <button type="button" title="Load model (21 MB)" aria-label="Load plumbing" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="16" height="16" aria-hidden="true"></svg></button>
                     <span class="min-w-0 flex-1 truncate font-medium ds-text-secondary" title="Plumbing">Plumbing</span>
                     <span class="shrink-0 text-[12px] ds-text-muted">not loaded · 21 MB</span>
                   </div>
                   <div class="group flex h-6 ds-tree-row" style="padding-left: 20px;">
-                    <button type="button" title="Load model (0.5 MB)" aria-label="Load structural" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="14" height="14" aria-hidden="true"></svg></button>
+                    <button type="button" title="Load model (0.5 MB)" aria-label="Load structural" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="16" height="16" aria-hidden="true"></svg></button>
                     <span class="min-w-0 flex-1 truncate font-medium ds-text-secondary" title="Structural">Structural</span>
                     <span class="shrink-0 text-[12px] ds-text-muted">not loaded · 0.5 MB</span>
                   </div>
                   <div class="group flex h-6 ds-tree-row" style="padding-left: 20px;">
-                    <button type="button" title="Load model (4.7 MB)" aria-label="Load sprinkler" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="14" height="14" aria-hidden="true"></svg></button>
+                    <button type="button" title="Load model (4.7 MB)" aria-label="Load sprinkler" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="16" height="16" aria-hidden="true"></svg></button>
                     <span class="min-w-0 flex-1 truncate font-medium ds-text-secondary" title="Sprinkler">Sprinkler</span>
                     <span class="shrink-0 text-[12px] ds-text-muted">not loaded · 4.7 MB</span>
                   </div>
                   <div class="group flex h-6 ds-tree-row" style="padding-left: 20px;">
-                    <button type="button" title="Load model (0.8 MB)" aria-label="Load fire alarm" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="14" height="14" aria-hidden="true"></svg></button>
+                    <button type="button" title="Load model (0.8 MB)" aria-label="Load fire alarm" class="ds-tree-load-btn ds-icon-btn-xs ds-text-brand ds-hover-bg-subtle"><svg data-icon="cloud-download" class="icon" width="16" height="16" aria-hidden="true"></svg></button>
                     <span class="min-w-0 flex-1 truncate font-medium ds-text-secondary" title="Fire alarm">Fire alarm</span>
                     <span class="shrink-0 text-[12px] ds-text-muted">not loaded · 0.8 MB</span>
                   </div>
                 </div>
               </div>
             </div>
+            </div>
           </div>
 
           <!-- ================================================================
-               5. RIGHT INSPECTOR DOCKED PANEL (Object · Filter · BCF)
+               4. RIGHT INSPECTOR DOCKED PANEL (Object · Filter · BCF)
                ================================================================ -->
-          <aside id="v2InspectorPanel" class="absolute inset-y-0 right-0 z-30 flex flex-col items-end p-4 pointer-events-none">
+          <aside id="v2InspectorPanel" class="absolute inset-y-0 right-0 z-30 flex flex-col items-end pointer-events-none">
             <div class="ds-dock-panel ds-panel-hug w-[21rem] max-w-[88vw] min-h-0 pointer-events-auto">
               <!-- Poolar DS Segmented Tab Bar (Size S = 32px, SemiBold 12px) -->
-              <div class="flex gap-1 border-b border-border p-1.5 ds-tabs-bar">
+              <div class="flex gap-1 border-b border-border p-2 ds-tabs-bar">
                 <button type="button" id="v2CollapseRightPanelBtn" title="Collapse panel" aria-label="Collapse panel" class="ds-icon-btn-s">
                   <svg data-icon="panel-right-close" class="icon" width="16" height="16" aria-hidden="true"></svg>
                 </button>
                 <button type="button" id="v2TabBtnObject" class="ds-tab-btn text-muted-foreground hover:bg-muted hover:text-foreground">
-                  <svg data-icon="info" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                  <svg data-icon="info" class="icon" width="16" height="16" aria-hidden="true"></svg>
                   <span>Object</span>
                 </button>
                 <button type="button" id="v2TabBtnFilter" class="ds-tab-btn bg-primary text-primary-foreground">
-                  <svg data-icon="filter" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                  <svg data-icon="filter" class="icon" width="16" height="16" aria-hidden="true"></svg>
                   <span>Filter</span>
                 </button>
                 <button type="button" id="v2TabBtnBcf" class="ds-tab-btn text-muted-foreground hover:bg-muted hover:text-foreground">
-                  <svg data-icon="message" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                  <svg data-icon="message" class="icon" width="16" height="16" aria-hidden="true"></svg>
                   <span>BCF</span>
                 </button>
               </div>
 
               <!-- TAB 1: OBJECT INSPECTOR -->
               <div id="v2TabObject" class="hidden min-h-0 flex-1 overflow-y-auto">
-                <div id="v2ObjectEmpty" class="p-4 space-y-4">
+                <!-- Nothing selected: only the empty-state placeholder -->
+                <div id="v2ObjectEmpty" class="p-4">
                   <div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center">
                     <div class="text-[14px] font-semibold ds-text-primary mb-1">No element selected</div>
                     <div class="text-[12px] ds-text-secondary">Click an element in the 3D model, the structure tree or the filter results.</div>
-                  </div>
-                  <div class="space-y-2">
-                    <div class="text-[12px] font-semibold ds-text-primary">Quick select (demo elements)</div>
-                    <div class="grid grid-cols-1 gap-2" id="v2QuickObjects">
-                      <button type="button" data-obj-id="wall-301" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left ds-hover-border-brand ds-hover-bg-subtle transition-colors">
-                        <div class="flex items-center justify-between"><span class="ds-badge ds-badge-neutral font-mono">IfcWallStandardCase</span><span class="text-[12px] ds-text-secondary">Level 3 · +11.00 m</span></div>
-                        <div class="font-semibold text-[14px] ds-text-primary mt-1.5">Exterior wall RC 240 mm · North facade</div>
-                      </button>
-                      <button type="button" data-obj-id="stair-601" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left ds-hover-border-brand ds-hover-bg-subtle transition-colors">
-                        <div class="flex items-center justify-between"><span class="ds-badge ds-badge-neutral font-mono">IfcStair</span><span class="text-[12px] ds-text-secondary">Level 4 · +16.00 m</span></div>
-                        <div class="font-semibold text-[14px] ds-text-primary mt-1.5">Main stair, stairwell core B (BCF #000006)</div>
-                      </button>
-                      <button type="button" data-obj-id="col-204" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left ds-hover-border-brand ds-hover-bg-subtle transition-colors">
-                        <div class="flex items-center justify-between"><span class="ds-badge ds-badge-neutral font-mono">IfcColumn</span><span class="text-[12px] ds-text-secondary">Level 2 · +6.00 m</span></div>
-                        <div class="font-semibold text-[14px] ds-text-primary mt-1.5">RC column C40/50 · Axis D-04</div>
-                      </button>
-                      <button type="button" data-obj-id="win-512" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left ds-hover-border-brand ds-hover-bg-subtle transition-colors">
-                        <div class="flex items-center justify-between"><span class="ds-badge ds-badge-neutral font-mono">IfcWindow</span><span class="text-[12px] ds-text-secondary">Level 5 · +21.00 m</span></div>
-                        <div class="font-semibold text-[14px] ds-text-primary mt-1.5">Curtain wall PR-320 · West</div>
-                      </button>
-                    </div>
                   </div>
                 </div>
                 <div id="v2ObjectDetail" class="hidden p-4 space-y-3"></div>
@@ -636,8 +599,8 @@
 
                     <!-- Saved Filters Box -->
                     <div id="v2SavedFiltersBox" class="rounded-lg border ds-border-subtle ds-bg-subtle p-3">
-                      <div class="mb-1 flex items-center gap-1.5 text-[12px] font-semibold ds-text-secondary">
-                        <svg data-icon="save" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                      <div class="mb-1 flex items-center gap-2 text-[12px] font-semibold ds-text-secondary">
+                        <svg data-icon="save" class="icon" width="16" height="16" aria-hidden="true"></svg>
                         <span>Saved filters</span>
                       </div>
                       <div class="text-[12px] ds-text-muted">No saved filters yet.</div>
@@ -648,11 +611,11 @@
                       <div class="flex items-center gap-2">
                         <input data-role="group-name" placeholder="Group 1" title="Name group" class="ds-input-s min-w-0 flex-1 font-semibold" value="" />
                         <button type="button" data-role="add-filter-row" class="ds-btn-s ds-btn-s-secondary">
-                          <svg data-icon="plus" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                          <svg data-icon="plus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                           <span>Filter</span>
                         </button>
                         <button type="button" data-role="remove-group" title="Remove group" aria-label="Remove group" class="ds-icon-btn-s">
-                          <svg data-icon="close" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                          <svg data-icon="close" class="icon" width="16" height="16" aria-hidden="true"></svg>
                         </button>
                       </div>
 
@@ -667,11 +630,11 @@
                               <option value="location">Storey / location</option>
                             </select>
                             <button type="button" data-role="remove-filter" title="Remove filter" aria-label="Remove filter" class="ds-icon-btn-s">
-                              <svg data-icon="close" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                              <svg data-icon="close" class="icon" width="16" height="16" aria-hidden="true"></svg>
                             </button>
                           </div>
                           <div class="flex items-center gap-2">
-                            <select aria-label="Comparison for filter 1 in group 1" class="ds-input-s w-28 shrink-0">
+                            <select data-role="filter-operator" aria-label="Comparison for filter 1 in group 1" class="ds-input-s w-28 shrink-0">
                               <option value="contains">contains</option>
                               <option value="equals">equals</option>
                               <option value="notEquals">is not</option>
@@ -699,16 +662,16 @@
                     </div>
 
                     <button type="button" id="v2FilterAddGroupBtn" class="ds-btn-s ds-btn-s-secondary w-full border-dashed">
-                      <svg data-icon="plus" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                      <svg data-icon="plus" class="icon" width="16" height="16" aria-hidden="true"></svg>
                       <span>Add search group</span>
                     </button>
 
                     <!-- Primary Search & Select Action Row -->
                     <div class="flex items-center gap-2">
                       <button type="button" id="v2FilterSearchBtn" class="ds-btn-s ds-btn-s-primary flex-1">
-                        <svg data-icon="search" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                        <svg data-icon="search" class="icon" width="16" height="16" aria-hidden="true"></svg>
                         <span>Search &amp; select</span>
-                        <span id="v2FilterMatchCount" class="rounded-full bg-white/25 px-1.5 text-[12px] font-mono tabular-nums">0</span>
+                        <span id="v2FilterMatchCount" class="rounded-full bg-white/25 px-2 text-[12px] tabular-nums">0</span>
                       </button>
                       <button type="button" id="v2FilterAddSelectionBtn" title="Add to selection" aria-label="Add to selection" class="ds-icon-btn-s border ds-border-default ds-bg-surface font-semibold ds-text-primary">+</button>
                       <button type="button" id="v2FilterRemoveSelectionBtn" title="Remove from selection" aria-label="Remove from selection" class="ds-icon-btn-s border ds-border-default ds-bg-surface font-semibold ds-text-primary">−</button>
@@ -718,7 +681,7 @@
                     <div class="flex items-center gap-2">
                       <input id="v2FilterSaveName" placeholder="Name this search…" class="ds-input-s min-w-0 flex-1" value="" />
                       <button type="button" id="v2FilterSaveBtn" disabled class="ds-btn-s ds-btn-s-secondary disabled:opacity-40">
-                        <svg data-icon="save" class="icon" width="14" height="14" aria-hidden="true"></svg>
+                        <svg data-icon="save" class="icon" width="16" height="16" aria-hidden="true"></svg>
                         <span>Save</span>
                       </button>
                     </div>
@@ -727,11 +690,11 @@
                   <!-- Selection Filter Results Section -->
                   <section id="v2SelectionSection" class="space-y-2 border-t ds-border-subtle pt-4">
                     <div class="flex items-center justify-between">
-                      <span class="text-[12px] font-semibold ds-text-primary flex items-center gap-1.5">
-                        <svg data-icon="filter" class="icon ds-text-brand" width="14" height="14" aria-hidden="true"></svg>
+                      <span class="text-[12px] font-semibold ds-text-primary flex items-center gap-2">
+                        <svg data-icon="filter" class="icon ds-text-brand" width="16" height="16" aria-hidden="true"></svg>
                         <span>Filter selection</span>
                       </span>
-                      <span id="v2SelectionCount" class="text-[12px] font-mono ds-text-secondary tabular-nums">0 selected</span>
+                      <span id="v2SelectionCount" class="text-[12px] ds-text-secondary tabular-nums">0 selected</span>
                     </div>
                     <div id="v2SelectionResults" class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">
                       No elements selected yet. Start a search.
@@ -746,81 +709,133 @@
                   <div class="mb-3 flex items-center gap-2">
                     <svg data-icon="message" class="icon ds-text-brand" width="16" height="16" aria-hidden="true"></svg>
                     <span class="text-[14px] font-semibold ds-text-primary">BCF issues</span>
-                    <span id="v2BcfCount" class="ml-auto ds-badge ds-badge-neutral font-mono tabular-nums">6</span>
+                    <span id="v2BcfCount" class="ml-auto ds-badge ds-badge-neutral tabular-nums">6</span>
                   </div>
                   <div class="relative">
-                    <svg data-icon="search" class="icon absolute left-2.5 top-1/2 -translate-y-1/2 ds-text-muted pointer-events-none" width="14" height="14" aria-hidden="true"></svg>
+                    <svg data-icon="search" class="icon ds-input-icon ds-text-muted pointer-events-none" width="16" height="16" aria-hidden="true"></svg>
                     <input id="v2BcfSearch" placeholder="Search issues" class="ds-input-s ds-input-with-icon w-full pr-3" value="" />
                   </div>
                   <div class="mt-2 flex items-center gap-2">
-                    <button type="button" id="v2BcfFilterBtn" class="ds-btn-s ds-btn-s-secondary">
-                      <svg data-icon="filter" class="icon" width="14" height="14" aria-hidden="true"></svg>
-                      <span>Filter by status</span>
+                    <button type="button" id="v2BcfFilterBtn" class="ds-btn-s ds-btn-s-secondary v2-filter-toggle" aria-expanded="false" aria-controls="v2BcfFilters">
+                      <svg data-icon="filter" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span>Filter</span>
+                      <span id="v2BcfFilterCount" class="v2-filter-count tabular-nums" hidden></span>
                     </button>
                   </div>
                 </div>
 
+                <!-- Filters and issue list scroll together (the filters can be long) -->
+                <div id="v2BcfBody" class="min-h-0 flex-1 overflow-y-auto">
+                <!-- BCF filters: chips (multi-select), DS selects and date fields; options filled by viewer.js -->
+                <div id="v2BcfFilters" class="v2-bcf-filters" hidden>
+                  <div class="v2-filter-group">
+                    <span id="v2BcfFStatus" class="v2-filter-label">Status</span>
+                    <div class="v2-chip-row" role="group" aria-labelledby="v2BcfFStatus" data-bcf-chips="status"></div>
+                  </div>
+                  <div class="v2-filter-group">
+                    <span id="v2BcfFPriority" class="v2-filter-label">Priority</span>
+                    <div class="v2-chip-row" role="group" aria-labelledby="v2BcfFPriority" data-bcf-chips="priority"></div>
+                  </div>
+                  <div class="v2-filter-pair">
+                    <label class="v2-filter-group">
+                      <span class="v2-filter-label">Type</span>
+                      <select class="ds-input-s w-full" data-bcf-select="type"><option value="">All</option></select>
+                    </label>
+                    <label class="v2-filter-group">
+                      <span class="v2-filter-label">Assigned to</span>
+                      <select class="ds-input-s w-full" data-bcf-select="assignee"><option value="">All</option></select>
+                    </label>
+                  </div>
+                  <div class="v2-filter-pair">
+                    <label class="v2-filter-group">
+                      <span class="v2-filter-label">Phase</span>
+                      <select class="ds-input-s w-full" data-bcf-select="phase"><option value="">All</option></select>
+                    </label>
+                  </div>
+                  <div class="v2-filter-group" role="group" aria-labelledby="v2BcfFDue">
+                    <span id="v2BcfFDue" class="v2-filter-label">Due date</span>
+                    <div class="v2-filter-pair">
+                      <label class="v2-filter-sub">
+                        <span>From</span>
+                        <input type="date" class="ds-input-s w-full tabular-nums" data-bcf-date="from" />
+                      </label>
+                      <label class="v2-filter-sub">
+                        <span>To</span>
+                        <input type="date" class="ds-input-s w-full tabular-nums" data-bcf-date="to" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="v2-filter-group">
+                    <span id="v2BcfFLabels" class="v2-filter-label">Labels</span>
+                    <div class="v2-chip-row" role="group" aria-labelledby="v2BcfFLabels" data-bcf-chips="labels"></div>
+                  </div>
+                  <div class="v2-filter-footer">
+                    <button type="button" id="v2BcfFilterClear" class="ds-btn-s ds-btn-s-ghost" disabled>Clear filters</button>
+                  </div>
+                </div>
+
                 <!-- BCF Issue Cards List (Rule 4 Compliant Semantic Badges) -->
-                <div id="v2BcfList" class="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
+                <div id="v2BcfList" class="space-y-2 p-4">
                   <button type="button" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left transition-all ds-hover-border-brand ds-hover-bg-subtle">
                     <div class="flex items-center gap-2">
-                      <span class="font-mono text-[12px] ds-text-secondary">#000006</span>
+                      <span class="tabular-nums text-[12px] ds-text-secondary">#000006</span>
                       <span class="ds-badge ds-badge-open">Open</span>
-                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="14" height="14" aria-hidden="true"></svg>
+                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="16" height="16" aria-hidden="true"></svg>
                     </div>
-                    <div class="mt-1.5 truncate text-[14px] font-semibold ds-text-primary">Stair not inside stairwell</div>
-                    <div class="mt-0.5 truncate text-[12px] ds-text-secondary">Due 28 Aug 2026</div>
+                    <div class="mt-2 truncate text-[14px] font-semibold ds-text-primary">Stair not inside stairwell</div>
+                    <div class="mt-1 truncate text-[12px] ds-text-secondary">Due 28 Aug 2026</div>
                   </button>
 
                   <button type="button" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left transition-all ds-hover-border-brand ds-hover-bg-subtle">
                     <div class="flex items-center gap-2">
-                      <span class="font-mono text-[12px] ds-text-secondary">#000005</span>
+                      <span class="tabular-nums text-[12px] ds-text-secondary">#000005</span>
                       <span class="ds-badge ds-badge-open">Open</span>
-                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="14" height="14" aria-hidden="true"></svg>
+                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="16" height="16" aria-hidden="true"></svg>
                     </div>
-                    <div class="mt-1.5 truncate text-[14px] font-semibold ds-text-primary">Storey level not displayed</div>
-                    <div class="mt-0.5 truncate text-[12px] ds-text-secondary">Architekt GmbH · 733 Building design · Due 18 Oct 2025</div>
+                    <div class="mt-2 truncate text-[14px] font-semibold ds-text-primary">Storey level not displayed</div>
+                    <div class="mt-1 truncate text-[12px] ds-text-secondary">Architekt GmbH · 733 Building design · Due 18 Oct 2025</div>
                   </button>
 
                   <button type="button" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left transition-all ds-hover-border-brand ds-hover-bg-subtle">
                     <div class="flex items-center gap-2">
-                      <span class="font-mono text-[12px] ds-text-secondary">#000004</span>
+                      <span class="tabular-nums text-[12px] ds-text-secondary">#000004</span>
                       <span class="ds-badge ds-badge-open">Open</span>
-                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="14" height="14" aria-hidden="true"></svg>
+                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="16" height="16" aria-hidden="true"></svg>
                     </div>
-                    <div class="mt-1.5 truncate text-[14px] font-semibold ds-text-primary">Column connection at storey transition</div>
-                    <div class="mt-0.5 truncate text-[12px] ds-text-secondary">Architekt GmbH · 733 Building design · Due 15 Oct 2025</div>
+                    <div class="mt-2 truncate text-[14px] font-semibold ds-text-primary">Column connection at storey transition</div>
+                    <div class="mt-1 truncate text-[12px] ds-text-secondary">Architekt GmbH · 733 Building design · Due 15 Oct 2025</div>
                   </button>
 
                   <button type="button" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left transition-all ds-hover-border-brand ds-hover-bg-subtle">
                     <div class="flex items-center gap-2">
-                      <span class="font-mono text-[12px] ds-text-secondary">#000003</span>
+                      <span class="tabular-nums text-[12px] ds-text-secondary">#000003</span>
                       <span class="ds-badge ds-badge-open">Open</span>
-                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="14" height="14" aria-hidden="true"></svg>
+                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="16" height="16" aria-hidden="true"></svg>
                     </div>
-                    <div class="mt-1.5 truncate text-[14px] font-semibold ds-text-primary">Check air shaft clearances to structure</div>
-                    <div class="mt-0.5 truncate text-[12px] ds-text-secondary">Tragwerksplaner GmbH · 741 Structural · Due 15 Oct 2025</div>
+                    <div class="mt-2 truncate text-[14px] font-semibold ds-text-primary">Check air shaft clearances to structure</div>
+                    <div class="mt-1 truncate text-[12px] ds-text-secondary">Tragwerksplaner GmbH · 741 Structural · Due 15 Oct 2025</div>
                   </button>
 
                   <button type="button" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left transition-all ds-hover-border-brand ds-hover-bg-subtle">
                     <div class="flex items-center gap-2">
-                      <span class="font-mono text-[12px] ds-text-secondary">#000002</span>
+                      <span class="tabular-nums text-[12px] ds-text-secondary">#000002</span>
                       <span class="ds-badge ds-badge-open">Open</span>
-                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="14" height="14" aria-hidden="true"></svg>
+                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="16" height="16" aria-hidden="true"></svg>
                     </div>
-                    <div class="mt-1.5 truncate text-[14px] font-semibold ds-text-primary">Coordinate ventilation routing with sprinklers</div>
-                    <div class="mt-0.5 truncate text-[12px] ds-text-secondary">HKLS Planungsbüro GmbH · Due 22 Oct 2025</div>
+                    <div class="mt-2 truncate text-[14px] font-semibold ds-text-primary">Coordinate ventilation routing with sprinklers</div>
+                    <div class="mt-1 truncate text-[12px] ds-text-secondary">HKLS Planungsbüro GmbH · Due 22 Oct 2025</div>
                   </button>
 
                   <button type="button" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left transition-all ds-hover-border-brand ds-hover-bg-subtle">
                     <div class="flex items-center gap-2">
-                      <span class="font-mono text-[12px] ds-text-secondary">#000001</span>
+                      <span class="tabular-nums text-[12px] ds-text-secondary">#000001</span>
                       <span class="ds-badge ds-badge-progress">In progress</span>
-                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="14" height="14" aria-hidden="true"></svg>
+                      <svg data-icon="chevron-right" class="icon ml-auto ds-text-muted" width="16" height="16" aria-hidden="true"></svg>
                     </div>
-                    <div class="mt-1.5 truncate text-[14px] font-semibold ds-text-primary">Coordinate flat-roof air outlets with solar layout</div>
-                    <div class="mt-0.5 truncate text-[12px] ds-text-secondary">HKLS Planungsbüro GmbH · Due 4 Oct 2025</div>
+                    <div class="mt-2 truncate text-[14px] font-semibold ds-text-primary">Coordinate flat-roof air outlets with solar layout</div>
+                    <div class="mt-1 truncate text-[12px] ds-text-secondary">HKLS Planungsbüro GmbH · Due 4 Oct 2025</div>
                   </button>
+                </div>
                 </div>
               </div>
             </div>
@@ -831,22 +846,124 @@
   </div>
 
   <!-- ====================================================================
-       6. POPOVERS (Saved views & keyboard/mouse controls)
+       5. POPOVERS (Saved views & keyboard/mouse controls)
        ==================================================================== -->
-  <div id="v2SavedViewsPopover" class="v2-popover" style="position: fixed; left: 0px; top: 0px; z-index: 50; display: none;">
-    <div role="dialog" aria-label="Saved views" class="w-72 rounded-xl border ds-border-subtle ds-bg-surface p-3 shadow-lg">
-      <div class="text-[12px] font-semibold ds-text-primary mb-2">Saved views</div>
-      <div class="flex gap-2">
-        <input id="v2SavedViewInput" placeholder="Save current view…" class="ds-input-s min-w-0 flex-1" value="" />
-        <button type="button" id="v2SavedViewSaveBtn" disabled title="Save" aria-label="Save view" class="ds-icon-btn-s ds-bg-brand text-white disabled:opacity-40">
-          <svg data-icon="save" class="icon" width="14" height="14" aria-hidden="true"></svg>
+  <div id="v2SavedViewsPopover" class="v2-popover v2-solid-popover" style="position: fixed; left: 0px; top: 0px; z-index: 50; display: none;">
+    <!-- Name the current view (max. 50 characters) and save it; saved views are listed below -->
+    <div role="dialog" aria-label="Saved views" class="v2-saved-views rounded-xl border ds-border-subtle ds-bg-surface shadow-lg">
+      <div class="v2-saved-views-form">
+        <input id="v2SavedViewInput" maxlength="50" placeholder="Save current view…" aria-label="View name, up to 50 characters" class="ds-input-s min-w-0 flex-1" value="" />
+        <button type="button" id="v2SavedViewSaveBtn" disabled title="Save view" aria-label="Save view" class="ds-icon-btn-s v2-save-btn">
+          <svg data-icon="save" class="icon" width="16" height="16" aria-hidden="true"></svg>
         </button>
       </div>
-      <div id="v2SavedViewsList" class="mt-2 max-h-64 space-y-1 overflow-auto"></div>
+      <div id="v2SavedViewsList" class="v2-saved-views-list"></div>
     </div>
   </div>
 
-  <div id="v2HelpPopover" class="v2-popover" style="position: fixed; left: 0px; top: 0px; z-index: 50; display: none;">
+  <!-- Standard views menu (vertical, filled by viewer.js) -->
+  <div id="v2StdViewsPopover" class="v2-popover" style="position: fixed; left: 0px; top: 0px; z-index: 50; display: none;">
+    <div id="v2StdViewsMenu" role="menu" aria-label="Standard views" class="v2-std-views-menu rounded-xl border ds-border-subtle ds-bg-surface shadow-lg"></div>
+  </div>
+
+  <!-- Navigation menu (toolbar › Select chevron): Select / Orbit / Pan -->
+  <div id="v2SelectPopover" class="v2-popover v2-tool-popover" style="position: fixed; left: 0px; top: 0px; z-index: 50; display: none;">
+    <div id="v2SelectMenu" role="menu" aria-label="Navigation tools" class="v2-tool-menu v2-tool-menu-compact">
+      <div class="v2-tool-menu-header">
+        <svg data-icon="pointer" class="icon" width="16" height="16" aria-hidden="true"></svg>
+        <span>Navigation</span>
+      </div>
+      <div class="v2-tool-menu-divider" role="separator"></div>
+      <div class="v2-tool-row">
+        <div class="v2-tool-actions" role="group" aria-label="Navigation mode">
+          <button type="button" role="menuitemradio" aria-checked="true" data-nav-mode="select" class="v2-tool-action ds-icon-btn-s" aria-label="Select" data-tooltip="Select: click an element to inspect it">
+            <svg data-icon="pointer" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-nav-mode="orbit" class="v2-tool-action ds-icon-btn-s" aria-label="Orbit" data-tooltip="Orbit: drag to rotate the view">
+            <svg data-icon="orbit" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-nav-mode="pan" class="v2-tool-action ds-icon-btn-s" aria-label="Pan" data-tooltip="Pan: drag to move the view">
+            <svg data-icon="hand" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Measure tools menu (toolbar › Measure chevron): modes on the first row, actions on the second -->
+  <div id="v2MeasurePopover" class="v2-popover v2-tool-popover" style="position: fixed; left: 0px; top: 0px; z-index: 50; display: none;">
+    <div id="v2MeasureMenu" role="menu" aria-label="Measure tools" class="v2-tool-menu">
+      <div class="v2-tool-menu-header">
+        <svg data-icon="ruler" class="icon" width="16" height="16" aria-hidden="true"></svg>
+        <span>Measure tools</span>
+      </div>
+      <div class="v2-tool-menu-divider" role="separator"></div>
+      <div class="v2-tool-row">
+        <div class="v2-tool-modes" role="group" aria-label="Measure mode">
+          <button type="button" role="menuitemradio" aria-checked="false" data-measure-mode="vertex" class="v2-tool-mode ds-btn-s ds-btn-s-secondary" data-tooltip="Distances and area · snaps to corners">Vertex</button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-measure-mode="edge" class="v2-tool-mode ds-btn-s ds-btn-s-secondary" data-tooltip="Length of an element edge">Edge</button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-measure-mode="bbox" class="v2-tool-mode ds-btn-s ds-btn-s-secondary" data-tooltip="Element size, height and area">BBox</button>
+        </div>
+      </div>
+      <div class="v2-tool-menu-divider" role="separator"></div>
+      <div class="v2-tool-row">
+        <div class="v2-tool-actions" role="group" aria-label="Measure actions">
+          <button type="button" role="menuitem" data-measure-action="exit" class="v2-tool-action ds-icon-btn-s" aria-label="Exit measuring" data-tooltip="Exit measuring">
+            <svg data-icon="close" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+          <button type="button" role="menuitem" data-measure-action="undo" class="v2-tool-action ds-icon-btn-s" aria-label="Undo" data-tooltip="Undo the last point or measurement">
+            <svg data-icon="undo" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+          <button type="button" role="menuitem" data-measure-action="clear" class="v2-tool-action ds-icon-btn-s" aria-label="Clear all" data-tooltip="Clear all measurements">
+            <svg data-icon="reset" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section tools menu (toolbar › Section chevron) -->
+  <div id="v2SectionPopover" class="v2-popover v2-tool-popover" style="position: fixed; left: 0px; top: 0px; z-index: 50; display: none;">
+    <div id="v2SectionMenu" role="menu" aria-label="Section tools" class="v2-tool-menu v2-tool-menu-compact">
+      <div class="v2-tool-menu-header">
+        <svg data-icon="section" class="icon" width="16" height="16" aria-hidden="true"></svg>
+        <span>Section tools</span>
+      </div>
+      <div class="v2-tool-menu-divider" role="separator"></div>
+      <div class="v2-tool-row">
+        <div class="v2-tool-actions" role="group" aria-label="Section mode">
+          <button type="button" role="menuitemradio" aria-checked="false" data-section-mode="resize" class="v2-tool-action ds-icon-btn-s" aria-label="Resize box" data-tooltip="Resize box: drag the face handles">
+            <svg data-icon="scale" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-section-mode="rotate" class="v2-tool-action ds-icon-btn-s" aria-label="Rotate box" data-tooltip="Rotate box: drag the rings">
+            <svg data-icon="rotate-3d" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-section-mode="plane" class="v2-tool-action ds-icon-btn-s" aria-label="Section plane" data-tooltip="Section plane: click a surface to cut along it">
+            <svg data-icon="edit-underlined" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+        </div>
+      </div>
+      <div class="v2-tool-menu-divider" role="separator"></div>
+      <div class="v2-tool-row">
+        <div class="v2-tool-actions" role="group" aria-label="Section actions">
+          <button type="button" role="menuitem" data-section-action="flip" class="v2-tool-action ds-icon-btn-s" aria-label="Flip section side" data-tooltip="Flip side: show the other side of the cut">
+            <svg data-icon="swap" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+          <button type="button" role="menuitem" data-section-action="reset-rotation" class="v2-tool-action ds-icon-btn-s" aria-label="Reset rotation" data-tooltip="Reset rotation: align the box with the model axes">
+            <svg data-icon="reset" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+          <button type="button" role="menuitem" data-section-action="exit" class="v2-tool-action ds-icon-btn-s" aria-label="Exit section" data-tooltip="Exit section: remove the cut">
+            <svg data-icon="close" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip for [data-tooltip] (tool menus), see src/scripts/tooltip.js -->
+  <div id="v2Tooltip" class="ds-tooltip" role="tooltip" hidden></div>
+
+  <div id="v2HelpPopover" class="v2-popover v2-solid-popover" style="position: fixed; left: 0px; top: 0px; z-index: 50; display: none;">
     <div role="dialog" aria-label="Keyboard and mouse controls" class="w-[360px] max-w-[calc(100vw-24px)] overflow-hidden rounded-xl border ds-border-subtle ds-bg-surface shadow-lg">
       <div class="border-b ds-border-subtle ds-bg-subtle px-4 py-3 text-[14px] font-semibold ds-text-primary">
         Keyboard &amp; mouse controls
@@ -854,24 +971,27 @@
       <div class="max-h-[min(640px,75dvh)] space-y-4 overflow-y-auto p-4 text-[12px]">
         <section>
           <h3 class="mb-2 text-[12px] font-semibold ds-text-secondary">General</h3>
-          <div class="flex items-center justify-between py-1">
+          <div class="flex items-center justify-between gap-4 py-1">
             <span class="ds-text-primary">Close open menu</span>
-            <kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-0.5 font-mono text-[12px] ds-text-primary">Esc</kbd>
+            <kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Esc</kbd>
           </div>
         </section>
         <section>
-          <h3 class="mb-2 text-[12px] font-semibold ds-text-secondary">Camera (orbit mode)</h3>
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between"><span class="ds-text-primary">Rotate view</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-0.5 font-mono text-[12px] ds-text-primary">Left-drag</kbd></div>
-            <div class="flex items-center justify-between"><span class="ds-text-primary">Pan view</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-0.5 font-mono text-[12px] ds-text-primary">Right-drag</kbd></div>
-            <div class="flex items-center justify-between"><span class="ds-text-primary">Zoom</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-0.5 font-mono text-[12px] ds-text-primary">Scroll wheel</kbd></div>
+          <h3 class="mb-2 text-[12px] font-semibold ds-text-secondary">Camera</h3>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Rotate view (Select, Orbit)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Left-drag</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Pan view (Pan)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Left-drag</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Pan view (any mode)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Right / middle-drag</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Rotate or pan (touch)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">One-finger drag</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Scroll wheel</kbd></div>
           </div>
         </section>
         <section>
           <h3 class="mb-2 text-[12px] font-semibold ds-text-secondary">Selection &amp; measuring</h3>
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between"><span class="ds-text-primary">Select element</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-0.5 font-mono text-[12px] ds-text-primary">Left-click</kbd></div>
-            <div class="flex items-center justify-between"><span class="ds-text-primary">Search / save view</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-0.5 font-mono text-[12px] ds-text-primary">Enter</kbd></div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Select element</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Left-click</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Translucent, hidden, visible</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">X-ray (eye)</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Search / save view</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Enter</kbd></div>
           </div>
         </section>
       </div>
@@ -879,10 +999,10 @@
   </div>
 
   <!-- ====================================================================
-       8. COLOR PICKER POPOVER (Colorize)
+       6. COLOR PICKER POPOVER (Colorize)
        ==================================================================== -->
   <div id="v2ColorPickerPopover" style="display: none;" role="dialog" aria-label="Colorize level">
-    <div class="flex items-center gap-1.5" role="group" aria-label="Color selection">
+    <div class="flex items-center gap-2" role="group" aria-label="Color selection">
       <button type="button" class="ds-swatch-btn" style="background-color: #FE4D02;" data-color="0xfe4d02" data-hex="#FE4D02" title="Orange"></button>
       <button type="button" class="ds-swatch-btn" style="background-color: #EF4444;" data-color="0xef4444" data-hex="#EF4444" title="Red"></button>
       <button type="button" class="ds-swatch-btn" style="background-color: #10B981;" data-color="0x10b981" data-hex="#10B981" title="Green"></button>
@@ -891,13 +1011,14 @@
       <button type="button" class="ds-swatch-btn" style="background-color: #FBBF24;" data-color="0xfbbf24" data-hex="#FBBF24" title="Yellow"></button>
     </div>
     <button type="button" id="v2ColorResetBtn" class="ds-color-reset-btn" title="Reset color" aria-label="Reset color">
-      <svg data-icon="close" class="icon" width="10" height="10" data-stroke-width="2.5" aria-hidden="true"></svg>
+      <svg data-icon="close" class="icon" width="12" height="12" data-stroke-width="2.5" aria-hidden="true"></svg>
     </button>
     <div class="ds-color-tooltip">
       Colorize
     </div>
   </div>
 
-  <script type="module" src="./src/scripts/main.js"></script>
+  <!-- Classic-script bundle (built from src/scripts with `npm run build`) so the page also opens from file:// -->
+  <script src="./dist/main.bundle.js"></script>
 </body>
 </html>

@@ -2,7 +2,8 @@
  * Entry point for the 3D Viewer V2 prototype.
  */
 import { renderIcons, renderIcon } from './icons.js';
-import { initPrototypeControls } from './prototype-controls.js';
+import { initTopActions } from './top-actions.js';
+import { initTooltips } from './tooltip.js';
 import { initViewer } from './viewer.js';
 
 function start() {
@@ -19,8 +20,15 @@ function start() {
     }
   }).observe(document.body, { childList: true, subtree: true });
 
-  initPrototypeControls();
-  initViewer();
+  // Review aid: open the page with ?ds-gaps to outline every icon that is not
+  // in the DS yet (Lucide fallbacks, svg[data-ds-gap]).
+  if (new URLSearchParams(window.location.search).has('ds-gaps')) {
+    document.documentElement.classList.add('show-ds-gaps');
+  }
+
+  initTooltips();
+  const viewer = initViewer();
+  initTopActions({ grid: viewer?.grid });
 }
 
 if (document.readyState === 'loading') {

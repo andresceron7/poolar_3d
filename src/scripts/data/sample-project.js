@@ -145,24 +145,53 @@ export const SAMPLE_OBJECTS = {
 export const BCF_STATUSES = {
   open: 'Open',
   'in-progress': 'In progress',
-  resolved: 'Resolved',
+  closed: 'Closed',
 };
 
 /**
+ * Values of the issue fields (issue detail, BCF filters, Report issue panel),
+ * as in the issue detail reference. Priority, status, type and phase may also
+ * be empty (''). Priorities go from lowest to highest.
+ * Types: BAU construction, ARC architecture, TGA building services (MEP),
+ * TWP structural design.
+ */
+export const BCF_PRIORITIES = ['Low', 'Normal', 'High', 'Critical'];
+export const BCF_TYPES = ['BAU', 'ARC', 'TGA', 'TWP'];
+export const BCF_CATEGORIES = ['Construction', 'Organization', 'LFT'];
+export const BCF_PHASES = ['Phase 1', 'Phase 2', 'Phase 3', 'Phase 4'];
+export const BCF_LABELS = ['Label 1', 'Label 2', 'Label 3', 'Label 4'];
+
+/**
  * BCF issues. `pos3D` is the pin position in scene coordinates [x, y, z].
+ * `assignee` and `reporter` are user ids (./users.js); `company` is the
+ * assignee's company. `due` and `created` are YYYY-MM-DD. `links` point to
+ * items in other modules (e.g. a meeting protocol); the linked model element
+ * is `elementId`.
  */
 export const BCF_ISSUES = [
   {
     id: '000006',
     status: 'open',
     title: 'Stair not inside stairwell',
-    subtitle: 'Due 28 Aug 2026',
     company: 'Architekt GmbH',
     discipline: '733 Building design / Architecture / GP',
-    dueDate: '28 Aug 2026',
-    priority: 'High',
-    author: 'intern-selfservice-demo',
-    createdAt: '14 Oct 2025',
+    priority: 'Normal',
+    type: 'BAU',
+    category: 'Construction',
+    phase: 'Phase 3',
+    labels: ['Label 1', 'Label 2'],
+    due: '2026-08-28',
+    assignee: 'u03',
+    reporter: 'u01',
+    created: '2025-10-14',
+    links: [
+      {
+        source: 'Planner jour fixe',
+        ref: '02.00001',
+        title: 'Feedback on the design',
+        text: 'Design feedback is still open after the meeting between building design and fire protection.',
+      },
+    ],
     elementId: 'stair-601',
     pos3D: [-4, 12.5, -2],
     description:
@@ -179,13 +208,17 @@ export const BCF_ISSUES = [
     id: '000005',
     status: 'open',
     title: 'Storey level not displayed',
-    subtitle: 'Invalid | Architekt GmbH | 733 Building design / Architecture / GP · Due 18 Oct 2025',
     company: 'Architekt GmbH',
     discipline: '733 Building design / Architecture / GP',
-    dueDate: '18 Oct 2025',
-    priority: 'Medium',
-    author: 'BIM coordination',
-    createdAt: '2 Oct 2025',
+    priority: 'Normal',
+    type: 'ARC',
+    category: 'Organization',
+    phase: 'Phase 2',
+    labels: ['Label 2'],
+    due: '2025-10-18',
+    assignee: 'u04',
+    reporter: 'u02',
+    created: '2025-10-02',
     elementId: 'wall-301',
     pos3D: [-12, 9.5, 6],
     description:
@@ -202,13 +235,17 @@ export const BCF_ISSUES = [
     id: '000004',
     status: 'open',
     title: 'Column connection at storey transition',
-    subtitle: 'Invalid | Architekt GmbH | 733 Building design / Architecture / GP · Due 15 Oct 2025',
     company: 'Architekt GmbH',
     discipline: '733 Building design / Architecture / GP',
-    dueDate: '15 Oct 2025',
     priority: 'High',
-    author: 'Tragwerksplaner GmbH',
-    createdAt: '29 Sep 2025',
+    type: 'TWP',
+    category: 'Construction',
+    phase: 'Phase 3',
+    labels: ['Label 3', 'Label 1'],
+    due: '2025-10-15',
+    assignee: 'u03',
+    reporter: 'u05',
+    created: '2025-09-29',
     elementId: 'col-204',
     pos3D: [-5, 3.2, 13],
     description:
@@ -219,13 +256,17 @@ export const BCF_ISSUES = [
     id: '000003',
     status: 'open',
     title: 'Check air shaft clearances to structure – fire safety',
-    subtitle: 'Tragwerksplaner GmbH | 741 Structural design · Due 15 Oct 2025',
     company: 'Tragwerksplaner GmbH',
     discipline: '741 Structural design',
-    dueDate: '15 Oct 2025',
-    priority: 'High',
-    author: 'HKLS Planungsbüro GmbH',
-    createdAt: '28 Sep 2025',
+    priority: 'Critical',
+    type: 'TGA',
+    category: 'LFT',
+    phase: 'Phase 4',
+    labels: ['Label 1', 'Label 4'],
+    due: '2025-10-15',
+    assignee: 'u05',
+    reporter: 'u07',
+    created: '2025-09-28',
     elementId: 'wall-301',
     pos3D: [10, 14.0, -3],
     description:
@@ -236,13 +277,17 @@ export const BCF_ISSUES = [
     id: '000002',
     status: 'open',
     title: 'Coordinate ventilation routing with sprinklers',
-    subtitle: 'HKLS Planungsbüro GmbH | 742.1 MEP design · Due 22 Oct 2025',
     company: 'HKLS Planungsbüro GmbH',
     discipline: '742.1 MEP design',
-    dueDate: '22 Oct 2025',
-    priority: 'Medium',
-    author: 'BIM coordination',
-    createdAt: '24 Sep 2025',
+    priority: '',
+    type: 'TGA',
+    category: 'LFT',
+    phase: 'Phase 2',
+    labels: ['Label 4'],
+    due: '2025-10-22',
+    assignee: 'u07',
+    reporter: 'u01',
+    created: '2025-09-24',
     elementId: 'win-512',
     pos3D: [6, 16.5, 8],
     description:
@@ -253,13 +298,17 @@ export const BCF_ISSUES = [
     id: '000001',
     status: 'in-progress',
     title: 'Coordinate flat-roof air outlets with solar layout',
-    subtitle: 'HKLS Planungsbüro GmbH | 742.1 MEP design · Due 4 Oct 2025',
     company: 'HKLS Planungsbüro GmbH',
     discipline: '742.1 MEP design',
-    dueDate: '4 Oct 2025',
     priority: 'Low',
-    author: 'Electrical design',
-    createdAt: '19 Sep 2025',
+    type: 'TGA',
+    category: 'Organization',
+    phase: 'Phase 1',
+    labels: ['Label 3'],
+    due: '2025-10-04',
+    assignee: 'u08',
+    reporter: 'u09',
+    created: '2025-09-19',
     elementId: 'win-512',
     pos3D: [-2, 22.0, -5],
     description:
