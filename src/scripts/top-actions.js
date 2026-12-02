@@ -1,7 +1,7 @@
 /**
- * Top-right actions: Report issue, Settings and Profile, with their menus.
+ * Top-right actions: Settings and Profile, with their menus. (Issues are
+ * reported in Inspector › BCF › New issue.)
  *
- * - Report issue opens the issue panel (content in report-issue.js).
  * - Settings (gear) opens a dialog with the app settings, each one a DS
  *   Segmented Switcher with its icon: Appearance › Light / Dark (see
  *   theme.js), View cube › Show / Hide and Grid › Show / Hide.
@@ -15,7 +15,6 @@ import { getTheme, setTheme } from './theme.js';
 /** @param {{ grid?: { get: () => string, set: (value: string) => void } }} viewer  settings owned by the 3D viewer */
 export function initTopActions(viewer = {}) {
   const popovers = [
-    { button: document.getElementById('v2ReportIssueBtn'), panel: document.getElementById('v2ReportPanel') },
     { button: document.getElementById('v2SettingsBtn'), panel: document.getElementById('v2SettingsMenu') },
     { button: document.getElementById('v2AccountBtn'), panel: document.getElementById('v2AccountMenu') },
   ].filter((p) => p.button && p.panel);

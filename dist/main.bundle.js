@@ -165,6 +165,10 @@
       // DS: Download
       ds: { viewBox: "0 0 17 17", body: '<path fill-rule="evenodd" clip-rule="evenodd" d="M2.5 10.6608L2.5 8.49992C2.5 8.13173 2.79848 7.83325 3.16667 7.83325C3.53486 7.83325 3.83333 8.13173 3.83333 8.49992L3.83333 10.6333C3.83333 11.2043 3.83385 11.5925 3.85837 11.8926C3.88225 12.1848 3.92553 12.3343 3.97866 12.4386C4.10649 12.6895 4.31046 12.8934 4.56135 13.0213C4.66561 13.0744 4.81508 13.1177 5.10736 13.1416C5.40742 13.1661 5.79561 13.1666 6.36667 13.1666H10.6333C11.2044 13.1666 11.5926 13.1661 11.8926 13.1416C12.1849 13.1177 12.3344 13.0744 12.4387 13.0213C12.6895 12.8934 12.8935 12.6895 13.0213 12.4386C13.0745 12.3343 13.1178 12.1848 13.1416 11.8926C13.1662 11.5925 13.1667 11.2043 13.1667 10.6333L13.1667 8.49992C13.1667 8.13173 13.4651 7.83325 13.8333 7.83325C14.2015 7.83325 14.5 8.13173 14.5 8.49992V10.6607C14.5 11.1974 14.5 11.6403 14.4705 12.0011C14.4399 12.3759 14.3742 12.7203 14.2094 13.0439C13.9537 13.5457 13.5457 13.9536 13.044 14.2093C12.7204 14.3741 12.376 14.4398 12.0012 14.4705C11.6404 14.4999 11.1975 14.4999 10.6609 14.4999H6.33913C5.80249 14.4999 5.35958 14.4999 4.99878 14.4705C4.62405 14.4398 4.27958 14.3741 3.95603 14.2093C3.45426 13.9536 3.04631 13.5457 2.79065 13.0439C2.62579 12.7203 2.56008 12.3759 2.52946 12.0011C2.49998 11.6403 2.49999 11.1974 2.5 10.6608Z" fill="currentColor"></path><path d="M6.02876 8.9714C5.76841 8.71106 5.76841 8.28895 6.02876 8.0286C6.28911 7.76825 6.71122 7.76825 6.97157 8.0286L7.8335 8.89052V3.16667C7.8335 2.79848 8.13197 2.5 8.50016 2.5C8.86835 2.5 9.16683 2.79848 9.16683 3.16667V8.89052L10.0288 8.0286C10.2891 7.76825 10.7112 7.76825 10.9716 8.0286C11.2319 8.28895 11.2319 8.71106 10.9716 8.9714L8.97157 10.9714C8.71122 11.2318 8.28911 11.2318 8.02876 10.9714L6.02876 8.9714Z" fill="currentColor"></path>' }
     },
+    "alert": {
+      // DS: Alerts & Banners status icon (filled circle)
+      ds: { viewBox: "0 0 20 20", body: '<path fill-rule="evenodd" clip-rule="evenodd" d="M0 10C0 4.47715 4.47715 0 10 0C15.5228 0 20 4.47715 20 10C20 15.5228 15.5228 20 10 20C4.47715 20 0 15.5228 0 10ZM9 6C9 5.44772 9.44772 5 10 5C10.5523 5 11 5.44772 11 6C11 6.55228 10.5523 7 10 7C9.44772 7 9 6.55228 9 6ZM10 9C10.5523 9 11 9.44771 11 10V14C11 14.5523 10.5523 15 10 15C9.44771 15 9 14.5523 9 14V10C9 9.44771 9.44771 9 10 9Z" fill="currentColor"></path>' }
+    },
     "info": {
       // DS: InfoNew
       ds: { viewBox: "0 0 20 20", body: '<path fill-rule="evenodd" clip-rule="evenodd" d="M10.0001 3.33317C6.31818 3.33317 3.33341 6.31794 3.33341 9.99984C3.33341 13.6817 6.31818 16.6665 10.0001 16.6665C13.682 16.6665 16.6667 13.6817 16.6667 9.99984C16.6667 6.31794 13.682 3.33317 10.0001 3.33317ZM1.66675 9.99984C1.66675 5.39746 5.39771 1.6665 10.0001 1.6665C14.6025 1.6665 18.3334 5.39746 18.3334 9.99984C18.3334 14.6022 14.6025 18.3332 10.0001 18.3332C5.39771 18.3332 1.66675 14.6022 1.66675 9.99984Z" fill="currentColor"></path><path d="M10.0001 5.8335C9.53984 5.8335 9.16675 6.20659 9.16675 6.66683C9.16675 7.12707 9.53984 7.50016 10.0001 7.50016C10.4603 7.50016 10.8334 7.12707 10.8334 6.66683C10.8334 6.20659 10.4603 5.8335 10.0001 5.8335Z" fill="currentColor"></path><path d="M10.8334 10.0002C10.8334 9.53993 10.4603 9.16683 10.0001 9.16683C9.53984 9.16683 9.16675 9.53993 9.16675 10.0002V13.3335C9.16675 13.7937 9.53984 14.1668 10.0001 14.1668C10.4603 14.1668 10.8334 13.7937 10.8334 13.3335V10.0002Z" fill="currentColor"></path>' }
@@ -259,6 +263,305 @@
     return `<svg data-icon="${name}" class="icon ${className}" width="${size}" height="${size}" aria-hidden="true"></svg>`;
   }
 
+  // src/scripts/dropdowns.js
+  var enhanced = /* @__PURE__ */ new WeakSet();
+  var uid = 0;
+  var openMenu = null;
+  function initDropdowns(root = document.body) {
+    scan(root);
+    new MutationObserver((mutations) => {
+      for (const m of mutations) m.addedNodes.forEach((node) => node.nodeType === 1 && scan(node));
+    }).observe(root, { childList: true, subtree: true });
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (openMenu && !openMenu.contains(e.target)) openMenu.close();
+      },
+      true
+    );
+  }
+  function scan(node) {
+    const all = (selector) => [...node.matches(selector) ? [node] : [], ...node.querySelectorAll(selector)];
+    all("select.ds-input-s").forEach(enhanceSelect);
+    all("input[list], input[data-suggest]").forEach(enhanceSuggest);
+  }
+  function createList(id, { owner, onChoose }) {
+    const list = document.createElement("ul");
+    list.id = `${id}-list`;
+    list.className = "v2-combobox-list ds-menu-list";
+    list.setAttribute("role", "listbox");
+    list.hidden = true;
+    let items = [];
+    let active = -1;
+    function render(next, selectedIndex = -1) {
+      items = next;
+      list.replaceChildren(
+        ...items.map((item, i) => {
+          const li = document.createElement("li");
+          li.id = `${id}-o${i}`;
+          li.setAttribute("role", "option");
+          li.className = "ds-menu-option";
+          li.dataset.index = String(i);
+          li.setAttribute("aria-selected", String(i === selectedIndex));
+          if (item.disabled) li.setAttribute("aria-disabled", "true");
+          const text = document.createElement("span");
+          text.className = "ds-menu-option-text";
+          text.textContent = item.label;
+          li.append(text);
+          if (item.meta) {
+            const meta = document.createElement("span");
+            meta.className = "ds-menu-option-meta";
+            meta.textContent = item.meta;
+            li.append(meta);
+          }
+          return li;
+        })
+      );
+      setActive(-1);
+    }
+    function setActive(i) {
+      list.querySelector(".is-active")?.classList.remove("is-active");
+      active = i;
+      const li = list.children[i];
+      if (li) {
+        li.classList.add("is-active");
+        owner.setAttribute("aria-activedescendant", li.id);
+        li.scrollIntoView({ block: "nearest" });
+      } else {
+        owner.removeAttribute("aria-activedescendant");
+      }
+    }
+    function move(step) {
+      if (!items.length) return;
+      let i = active;
+      for (let n = 0; n < items.length; n++) {
+        i = (i + step + items.length) % items.length;
+        if (!items[i].disabled) return setActive(i);
+      }
+    }
+    const menu = {
+      list,
+      get isOpen() {
+        return !list.hidden;
+      },
+      get active() {
+        return active;
+      },
+      render,
+      setActive,
+      move,
+      open() {
+        if (openMenu && openMenu !== menu) openMenu.close();
+        list.hidden = false;
+        owner.setAttribute("aria-expanded", "true");
+        openMenu = menu;
+        list.scrollIntoView({ block: "nearest" });
+        if (active >= 0) list.children[active]?.scrollIntoView({ block: "nearest" });
+      },
+      close() {
+        list.hidden = true;
+        owner.setAttribute("aria-expanded", "false");
+        setActive(-1);
+        if (openMenu === menu) openMenu = null;
+      },
+      contains: (node) => owner.contains(node) || list.contains(node)
+    };
+    list.addEventListener("mousedown", (e) => e.preventDefault());
+    list.addEventListener("click", (e) => {
+      e.preventDefault();
+      const li = e.target.closest("[data-index]");
+      if (li && !li.hasAttribute("aria-disabled")) onChoose(Number(li.dataset.index), items[Number(li.dataset.index)]);
+    });
+    return menu;
+  }
+  var SELECT_VALUE = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  var SELECT_INDEX = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex");
+  function enhanceSelect(select) {
+    if (enhanced.has(select)) return;
+    enhanced.add(select);
+    const id = `v2Dropdown${++uid}`;
+    let wrap = select.parentElement;
+    if (wrap?.classList.contains("ds-select")) {
+      wrap.querySelectorAll(":scope > .ds-select-trigger, :scope > .ds-menu-list").forEach((el) => el.remove());
+    } else {
+      wrap = document.createElement("div");
+      wrap.className = ["ds-select", ...[...select.classList].filter((c) => c !== "ds-input-s" && c !== "v2-select-compact")].join(" ");
+      select.before(wrap);
+      wrap.append(select);
+    }
+    const label = select.getAttribute("aria-label") || select.closest("label")?.querySelector(".v2-filter-label")?.textContent.trim() || "";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = `ds-input-s ds-select-trigger${select.classList.contains("v2-select-compact") ? " v2-select-compact" : ""}`;
+    trigger.setAttribute("role", "combobox");
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-controls", `${id}-list`);
+    if (label) trigger.setAttribute("aria-label", label);
+    trigger.innerHTML = `<span class="ds-select-value"></span>${iconMarkup("chevron-down", { size: 12, className: "ds-select-chevron" })}`;
+    const valueEl = trigger.firstElementChild;
+    const menu = createList(id, {
+      owner: trigger,
+      onChoose: (i) => choose(i)
+    });
+    menu.list.classList.add("ds-select-list");
+    if (label) menu.list.setAttribute("aria-label", label);
+    wrap.insertBefore(trigger, select);
+    wrap.insertBefore(menu.list, select);
+    select.hidden = true;
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    const sync = () => {
+      valueEl.textContent = select.selectedOptions[0]?.textContent ?? "";
+      trigger.disabled = select.disabled;
+      if (menu.isOpen) openList();
+    };
+    Object.defineProperty(select, "value", {
+      configurable: true,
+      get: () => SELECT_VALUE.get.call(select),
+      set: (v) => {
+        SELECT_VALUE.set.call(select, v);
+        sync();
+      }
+    });
+    Object.defineProperty(select, "selectedIndex", {
+      configurable: true,
+      get: () => SELECT_INDEX.get.call(select),
+      set: (v) => {
+        SELECT_INDEX.set.call(select, v);
+        sync();
+      }
+    });
+    new MutationObserver(sync).observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled"] });
+    select.addEventListener("change", sync);
+    function openList() {
+      const options = [...select.options];
+      menu.render(
+        options.map((o) => ({ label: o.textContent, disabled: o.disabled })),
+        select.selectedIndex
+      );
+      menu.setActive(select.selectedIndex);
+    }
+    function open() {
+      if (menu.isOpen) return;
+      openList();
+      menu.open();
+    }
+    function choose(i) {
+      if (i < 0) return;
+      const changed = select.selectedIndex !== i;
+      SELECT_INDEX.set.call(select, i);
+      menu.close();
+      trigger.focus();
+      sync();
+      if (changed) select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    trigger.addEventListener("click", () => menu.isOpen ? menu.close() : open());
+    trigger.addEventListener("blur", () => menu.close());
+    trigger.addEventListener("keyup", (e) => e.key === " " && e.preventDefault());
+    trigger.addEventListener("keydown", (e) => {
+      const { key } = e;
+      if (!menu.isOpen) {
+        if (["ArrowDown", "ArrowUp", "Enter", " "].includes(key)) {
+          e.preventDefault();
+          open();
+        }
+        return;
+      }
+      if (key === "ArrowDown" || key === "ArrowUp") {
+        e.preventDefault();
+        menu.move(key === "ArrowDown" ? 1 : -1);
+      } else if (key === "Home" || key === "End") {
+        e.preventDefault();
+        menu.setActive(-1);
+        menu.move(key === "Home" ? 1 : -1);
+      } else if (key === "Enter" || key === " ") {
+        e.preventDefault();
+        choose(menu.active);
+      } else if (key === "Escape") {
+        e.stopPropagation();
+        menu.close();
+      } else if (key === "Tab") {
+        menu.close();
+      } else if (key.length === 1 && /\S/.test(key)) {
+        const options = [...select.options];
+        const start2 = menu.active;
+        for (let n = 1; n <= options.length; n++) {
+          const i = (start2 + n) % options.length;
+          if (!options[i].disabled && options[i].textContent.trim().toLowerCase().startsWith(key.toLowerCase())) {
+            menu.setActive(i);
+            break;
+          }
+        }
+      }
+    });
+    sync();
+  }
+  function enhanceSuggest(input) {
+    if (enhanced.has(input)) return;
+    const listId = input.getAttribute("list") || input.dataset.suggest;
+    if (!listId) return;
+    enhanced.add(input);
+    const id = `v2Dropdown${++uid}`;
+    input.dataset.suggest = listId;
+    input.removeAttribute("list");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", `${id}-list`);
+    input.autocomplete = "off";
+    const anchor = input.closest(".v2-tag-field") || input.parentElement;
+    if (getComputedStyle(anchor).position === "static") anchor.style.position = "relative";
+    anchor.querySelectorAll(":scope > .ds-suggest-list").forEach((el) => el.remove());
+    const menu = createList(id, {
+      owner: input,
+      onChoose: (i, item) => choose(item)
+    });
+    menu.list.classList.add("ds-suggest-list");
+    anchor.append(menu.list);
+    const datalist = () => anchor.querySelector(`datalist[id="${CSS.escape(listId)}"]`) || document.getElementById(listId);
+    function suggestions() {
+      const term = input.value.trim().toLowerCase();
+      return [...datalist()?.options || []].map((o) => {
+        const text = o.textContent.trim();
+        const extra = text.startsWith(o.value) ? text.slice(o.value.length).trim().replace(/^\((.*)\)$/, "$1") : "";
+        return { value: o.value, label: o.value, meta: extra };
+      }).filter((s) => !term || s.value.toLowerCase().includes(term));
+    }
+    function refresh() {
+      if (input.disabled) return menu.close();
+      const items = suggestions();
+      if (!items.length) return menu.close();
+      menu.render(items);
+      if (!menu.isOpen) menu.open();
+    }
+    function choose(item) {
+      input.value = item.value;
+      menu.close();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    input.addEventListener("click", refresh);
+    input.addEventListener("input", (e) => {
+      if (e.isTrusted) refresh();
+    });
+    input.addEventListener("blur", () => menu.close());
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!menu.isOpen) return refresh();
+        menu.move(e.key === "ArrowDown" ? 1 : -1);
+      } else if (e.key === "Enter" && menu.isOpen && menu.active >= 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        choose(suggestions()[menu.active]);
+      } else if (e.key === "Escape" && menu.isOpen) {
+        e.stopPropagation();
+        menu.close();
+      }
+    });
+  }
+
   // src/scripts/theme.js
   var STORAGE_KEY = "poolar.theme";
   var THEMES = ["light", "dark"];
@@ -278,7 +581,6 @@
   // src/scripts/top-actions.js
   function initTopActions(viewer = {}) {
     const popovers = [
-      { button: document.getElementById("v2ReportIssueBtn"), panel: document.getElementById("v2ReportPanel") },
       { button: document.getElementById("v2SettingsBtn"), panel: document.getElementById("v2SettingsMenu") },
       { button: document.getElementById("v2AccountBtn"), panel: document.getElementById("v2AccountMenu") }
     ].filter((p) => p.button && p.panel);
@@ -29389,7 +29691,6 @@ void main() {
   };
   var BCF_PRIORITIES = ["Low", "Normal", "High", "Critical"];
   var BCF_TYPES = ["BAU", "ARC", "TGA", "TWP"];
-  var BCF_CATEGORIES = ["Construction", "Organization", "LFT"];
   var BCF_PHASES = ["Phase 1", "Phase 2", "Phase 3", "Phase 4"];
   var BCF_LABELS = ["Label 1", "Label 2", "Label 3", "Label 4"];
   var BCF_ISSUES = [
@@ -29401,7 +29702,6 @@ void main() {
       discipline: "733 Building design / Architecture / GP",
       priority: "Normal",
       type: "BAU",
-      category: "Construction",
       phase: "Phase 3",
       labels: ["Label 1", "Label 2"],
       due: "2026-08-28",
@@ -29435,7 +29735,6 @@ void main() {
       discipline: "733 Building design / Architecture / GP",
       priority: "Normal",
       type: "ARC",
-      category: "Organization",
       phase: "Phase 2",
       labels: ["Label 2"],
       due: "2025-10-18",
@@ -29461,7 +29760,6 @@ void main() {
       discipline: "733 Building design / Architecture / GP",
       priority: "High",
       type: "TWP",
-      category: "Construction",
       phase: "Phase 3",
       labels: ["Label 3", "Label 1"],
       due: "2025-10-15",
@@ -29481,7 +29779,6 @@ void main() {
       discipline: "741 Structural design",
       priority: "Critical",
       type: "TGA",
-      category: "LFT",
       phase: "Phase 4",
       labels: ["Label 1", "Label 4"],
       due: "2025-10-15",
@@ -29501,7 +29798,6 @@ void main() {
       discipline: "742.1 MEP design",
       priority: "",
       type: "TGA",
-      category: "LFT",
       phase: "Phase 2",
       labels: ["Label 4"],
       due: "2025-10-22",
@@ -29521,7 +29817,6 @@ void main() {
       discipline: "742.1 MEP design",
       priority: "Low",
       type: "TGA",
-      category: "Organization",
       phase: "Phase 1",
       labels: ["Label 3"],
       due: "2025-10-04",
@@ -29568,6 +29863,7 @@ void main() {
     { id: "u10", name: "Paul Zimmermann", role: "Site Manager", company: "Bau AG" },
     { id: "u11", name: "Nina Kr\xFCger", role: "Fire Protection Consultant", company: "Brandschutz GmbH" }
   ];
+  var CURRENT_USER = { id: "me", name: "intern-selfservice-demo", role: "Admin", company: "Poolarserver GmbH" };
   var MOCK_LATENCY_MS = 400;
   function fetchUsers() {
     return new Promise((resolve) => {
@@ -29575,6 +29871,7 @@ void main() {
     });
   }
   function userById(id) {
+    if (id === CURRENT_USER.id) return CURRENT_USER;
     return USERS_TABLE.find((u) => u.id === id) || null;
   }
   function initials(name) {
@@ -29615,12 +29912,22 @@ void main() {
       if (!listbox.hidden && users) return renderOptions();
       listbox.hidden = false;
       input.setAttribute("aria-expanded", "true");
-      if (users) return renderOptions();
+      if (users) {
+        renderOptions();
+        return reveal();
+      }
       listbox.innerHTML = '<li class="v2-combobox-status" role="presentation">Loading users\u2026</li>';
+      reveal();
       loadUsers().then((result) => {
         users = result;
-        if (!listbox.hidden) renderOptions();
+        if (!listbox.hidden) {
+          renderOptions();
+          reveal();
+        }
       });
+    }
+    function reveal() {
+      listbox.scrollIntoView({ block: "nearest" });
     }
     function close() {
       listbox.hidden = true;
@@ -29711,8 +30018,9 @@ void main() {
   function renderIssueDetail(container, issue, ctx) {
     const draft = Object.fromEntries(EDITABLE.map((key) => [key, key === "labels" ? [...issue.labels || []] : issue[key] ?? ""]));
     const savedState = JSON.stringify(draft);
-    const uid = `v2Issue${issue.id}`;
-    const { prev, next } = ctx.neighbors(issue.id);
+    const isNew = !!issue.isNew;
+    const uid2 = `v2Issue${issue.id || "New"}`;
+    const { prev, next } = isNew ? {} : ctx.neighbors(issue.id);
     const reporter = userById(issue.reporter);
     const select = (field, label, entries) => `
     <label class="v2-filter-group">
@@ -29725,16 +30033,20 @@ void main() {
     container.innerHTML = `
     <div class="v2-issue-toolbar">
       <button type="button" data-role="back" class="ds-btn-s ds-btn-s-secondary v2-issue-back">${iconMarkup("chevron-left")}<span>Back</span></button>
-      ${toolButton("prev", "chevron-up", "Previous issue", !prev)}
+      ${isNew ? "" : `${toolButton("prev", "chevron-up", "Previous issue", !prev)}
       ${toolButton("next", "chevron-down", "Next issue", !next)}
       <button type="button" data-role="save" class="ds-btn-s ds-btn-s-primary v2-issue-save" disabled>${iconMarkup("save")}<span>Save</span></button>
       ${toolButton("link", "link", "Copy link to this issue")}
-      ${toolButton("delete", "trash", "Delete issue")}
+      ${toolButton("delete", "trash", "Delete issue")}`}
     </div>
     <div class="v2-issue-scroll">
-      <div class="v2-issue-banner"><span class="tabular-nums">#${escapeHtml(issue.id)}</span> \xB7 ${escapeHtml(issue.title)}</div>
-      <input type="text" data-field="title" class="ds-input-s v2-issue-title" aria-label="Title" value="${escapeHtml(draft.title)}" />
-      <textarea data-field="description" class="ds-input-s v2-issue-description" aria-label="Description" rows="4">${escapeHtml(draft.description)}</textarea>
+      <div class="v2-issue-banner">${isNew ? "New issue" : `<span class="tabular-nums">#${escapeHtml(issue.id)}</span> \xB7 ${escapeHtml(issue.title)}`}</div>
+      <div data-role="title-alert" hidden></div>
+      <div class="v2-field">
+        <input type="text" data-field="title" class="ds-input-s v2-issue-title" aria-label="Title" placeholder="Title" aria-describedby="${uid2}-title-error" value="${escapeHtml(draft.title)}" />
+        <p id="${uid2}-title-error" class="v2-field-error" data-role="title-error" hidden>*Issue name already exists</p>
+      </div>
+      <textarea data-field="description" class="ds-input-s v2-issue-description" aria-label="Description" placeholder="Description" rows="4">${escapeHtml(draft.description)}</textarea>
       <p class="v2-issue-meta">Created by <span class="ds-text-primary">${escapeHtml(reporter?.name || "Unknown")}</span>${reporter ? ` | ${escapeHtml(reporter.company)} | ${escapeHtml(reporter.role)}` : ""} on <span class="tabular-nums">${escapeHtml(formatDate(issue.created))}</span></p>
       <div class="v2-issue-row3">
         ${select("priority", "Priority", [["", "None"], ...ctx.options.priority.map((p) => [p, p])])}
@@ -29742,12 +30054,12 @@ void main() {
         ${select("type", "Type", [["", "None"], ...ctx.options.type.map((t) => [t, t])])}
       </div>
       <div class="v2-filter-group">
-        <span id="${uid}-labels" class="v2-filter-label">Labels</span>
+        <span id="${uid2}-labels" class="v2-filter-label">Labels</span>
         <div class="v2-tag-field" data-role="labels"></div>
       </div>
       <div class="v2-filter-group">
-        <span id="${uid}-assignee-lbl" class="v2-filter-label">Assigned to</span>
-        ${personPickerMarkup({ id: `${uid}-assignee`, labelId: `${uid}-assignee-lbl`, placeholder: "Not assigned", clearLabel: "Remove assignee" })}
+        <span id="${uid2}-assignee-lbl" class="v2-filter-label">Assigned to</span>
+        ${personPickerMarkup({ id: `${uid2}-assignee`, labelId: `${uid2}-assignee-lbl`, placeholder: "Not assigned", clearLabel: "Remove assignee" })}
       </div>
       <div class="v2-filter-pair">
         ${select("phase", "Phase", [["", "No phase"], ...ctx.options.phase.map((p) => [p, p])])}
@@ -29759,18 +30071,79 @@ void main() {
       <section class="v2-issue-section" data-section="viewpoints"></section>
       <section class="v2-issue-section" data-section="comments"></section>
       <section class="v2-issue-section" data-section="links"></section>
-    </div>`;
+    </div>
+    ${isNew ? `<div class="v2-issue-footer">
+      <p class="v2-issue-hint" data-role="create-hint"></p>
+      <button type="button" data-role="create" class="ds-btn-m ds-btn-m-primary w-full" disabled>${iconMarkup("save")}<span>Save issue</span></button>
+    </div>` : ""}`;
     const q = (selector) => container.querySelector(selector);
     const saveBtn = q('[data-role="save"]');
+    const createBtn = q('[data-role="create"]');
+    const createHint = q('[data-role="create-hint"]');
+    let refusedState = null;
     const syncSave = () => {
-      saveBtn.disabled = JSON.stringify(draft) === savedState || !draft.title.trim();
+      const current = JSON.stringify(draft);
+      if (refusedState !== null && current !== refusedState) {
+        refusedState = null;
+        hideTitleAlert();
+      }
+      const refused = refusedState !== null;
+      if (isNew) {
+        const needs = [!draft.title.trim() && "add a title", !draft.assignee && "choose who it is assigned to"].filter(Boolean);
+        createBtn.disabled = needs.length > 0 || refused;
+        createHint.hidden = !needs.length;
+        createHint.textContent = needs.length ? `To save, ${needs.join(" and ")}.` : "";
+      } else {
+        saveBtn.disabled = current === savedState || !draft.title.trim() || refused;
+      }
     };
     container.querySelectorAll("[data-field]").forEach((field) => {
       const event = field.tagName === "SELECT" || field.type === "date" ? "change" : "input";
       field.addEventListener(event, () => {
         draft[field.dataset.field] = field.value;
+        if (field.dataset.field === "title" && titleInput.classList.contains("is-invalid") && !titleConflict()) markTitle(false);
         syncSave();
       });
+    });
+    const titleInput = q('[data-field="title"]');
+    const titleError = q('[data-role="title-error"]');
+    const titleAlert = q('[data-role="title-alert"]');
+    const titleConflict = () => draft.title.trim() ? ctx.findTitleConflict(draft.title, issue) : null;
+    function markTitle(invalid) {
+      titleError.hidden = !invalid;
+      titleInput.classList.toggle("is-invalid", invalid);
+      if (invalid) titleInput.setAttribute("aria-invalid", "true");
+      else titleInput.removeAttribute("aria-invalid");
+    }
+    titleInput.addEventListener("blur", () => markTitle(!!titleConflict()));
+    function hideTitleAlert() {
+      titleAlert.hidden = true;
+      titleAlert.innerHTML = "";
+    }
+    function titleIsFree() {
+      if (!titleConflict()) return true;
+      markTitle(true);
+      titleAlert.innerHTML = `
+      <div class="ds-alert ds-alert-error ds-alert-compact" role="alert">
+        ${iconMarkup("alert", { className: "ds-alert-icon" })}
+        <div class="ds-alert-text">
+          <span class="ds-alert-title">Error, issue name already exists</span>
+          <span class="ds-alert-message">Enter a different title to save</span>
+        </div>
+        <button type="button" class="ds-alert-close" data-role="alert-close" aria-label="Close alert">${iconMarkup("close")}</button>
+      </div>`;
+      titleAlert.hidden = false;
+      refusedState = JSON.stringify(draft);
+      syncSave();
+      titleAlert.scrollIntoView({ block: "nearest" });
+      titleInput.focus();
+      return false;
+    }
+    titleAlert.addEventListener("click", (e) => {
+      if (e.target.closest('[data-role="alert-close"]')) {
+        hideTitleAlert();
+        titleInput.focus();
+      }
     });
     createPersonPicker(q(".v2-combobox"), {
       value: draft.assignee,
@@ -29786,8 +30159,8 @@ void main() {
       ${draft.labels.map(
         (label) => `<span class="v2-tag">${escapeHtml(label)}<button type="button" class="v2-tag-remove" data-label="${escapeHtml(label)}" aria-label="Remove label ${escapeHtml(label)}">${iconMarkup("close", { size: 12 })}</button></span>`
       ).join("")}
-      <input type="text" class="v2-tag-input" list="${uid}-label-options" placeholder="${draft.labels.length ? "" : "Add label"}" aria-labelledby="${uid}-labels"${available.length ? "" : " disabled"} />
-      <datalist id="${uid}-label-options">${available.map((label) => `<option value="${escapeHtml(label)}"></option>`).join("")}</datalist>`;
+      <input type="text" class="v2-tag-input" list="${uid2}-label-options" placeholder="${draft.labels.length ? "" : "Add label"}" aria-labelledby="${uid2}-labels"${available.length ? "" : " disabled"} />
+      <datalist id="${uid2}-label-options">${available.map((label) => `<option value="${escapeHtml(label)}"></option>`).join("")}</datalist>`;
       if (focus) labelsField.querySelector("input")?.focus();
     }
     function addLabel(text) {
@@ -29826,42 +30199,52 @@ void main() {
     });
     renderLabels();
     q('[data-role="back"]').addEventListener("click", ctx.back);
-    q('[data-role="prev"]').addEventListener("click", () => prev && ctx.open(prev));
-    q('[data-role="next"]').addEventListener("click", () => next && ctx.open(next));
-    saveBtn.addEventListener("click", () => {
-      draft.title = draft.title.trim();
-      ctx.save(issue, draft);
-    });
-    const linkBtn = q('[data-role="link"]');
-    linkBtn.addEventListener("click", async () => {
-      const ok = await ctx.copyLink(issue.id);
-      linkBtn.innerHTML = iconMarkup(ok ? "check" : "link");
-      linkBtn.title = ok ? "Link copied" : "Could not copy the link";
-      setTimeout(() => {
-        linkBtn.innerHTML = iconMarkup("link");
-        linkBtn.title = "Copy link to this issue";
-      }, COPIED_FEEDBACK_MS);
-    });
-    const deleteBtn = q('[data-role="delete"]');
-    let confirmTimer = null;
-    const resetDelete = () => {
-      clearTimeout(confirmTimer);
-      deleteBtn.classList.remove("is-confirming");
-      deleteBtn.title = "Delete issue";
-      deleteBtn.setAttribute("aria-label", "Delete issue");
-    };
-    deleteBtn.addEventListener("click", () => {
-      if (deleteBtn.classList.contains("is-confirming")) {
-        resetDelete();
-        ctx.remove(issue);
-        return;
-      }
-      deleteBtn.classList.add("is-confirming");
-      deleteBtn.title = "Click again to delete this issue";
-      deleteBtn.setAttribute("aria-label", "Click again to delete this issue");
-      confirmTimer = setTimeout(resetDelete, DELETE_CONFIRM_MS);
-    });
-    deleteBtn.addEventListener("blur", resetDelete);
+    if (isNew) {
+      createBtn.addEventListener("click", () => {
+        draft.title = draft.title.trim();
+        if (titleIsFree()) ctx.create(issue, draft);
+      });
+    } else {
+      wireIssueTools();
+    }
+    function wireIssueTools() {
+      q('[data-role="prev"]').addEventListener("click", () => prev && ctx.open(prev));
+      q('[data-role="next"]').addEventListener("click", () => next && ctx.open(next));
+      saveBtn.addEventListener("click", () => {
+        draft.title = draft.title.trim();
+        if (titleIsFree()) ctx.save(issue, draft);
+      });
+      const linkBtn = q('[data-role="link"]');
+      linkBtn.addEventListener("click", async () => {
+        const ok = await ctx.copyLink(issue.id);
+        linkBtn.innerHTML = iconMarkup(ok ? "check" : "link");
+        linkBtn.title = ok ? "Link copied" : "Could not copy the link";
+        setTimeout(() => {
+          linkBtn.innerHTML = iconMarkup("link");
+          linkBtn.title = "Copy link to this issue";
+        }, COPIED_FEEDBACK_MS);
+      });
+      const deleteBtn = q('[data-role="delete"]');
+      let confirmTimer = null;
+      const resetDelete = () => {
+        clearTimeout(confirmTimer);
+        deleteBtn.classList.remove("is-confirming");
+        deleteBtn.title = "Delete issue";
+        deleteBtn.setAttribute("aria-label", "Delete issue");
+      };
+      deleteBtn.addEventListener("click", () => {
+        if (deleteBtn.classList.contains("is-confirming")) {
+          resetDelete();
+          ctx.remove(issue);
+          return;
+        }
+        deleteBtn.classList.add("is-confirming");
+        deleteBtn.title = "Click again to delete this issue";
+        deleteBtn.setAttribute("aria-label", "Click again to delete this issue");
+        confirmTimer = setTimeout(resetDelete, DELETE_CONFIRM_MS);
+      });
+      deleteBtn.addEventListener("blur", resetDelete);
+    }
     const sectionHead = (title, count, action) => `
     <div class="v2-issue-section-head">
       <span class="v2-issue-section-title">${title}</span>
@@ -29893,12 +30276,14 @@ void main() {
         issue.viewpointCount = (issue.viewpointCount ?? issue.viewpoints.length) + 1;
         issue.viewpoints.push({ name: `Viewpoint ${issue.viewpointCount}`, ...ctx.captureView() });
         renderViewpoints();
+        ctx.viewpointsChanged(issue);
         return;
       }
       const remove = e.target.closest("[data-vp-delete]");
       if (remove) {
         issue.viewpoints.splice(Number(remove.dataset.vpDelete), 1);
         renderViewpoints();
+        ctx.viewpointsChanged(issue);
         return;
       }
       const row = e.target.closest("[data-vp]");
@@ -30000,126 +30385,11 @@ void main() {
     renderViewpoints();
     renderComments();
     renderLinks();
-  }
-
-  // src/scripts/report-issue.js
-  var EMPTY_FILTERS = {
-    search: "",
-    status: "",
-    priority: "",
-    assignee: "",
-    reporter: "",
-    category: "",
-    phase: "",
-    label: "",
-    due: false,
-    dueFrom: "",
-    dueTo: "",
-    created: false,
-    createdFrom: "",
-    createdTo: ""
-  };
-  function initReportIssuePanel({ panel, trigger, issues, options, statusLabel, statusBadgeClass, openIssue }) {
-    if (!panel || !trigger) return;
-    const filters = { ...EMPTY_FILTERS };
-    const field = (name) => panel.querySelector(`[data-rp="${name}"]`);
-    const list = field("list");
-    const count = field("count");
-    const clearBtn = field("clear");
-    panel.querySelectorAll("select[data-rp]").forEach((select) => {
-      const key = select.dataset.rp;
-      const values = options[key].map((o) => typeof o === "string" ? { value: o, label: o } : o);
-      select.insertAdjacentHTML("beforeend", values.map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join(""));
-      select.addEventListener("change", () => {
-        filters[key] = select.value;
-        render();
-      });
-    });
-    field("search")?.addEventListener("input", (e) => {
-      filters.search = e.target.value.trim().toLowerCase();
-      render();
-    });
-    panel.querySelectorAll("[data-rp-range]").forEach((checkbox) => {
-      const range = checkbox.dataset.rpRange;
-      checkbox.addEventListener("change", () => {
-        filters[range] = checkbox.checked;
-        panel.querySelector(`[data-rp-range-fields="${range}"]`).hidden = !checkbox.checked;
-        render();
-      });
-    });
-    panel.querySelectorAll("[data-rp-date]").forEach((input) => {
-      input.addEventListener("change", () => {
-        filters[input.dataset.rpDate] = input.value;
-        render();
-      });
-    });
-    const pickers = [...panel.querySelectorAll("[data-rp-person]")].map(
-      (root) => createPersonPicker(root, {
-        onChange: (userId) => {
-          filters[root.dataset.rpPerson] = userId;
-          render();
-        }
-      })
-    );
-    clearBtn?.addEventListener("click", () => {
-      Object.assign(filters, EMPTY_FILTERS);
-      panel.querySelectorAll("select[data-rp]").forEach((select) => select.value = "");
-      panel.querySelectorAll("[data-rp-date]").forEach((input) => input.value = "");
-      panel.querySelectorAll("[data-rp-range]").forEach((checkbox) => {
-        checkbox.checked = false;
-        panel.querySelector(`[data-rp-range-fields="${checkbox.dataset.rpRange}"]`).hidden = true;
-      });
-      const search = field("search");
-      if (search) search.value = "";
-      pickers.forEach((picker) => picker.reset());
-      render();
-    });
-    const inRange = (date, from, to) => (!from || date >= from) && (!to || date <= to);
-    function matches(iss) {
-      const f = filters;
-      if (f.search) {
-        const people = [userById(iss.assignee)?.name, userById(iss.reporter)?.name];
-        const haystack = [iss.id, iss.title, iss.discipline, iss.company, ...people, ...iss.labels].filter(Boolean);
-        if (!haystack.some((text) => text.toLowerCase().includes(f.search))) return false;
-      }
-      return (!f.status || iss.status === f.status) && (!f.priority || iss.priority === f.priority) && (!f.assignee || iss.assignee === f.assignee) && (!f.reporter || iss.reporter === f.reporter) && (!f.category || iss.category === f.category) && (!f.phase || iss.phase === f.phase) && (!f.label || iss.labels.includes(f.label)) && (!f.due || inRange(iss.due, f.dueFrom, f.dueTo)) && (!f.created || inRange(iss.created, f.createdFrom, f.createdTo));
+    syncSave();
+    if (isNew) {
+      titleInput.focus();
+      titleInput.setSelectionRange(titleInput.value.length, titleInput.value.length);
     }
-    function isFiltering() {
-      return Object.keys(EMPTY_FILTERS).some((key) => filters[key] !== EMPTY_FILTERS[key]);
-    }
-    function render() {
-      const shown = issues.filter(matches);
-      if (count) count.textContent = String(shown.length);
-      if (clearBtn) clearBtn.disabled = !isFiltering();
-      list.innerHTML = shown.length ? shown.map(
-        (iss) => `
-        <button type="button" data-issue-id="${escapeHtml(iss.id)}" class="v2-report-issue">
-          <span class="flex items-center gap-2">
-            <span class="tabular-nums text-[12px] ds-text-secondary">#${escapeHtml(iss.id)}</span>
-            <span class="ds-badge ${statusBadgeClass(iss.status)}">${escapeHtml(statusLabel(iss.status))}</span>
-            ${iconMarkup("chevron-right", { className: "ml-auto ds-text-muted" })}
-          </span>
-          <span class="mt-2 block truncate text-[14px] font-semibold ds-text-primary">${escapeHtml(iss.title)}</span>
-          <span class="mt-1 block truncate text-[12px] ds-text-secondary">${escapeHtml(userById(iss.assignee)?.name || "Not assigned")} \xB7 Due ${escapeHtml(formatDate(iss.due) || "\u2014")}</span>
-        </button>`
-      ).join("") : '<div class="v2-report-empty">No issues match these filters.</div>';
-    }
-    list.addEventListener("click", (e) => {
-      const card = e.target.closest("[data-issue-id]");
-      if (!card) return;
-      panel.hidden = true;
-      trigger.setAttribute("aria-expanded", "false");
-      openIssue(card.dataset.issueId);
-    });
-    trigger.addEventListener("click", () => {
-      if (panel.hidden) {
-        requestAnimationFrame(() => {
-          panel.querySelector(".v2-report-body").scrollTop = 0;
-        });
-      }
-      render();
-    });
-    render();
   }
 
   // node_modules/three/examples/jsm/controls/TransformControls.js
@@ -31869,7 +32139,10 @@ void main() {
     const state = {
       activeTab: "filter",
       selectedMesh: null,
-      selectedBcfId: null,
+      bcfOpenIssue: null,
+      // issue shown in BCF › issue detail (the new issue while it is being reported)
+      bcfPinsVisible: true,
+      // BCF › Issues in model
       bcfSearchQuery: "",
       // BCF filters: chips are multi-select (any of), the other fields one value ('' = all).
       bcfFilters: { status: /* @__PURE__ */ new Set(), priority: /* @__PURE__ */ new Set(), labels: /* @__PURE__ */ new Set(), type: "", assignee: "", phase: "", from: "", to: "" },
@@ -32438,17 +32711,58 @@ void main() {
     }
     const measureGroup = new Group();
     scene.add(measureGroup);
-    const bcfPinEls = {};
-    if (bcfPinsLayer) {
-      BCF_ISSUES2.forEach((iss, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `v2-bcf-pin ${iss.status === "in-progress" ? "in-progress" : ""}`;
-        btn.dataset.bcfId = iss.id;
-        btn.title = `BCF #${iss.id} \xB7 ${iss.title}`;
-        btn.textContent = String(6 - idx);
-        bcfPinsLayer.appendChild(btn);
-        bcfPinEls[iss.id] = btn;
+    const PIN_PRIORITY_CLASS = { Critical: "is-critical", High: "is-high", Normal: "is-normal" };
+    const bcfPinEls = /* @__PURE__ */ new Map();
+    let bcfListedIssues = () => BCF_ISSUES2;
+    let onBcfPinClick = () => {
+    };
+    let startNewBcfIssue = () => {
+    };
+    function bcfPinFor(iss) {
+      let pin = bcfPinEls.get(iss);
+      if (!pin) {
+        pin = document.createElement("button");
+        pin.type = "button";
+        pin.hidden = true;
+        pin.addEventListener("click", (e) => {
+          e.stopPropagation();
+          onBcfPinClick(iss);
+        });
+        bcfPinsLayer.appendChild(pin);
+        bcfPinEls.set(iss, pin);
+      }
+      return pin;
+    }
+    function removeBcfPin(iss) {
+      bcfPinEls.get(iss)?.remove();
+      bcfPinEls.delete(iss);
+    }
+    function updateBcfPins() {
+      if (!bcfPinsLayer) return;
+      const open = state.bcfOpenIssue;
+      const panelOpen = state.activeTab === "bcf" && !state.rightCollapsed && state.bcfPinsVisible;
+      const shown = new Set(panelOpen ? open ? [open] : bcfListedIssues() : []);
+      bcfPinEls.forEach((pin, iss) => {
+        if (!shown.has(iss)) pin.hidden = true;
+      });
+      shown.forEach((iss) => {
+        if (!iss.pos3D || !iss.viewpoints.length) {
+          if (bcfPinEls.has(iss)) bcfPinEls.get(iss).hidden = true;
+          return;
+        }
+        const pin = bcfPinFor(iss);
+        const label = iss.id ? `#${iss.id} \xB7 ${iss.title}` : "New issue (not saved yet)";
+        const look = `${PIN_PRIORITY_CLASS[iss.priority] || "is-low"}${iss === open ? " active" : ""}|${label}`;
+        if (pin.dataset.look !== look) {
+          pin.dataset.look = look;
+          pin.className = `v2-bcf-pin ${look.split("|")[0]}`;
+          pin.dataset.tooltip = label;
+          pin.setAttribute("aria-label", iss.id ? `Open issue ${label}` : label);
+        }
+        const p = projectTo2D(iss.pos3D);
+        pin.hidden = !p.visible;
+        pin.style.left = `${p.x}px`;
+        pin.style.top = `${p.y}px`;
       });
     }
     function projectTo2D(vec3) {
@@ -32463,15 +32777,7 @@ void main() {
     }
     function updateOverlay2D() {
       if (!modelStage) return;
-      if (state.activeTab === "bcf") {
-        BCF_ISSUES2.forEach((iss) => {
-          const el = bcfPinEls[iss.id];
-          if (!el) return;
-          const p = projectTo2D(iss.pos3D);
-          el.style.left = `${p.x}px`;
-          el.style.top = `${p.y}px`;
-        });
-      }
+      updateBcfPins();
       if (measureSvg) measureSvg.innerHTML = measureTool ? measureTool.render() : "";
     }
     function resizeRenderer() {
@@ -33318,7 +33624,7 @@ void main() {
         });
         document.getElementById("v2ObjXrayBtn")?.addEventListener("click", cycleXray);
         document.getElementById("v2ObjBcfBtn")?.addEventListener("click", () => {
-          switchRightTab("bcf");
+          startNewBcfIssue({ elementId: mesh.userData.id });
         });
       }
       switchRightTab("object");
@@ -33484,30 +33790,31 @@ void main() {
       }
     }
     if (tabBcfPanel) {
-      let activeBcfFilterCount = function() {
-        return f.status.size + f.priority.size + f.labels.size + [f.type, f.assignee, f.phase, f.from, f.to].filter(Boolean).length;
+      let renderPinsNote = function() {
+        const withoutView = BCF_ISSUES2.filter((iss) => !iss.viewpoints.length).length;
+        bcfPinsNote.hidden = !state.bcfPinsVisible || !withoutView;
+        bcfPinsNote.textContent = `${withoutView} of ${BCF_ISSUES2.length} issues without viewpoint \u2013 not visible in the model.`;
+      }, fillAssigneeOptions = function() {
+        const people = [...new Set(BCF_ISSUES2.map((iss) => iss.assignee).filter(Boolean))].map((id) => ({ value: id, label: userById(id)?.name || id })).sort((a, b) => a.label.localeCompare(b.label));
+        if (!people.some((p) => p.value === f.assignee)) f.assignee = "";
+        assigneeSelect.innerHTML = `<option value="">All</option>${people.map((p) => `<option value="${escapeHtml(p.value)}">${escapeHtml(p.label)}</option>`).join("")}`;
       }, matchesBcfFilters = function(iss) {
         const anyOf = (set, value) => !set.size || set.has(value);
         return anyOf(f.status, iss.status) && anyOf(f.priority, iss.priority) && (!f.labels.size || iss.labels.some((label) => f.labels.has(label))) && (!f.type || iss.type === f.type) && (!f.assignee || iss.assignee === f.assignee) && (!f.phase || iss.phase === f.phase) && (!f.from || iss.due >= f.from) && // YYYY-MM-DD compares as text
         (!f.to || iss.due <= f.to);
       }, applyBcfFilters = function() {
-        bcfFilters?.querySelectorAll("[data-bcf-chips]").forEach((row) => {
+        bcfFilters.querySelectorAll("[data-bcf-chips]").forEach((row) => {
           const set = f[row.dataset.bcfChips];
           row.querySelectorAll(".v2-chip").forEach((chip) => chip.setAttribute("aria-pressed", String(set.has(chip.dataset.value))));
         });
-        bcfFilters?.querySelectorAll("[data-bcf-select]").forEach((select) => {
+        bcfFilters.querySelectorAll("[data-bcf-select]").forEach((select) => {
           select.value = f[select.dataset.bcfSelect];
         });
-        bcfFilters?.querySelectorAll("[data-bcf-date]").forEach((input) => {
+        bcfFilters.querySelectorAll("[data-bcf-date]").forEach((input) => {
           input.value = f[input.dataset.bcfDate];
         });
-        const count = activeBcfFilterCount();
-        if (bcfFilterCount) {
-          bcfFilterCount.hidden = !count;
-          bcfFilterCount.textContent = count ? String(count) : "";
-        }
-        bcfFilterBtn?.classList.toggle("is-filtering", count > 0);
-        if (bcfFilterClear) bcfFilterClear.disabled = !count;
+        const filtering = f.status.size + f.priority.size + f.labels.size > 0 || [f.type, f.assignee, f.phase, f.from, f.to].some(Boolean);
+        bcfFilterBtn.classList.toggle("is-filtering", filtering);
         renderBcfIssuesList();
       }, filteredBcfIssues = function() {
         const q = state.bcfSearchQuery;
@@ -33518,9 +33825,8 @@ void main() {
           return matchQuery && matchesBcfFilters(iss);
         });
       }, renderBcfIssuesList = function() {
-        if (!bcfListContainer) return;
         const filtered = filteredBcfIssues();
-        if (bcfCountBadge) bcfCountBadge.textContent = String(filtered.length);
+        bcfCountBadge.textContent = String(filtered.length);
         bcfListContainer.innerHTML = filtered.length ? filtered.map(
           (iss) => `
           <button type="button" data-issue-id="${iss.id}" class="w-full rounded-lg border ds-border-subtle ds-bg-surface p-3 text-left transition-all ds-hover-border-brand ds-hover-bg-subtle">
@@ -33533,40 +33839,73 @@ void main() {
             <div class="mt-1 truncate text-[12px] ds-text-secondary">${escapeHtml(userById(iss.assignee)?.name || "Not assigned")} \xB7 Due ${formatDate(iss.due) || "\u2014"}</div>
           </button>`
         ).join("") : '<div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">No issues match the current filters.</div>';
-        bcfListContainer.querySelectorAll("[data-issue-id]").forEach((card) => {
-          card.addEventListener("click", () => openBcfIssueDetail(card.dataset.issueId));
-        });
-      }, closeBcfIssueDetail = function() {
-        bcfDetailView.classList.add("hidden");
-        bcfHeader?.classList.remove("hidden");
-        bcfBody?.classList.remove("hidden");
-        Object.values(bcfPinEls).forEach((el) => el.classList.remove("active"));
-        state.selectedBcfId = null;
-        renderBcfIssuesList();
-      }, openBcfIssueDetail = function(issueId, { fly = true } = {}) {
-        const iss = BCF_ISSUES2.find((x) => x.id === issueId);
-        if (!iss) return;
-        state.selectedBcfId = issueId;
-        Object.entries(bcfPinEls).forEach(([id, el]) => {
-          el.classList.toggle("active", id === issueId);
-          el.classList.toggle("in-progress", BCF_ISSUES2.find((x) => x.id === id)?.status === "in-progress");
-        });
-        if (fly) animateCameraTo(spherical.theta, 1.1, 42, [iss.pos3D.x, iss.pos3D.y, iss.pos3D.z]);
-        bcfHeader?.classList.add("hidden");
-        bcfBody?.classList.add("hidden");
+      }, showIssueDetail = function(iss) {
+        state.bcfOpenIssue = iss;
+        bcfHeader.classList.add("hidden");
+        bcfBody.classList.add("hidden");
         bcfDetailView.classList.remove("hidden");
         renderIssueDetail(bcfDetailView, iss, issueDetailCtx);
         switchRightTab("bcf");
+      }, leaveOpenIssue = function() {
+        const open = state.bcfOpenIssue;
+        if (open?.isNew) removeBcfPin(open);
+        state.bcfOpenIssue = null;
+      }, openBcfIssueDetail = function(issueId, { fly = true } = {}) {
+        const iss = BCF_ISSUES2.find((x) => x.id === issueId);
+        if (!iss) return;
+        if (!state.bcfOpenIssue) returnView = captureView();
+        leaveOpenIssue();
+        if (fly && iss.viewpoints.length) goToView2(iss.viewpoints[0]);
+        showIssueDetail(iss);
+      }, closeBcfIssueDetail = function() {
+        leaveOpenIssue();
+        bcfDetailView.classList.add("hidden");
+        bcfHeader.classList.remove("hidden");
+        bcfBody.classList.remove("hidden");
+        if (returnView) goToView2(returnView);
+        returnView = null;
+        renderBcfIssuesList();
+        renderPinsNote();
+      }, startNewIssue = function({ elementId = null } = {}) {
+        leaveOpenIssue();
+        returnView = null;
+        const today = todayIso();
+        showIssueDetail({
+          id: "",
+          isNew: true,
+          title: `#${String(nextIssueNumber).padStart(6, "0")}`,
+          description: "",
+          priority: "Normal",
+          status: "open",
+          type: "BAU",
+          phase: "",
+          labels: [],
+          assignee: "",
+          reporter: CURRENT_USER.id,
+          company: "",
+          discipline: "",
+          created: today,
+          due: today,
+          pos3D: null,
+          viewpoints: [],
+          comments: [],
+          links: elementId ? [{ elementId }] : []
+        });
+        updateRightPanelState(false);
+      }, elementCenter = function(elementId) {
+        const mesh = selectableMeshes.find((m) => m.userData.id === elementId);
+        return mesh ? new Box3().setFromObject(mesh).getCenter(new Vector3()) : null;
       };
       const bcfHeader = document.getElementById("v2BcfHeader");
       const bcfListContainer = document.getElementById("v2BcfList");
       const bcfSearchInput = document.getElementById("v2BcfSearch");
       const bcfFilterBtn = document.getElementById("v2BcfFilterBtn");
+      const bcfNewIssueBtn = document.getElementById("v2BcfNewIssueBtn");
       const bcfCountBadge = document.getElementById("v2BcfCount");
+      const bcfPinsSwitch = document.getElementById("v2BcfPinsSwitch");
+      const bcfPinsNote = document.getElementById("v2BcfPinsNote");
       const bcfBody = document.getElementById("v2BcfBody");
       const bcfFilters = document.getElementById("v2BcfFilters");
-      const bcfFilterCount = document.getElementById("v2BcfFilterCount");
-      const bcfFilterClear = document.getElementById("v2BcfFilterClear");
       const STATUS_BADGE_CLASS = {
         open: "ds-badge-open",
         "in-progress": "ds-badge-progress",
@@ -33577,6 +33916,11 @@ void main() {
       const bcfDetailView = document.createElement("div");
       bcfDetailView.className = "v2-issue-detail hidden";
       tabBcfPanel.appendChild(bcfDetailView);
+      bcfPinsSwitch.addEventListener("click", () => {
+        state.bcfPinsVisible = !state.bcfPinsVisible;
+        bcfPinsSwitch.setAttribute("aria-checked", String(state.bcfPinsVisible));
+        renderPinsNote();
+      });
       const f = state.bcfFilters;
       const CHIP_OPTIONS = {
         status: Object.entries(BCF_STATUSES).map(([value, label]) => ({ value, label })),
@@ -33584,13 +33928,9 @@ void main() {
         // highest first
         labels: BCF_LABELS.map((v) => ({ value: v, label: v }))
       };
-      const assigneeIds = [...new Set(BCF_ISSUES2.map((iss) => iss.assignee))];
-      const SELECT_OPTIONS = {
-        type: BCF_TYPES,
-        assignee: assigneeIds.map((id) => ({ value: id, label: userById(id)?.name || id })).sort((a, b) => a.label.localeCompare(b.label)),
-        phase: BCF_PHASES
-      };
-      bcfFilters?.querySelectorAll("[data-bcf-chips]").forEach((row) => {
+      const SELECT_OPTIONS = { type: BCF_TYPES, phase: BCF_PHASES };
+      const assigneeSelect = bcfFilters.querySelector('[data-bcf-select="assignee"]');
+      bcfFilters.querySelectorAll("[data-bcf-chips]").forEach((row) => {
         const group = row.dataset.bcfChips;
         row.innerHTML = CHIP_OPTIONS[group].map((o) => `<button type="button" class="v2-chip" data-value="${escapeHtml(o.value)}" aria-pressed="false">${escapeHtml(o.label)}</button>`).join("");
         row.addEventListener("click", (e) => {
@@ -33602,39 +33942,48 @@ void main() {
           applyBcfFilters();
         });
       });
-      bcfFilters?.querySelectorAll("[data-bcf-select]").forEach((select) => {
+      bcfFilters.querySelectorAll("[data-bcf-select]").forEach((select) => {
         const key = select.dataset.bcfSelect;
-        select.insertAdjacentHTML(
-          "beforeend",
-          SELECT_OPTIONS[key].map((o) => typeof o === "string" ? { value: o, label: o } : o).map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join("")
-        );
+        if (SELECT_OPTIONS[key]) {
+          select.insertAdjacentHTML("beforeend", SELECT_OPTIONS[key].map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(""));
+        }
         select.addEventListener("change", () => {
           f[key] = select.value;
           applyBcfFilters();
         });
       });
-      bcfFilters?.querySelectorAll("[data-bcf-date]").forEach((input) => {
+      bcfFilters.querySelectorAll("[data-bcf-date]").forEach((input) => {
         input.addEventListener("change", () => {
           f[input.dataset.bcfDate] = input.value;
           applyBcfFilters();
         });
       });
-      bcfFilterBtn?.addEventListener("click", () => {
-        if (!bcfFilters) return;
+      bcfFilterBtn.addEventListener("click", () => {
         const open = bcfFilters.hidden;
         bcfFilters.hidden = !open;
         bcfFilterBtn.setAttribute("aria-expanded", String(open));
       });
-      bcfFilterClear?.addEventListener("click", () => {
-        f.status.clear();
-        f.priority.clear();
-        f.labels.clear();
-        Object.assign(f, { type: "", assignee: "", phase: "", from: "", to: "" });
-        applyBcfFilters();
-      });
-      bcfSearchInput?.addEventListener("input", () => {
+      bcfSearchInput.addEventListener("input", () => {
         state.bcfSearchQuery = bcfSearchInput.value.trim().toLowerCase();
         renderBcfIssuesList();
+      });
+      bcfListedIssues = filteredBcfIssues;
+      bcfListContainer.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-issue-id]");
+        if (card) openBcfIssueDetail(card.dataset.issueId);
+      });
+      let returnView = null;
+      const captureView = () => ({ theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, target: camTarget.toArray() });
+      const goToView2 = (vp) => animateCameraTo(nearestAngle(spherical.theta, vp.theta), vp.phi, vp.radius, vp.target);
+      let nextIssueNumber = Math.max(0, ...BCF_ISSUES2.map((iss) => Number(iss.id) || 0)) + 1;
+      const todayIso = () => {
+        const d2 = /* @__PURE__ */ new Date();
+        return `${d2.getFullYear()}-${String(d2.getMonth() + 1).padStart(2, "0")}-${String(d2.getDate()).padStart(2, "0")}`;
+      };
+      startNewBcfIssue = startNewIssue;
+      bcfNewIssueBtn.addEventListener("click", () => startNewIssue());
+      btnTabBcf.addEventListener("click", () => {
+        if (state.bcfOpenIssue) closeBcfIssueDetail();
       });
       const issueDetailCtx = {
         options: { priority: BCF_PRIORITIES, status: BCF_STATUSES, type: BCF_TYPES, phase: BCF_PHASES, labels: BCF_LABELS },
@@ -33649,21 +33998,53 @@ void main() {
         save: (iss, draft) => {
           Object.assign(iss, draft, { labels: [...draft.labels] });
           iss.company = userById(iss.assignee)?.company || "";
-          openBcfIssueDetail(iss.id, { fly: false });
+          fillAssigneeOptions();
+          showIssueDetail(iss);
+        },
+        // Save issue (new issue): it gets the next number and goes to the top of the list.
+        create: (iss, draft) => {
+          Object.assign(iss, draft, { labels: [...draft.labels] });
+          iss.id = String(nextIssueNumber++).padStart(6, "0");
+          iss.company = userById(iss.assignee)?.company || "";
+          delete iss.isNew;
+          BCF_ISSUES2.unshift(iss);
+          fillAssigneeOptions();
+          renderBcfIssuesList();
+          showIssueDetail(iss);
         },
         remove: (iss) => {
           const i = BCF_ISSUES2.indexOf(iss);
           if (i >= 0) BCF_ISSUES2.splice(i, 1);
-          bcfPinEls[iss.id]?.remove();
-          delete bcfPinEls[iss.id];
+          removeBcfPin(iss);
+          fillAssigneeOptions();
           closeBcfIssueDetail();
+        },
+        // Titles are unique: another issue with the same title, or a title that is
+        // another issue's number ("#000006", "000006", "6").
+        findTitleConflict: (title, self2) => {
+          const t = title.trim().toLowerCase();
+          const number = /^#?\d+$/.test(t) ? t.replace("#", "").padStart(6, "0") : null;
+          for (const other of BCF_ISSUES2) {
+            if (other === self2) continue;
+            if (other.title.trim().toLowerCase() === t) return { issue: other, byNumber: false };
+            if (number && other.id === number) return { issue: other, byNumber: true };
+          }
+          return null;
+        },
+        // The first viewpoint of a new issue places its pin (on the linked element, if any).
+        viewpointsChanged: (iss) => {
+          if (!iss.pos3D && iss.viewpoints.length) {
+            const linked = iss.links.find((link) => link.elementId);
+            iss.pos3D = linked && elementCenter(linked.elementId) || new Vector3(...iss.viewpoints[0].target);
+          }
+          renderPinsNote();
         },
         copyLink: (id) => {
           const url = `${window.location.href.split("#")[0]}#issue-${id}`;
           return navigator.clipboard ? navigator.clipboard.writeText(url).then(() => true, () => false) : Promise.resolve(false);
         },
-        captureView: () => ({ theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, target: camTarget.toArray() }),
-        goToView: (vp) => animateCameraTo(nearestAngle(spherical.theta, vp.theta), vp.phi, vp.radius, vp.target),
+        captureView,
+        goToView: goToView2,
         element: (id) => {
           const ud = selectableMeshes.find((m) => m.userData.id === id)?.userData || {};
           const preset = SAMPLE_OBJECTS[id] || {};
@@ -33673,32 +34054,12 @@ void main() {
         selectedElementId: () => state.selectedMesh?.userData.id || null,
         commentAuthor: COMMENT_AUTHOR
       };
-      Object.entries(bcfPinEls).forEach(([id, btn]) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          openBcfIssueDetail(id);
-        });
-      });
+      onBcfPinClick = (iss) => {
+        if (BCF_ISSUES2.includes(iss)) openBcfIssueDetail(iss.id);
+      };
+      fillAssigneeOptions();
       applyBcfFilters();
-      initReportIssuePanel({
-        panel: document.getElementById("v2ReportPanel"),
-        trigger: document.getElementById("v2ReportIssueBtn"),
-        issues: BCF_ISSUES2,
-        options: {
-          status: Object.entries(BCF_STATUSES).map(([value, label]) => ({ value, label })),
-          priority: [...BCF_PRIORITIES].reverse(),
-          // highest first
-          category: BCF_CATEGORIES,
-          phase: BCF_PHASES,
-          label: BCF_LABELS
-        },
-        statusLabel,
-        statusBadgeClass,
-        openIssue: (issueId) => {
-          updateRightPanelState(false);
-          openBcfIssueDetail(issueId);
-        }
-      });
+      renderPinsNote();
       const linkedIssue = /^#issue-(\w+)$/.exec(window.location.hash);
       if (linkedIssue && BCF_ISSUES2.some((iss) => iss.id === linkedIssue[1])) {
         updateRightPanelState(false);
@@ -33985,6 +34346,7 @@ void main() {
     initTooltips();
     const viewer = initViewer();
     initTopActions({ grid: viewer?.grid });
+    initDropdowns();
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start);

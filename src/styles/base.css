@@ -1303,36 +1303,6 @@ td {
   cursor:crosshair;
 }
 
-.v2-bcf-pin {
-  position:absolute;
-  transform:translate(-50%,-50%);
-  width:24px;
-  height:24px;
-  border-radius:9999px;
-  background:var(--color-bg-brand);
-  color:var(--color-text-inverse);
-  font-size:10px;
-  font-weight:700;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  border:2px solid var(--color-bg-surface);
-  box-shadow:0 2px 8px #00000038;
-  cursor:pointer;
-  pointer-events:auto;
-  transition:transform .15s ease,background-color .15s ease;
-}
-
-.v2-bcf-pin:hover,
-.v2-bcf-pin.active {
-  transform:translate(-50%,-50%) scale(1.2);
-  background:var(--color-bg-inverse);
-}
-
-.v2-bcf-pin.in-progress {
-  background:var(--color-status-info-solid);
-}
-
 #v2OpenLeftPanelBtn.hidden,
 #v2OpenRightPanelBtn.hidden {
   display:none!important;

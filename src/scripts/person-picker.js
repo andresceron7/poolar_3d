@@ -5,8 +5,7 @@
  * Enter or a click choose one; × clears the choice. The first open shows
  * "Loading users…" while the mock user API answers (data/users.js).
  *
- * Used by Report issue (Assigned to, Reporter) and the issue detail
- * (Assigned to).
+ * Used by the issue detail (Assigned to).
  */
 import { fetchUsers, userById, initials } from './data/users.js';
 import { escapeHtml as esc } from './format.js';
@@ -46,12 +45,24 @@ export function createPersonPicker(root, { onChange, value = '' }) {
     if (!listbox.hidden && users) return renderOptions();
     listbox.hidden = false;
     input.setAttribute('aria-expanded', 'true');
-    if (users) return renderOptions();
+    if (users) {
+      renderOptions();
+      return reveal();
+    }
     listbox.innerHTML = '<li class="v2-combobox-status" role="presentation">Loading users…</li>';
+    reveal();
     loadUsers().then((result) => {
       users = result;
-      if (!listbox.hidden) renderOptions();
+      if (!listbox.hidden) {
+        renderOptions();
+        reveal();
+      }
     });
+  }
+
+  /** In a scrolling panel, scroll so the whole list is in view. */
+  function reveal() {
+    listbox.scrollIntoView({ block: 'nearest' });
   }
 
   function close() {

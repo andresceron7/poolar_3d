@@ -1,6 +1,7 @@
 /**
  * Entry point for the 3D Viewer V2 prototype.
  */
+import { initDropdowns } from './dropdowns.js';
 import { renderIcons, renderIcon } from './icons.js';
 import { initTopActions } from './top-actions.js';
 import { initTooltips } from './tooltip.js';
@@ -29,6 +30,8 @@ function start() {
   initTooltips();
   const viewer = initViewer();
   initTopActions({ grid: viewer?.grid });
+  // Every dropdown of the side panels in the design of the Assigned to list.
+  initDropdowns();
 }
 
 if (document.readyState === 'loading') {

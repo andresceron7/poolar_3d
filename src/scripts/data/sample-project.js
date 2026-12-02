@@ -149,7 +149,7 @@ export const BCF_STATUSES = {
 };
 
 /**
- * Values of the issue fields (issue detail, BCF filters, Report issue panel),
+ * Values of the issue fields (issue detail, BCF filters),
  * as in the issue detail reference. Priority, status, type and phase may also
  * be empty (''). Priorities go from lowest to highest.
  * Types: BAU construction, ARC architecture, TGA building services (MEP),
@@ -157,7 +157,6 @@ export const BCF_STATUSES = {
  */
 export const BCF_PRIORITIES = ['Low', 'Normal', 'High', 'Critical'];
 export const BCF_TYPES = ['BAU', 'ARC', 'TGA', 'TWP'];
-export const BCF_CATEGORIES = ['Construction', 'Organization', 'LFT'];
 export const BCF_PHASES = ['Phase 1', 'Phase 2', 'Phase 3', 'Phase 4'];
 export const BCF_LABELS = ['Label 1', 'Label 2', 'Label 3', 'Label 4'];
 
@@ -177,7 +176,6 @@ export const BCF_ISSUES = [
     discipline: '733 Building design / Architecture / GP',
     priority: 'Normal',
     type: 'BAU',
-    category: 'Construction',
     phase: 'Phase 3',
     labels: ['Label 1', 'Label 2'],
     due: '2026-08-28',
@@ -212,7 +210,6 @@ export const BCF_ISSUES = [
     discipline: '733 Building design / Architecture / GP',
     priority: 'Normal',
     type: 'ARC',
-    category: 'Organization',
     phase: 'Phase 2',
     labels: ['Label 2'],
     due: '2025-10-18',
@@ -239,7 +236,6 @@ export const BCF_ISSUES = [
     discipline: '733 Building design / Architecture / GP',
     priority: 'High',
     type: 'TWP',
-    category: 'Construction',
     phase: 'Phase 3',
     labels: ['Label 3', 'Label 1'],
     due: '2025-10-15',
@@ -260,7 +256,6 @@ export const BCF_ISSUES = [
     discipline: '741 Structural design',
     priority: 'Critical',
     type: 'TGA',
-    category: 'LFT',
     phase: 'Phase 4',
     labels: ['Label 1', 'Label 4'],
     due: '2025-10-15',
@@ -281,7 +276,6 @@ export const BCF_ISSUES = [
     discipline: '742.1 MEP design',
     priority: '',
     type: 'TGA',
-    category: 'LFT',
     phase: 'Phase 2',
     labels: ['Label 4'],
     due: '2025-10-22',
@@ -302,7 +296,6 @@ export const BCF_ISSUES = [
     discipline: '742.1 MEP design',
     priority: 'Low',
     type: 'TGA',
-    category: 'Organization',
     phase: 'Phase 1',
     labels: ['Label 3'],
     due: '2025-10-04',

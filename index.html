@@ -70,97 +70,6 @@
           <!-- Top right: Settings + Profile, and the collapsed Inspector trigger below them -->
           <div id="v2TopBar" class="pointer-events-none">
             <div class="ds-top-actions pointer-events-auto">
-              <!-- Report issue (DS Button M, brand CTA): opens the issue panel (search, filters, issue list) -->
-              <div class="ds-top-action">
-                <button type="button" id="v2ReportIssueBtn" class="ds-btn-m ds-btn-m-primary" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2ReportPanel" title="Report issue">
-                  <svg data-icon="plus" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                  <span class="ds-btn-m-label">Report issue</span>
-                </button>
-                <div id="v2ReportPanel" class="v2-report-panel" role="dialog" aria-labelledby="v2ReportTitle" hidden>
-                  <div class="v2-report-header">
-                    <svg data-icon="message" class="icon" width="16" height="16" aria-hidden="true"></svg>
-                    <span id="v2ReportTitle">Report issue</span>
-                  </div>
-                  <div class="v2-report-body">
-                    <div class="relative">
-                      <svg data-icon="search" class="icon ds-input-icon ds-text-muted pointer-events-none" width="16" height="16" aria-hidden="true"></svg>
-                      <input type="search" data-rp="search" placeholder="Search issues" aria-label="Search issues" class="ds-input-s ds-input-with-icon w-full" />
-                    </div>
-
-                    <div class="v2-filter-pair">
-                      <label class="v2-filter-group">
-                        <span class="v2-filter-label">Status</span>
-                        <select class="ds-input-s w-full" data-rp="status"><option value="">All</option></select>
-                      </label>
-                      <label class="v2-filter-group">
-                        <span class="v2-filter-label">Priority</span>
-                        <select class="ds-input-s w-full" data-rp="priority"><option value="">All</option></select>
-                      </label>
-                    </div>
-
-                    <!-- Person pickers: users come from the (mock) user database, see data/users.js -->
-                    <div class="v2-filter-group">
-                      <span id="v2RpAssigneeLbl" class="v2-filter-label">Assigned to</span>
-                      <div class="v2-combobox" data-rp-person="assignee">
-                        <input type="text" role="combobox" aria-labelledby="v2RpAssigneeLbl" aria-autocomplete="list" aria-expanded="false" aria-controls="v2RpAssigneeList" autocomplete="off" placeholder="Select a person" class="ds-input-s w-full" />
-                        <button type="button" class="v2-combobox-clear" aria-label="Clear assigned to" hidden><svg data-icon="close" class="icon" width="12" height="12" aria-hidden="true"></svg></button>
-                        <svg data-icon="chevron-down" class="icon v2-combobox-chevron" width="12" height="12" aria-hidden="true"></svg>
-                        <ul id="v2RpAssigneeList" class="v2-combobox-list" role="listbox" aria-labelledby="v2RpAssigneeLbl" hidden></ul>
-                      </div>
-                    </div>
-                    <div class="v2-filter-group">
-                      <span id="v2RpReporterLbl" class="v2-filter-label">Reporter</span>
-                      <div class="v2-combobox" data-rp-person="reporter">
-                        <input type="text" role="combobox" aria-labelledby="v2RpReporterLbl" aria-autocomplete="list" aria-expanded="false" aria-controls="v2RpReporterList" autocomplete="off" placeholder="Type a name" class="ds-input-s w-full" />
-                        <button type="button" class="v2-combobox-clear" aria-label="Clear reporter" hidden><svg data-icon="close" class="icon" width="12" height="12" aria-hidden="true"></svg></button>
-                        <svg data-icon="chevron-down" class="icon v2-combobox-chevron" width="12" height="12" aria-hidden="true"></svg>
-                        <ul id="v2RpReporterList" class="v2-combobox-list" role="listbox" aria-labelledby="v2RpReporterLbl" hidden></ul>
-                      </div>
-                    </div>
-
-                    <div class="v2-filter-pair">
-                      <label class="v2-filter-group">
-                        <span class="v2-filter-label">Category</span>
-                        <select class="ds-input-s w-full" data-rp="category"><option value="">All</option></select>
-                      </label>
-                      <label class="v2-filter-group">
-                        <span class="v2-filter-label">Phase</span>
-                        <select class="ds-input-s w-full" data-rp="phase"><option value="">All</option></select>
-                      </label>
-                    </div>
-                    <div class="v2-filter-pair">
-                      <label class="v2-filter-group">
-                        <span class="v2-filter-label">Label</span>
-                        <select class="ds-input-s w-full" data-rp="label"><option value="">All</option></select>
-                      </label>
-                    </div>
-
-                    <!-- Date ranges: the checkbox turns the range on (dates follow the browser's day / month / year order) -->
-                    <div class="v2-filter-group">
-                      <label class="v2-checkbox"><input type="checkbox" data-rp-range="due" /><span>Due date</span></label>
-                      <div class="v2-filter-pair" data-rp-range-fields="due" hidden>
-                        <label class="v2-filter-sub"><span>From</span><input type="date" class="ds-input-s w-full tabular-nums" data-rp-date="dueFrom" /></label>
-                        <label class="v2-filter-sub"><span>To</span><input type="date" class="ds-input-s w-full tabular-nums" data-rp-date="dueTo" /></label>
-                      </div>
-                    </div>
-                    <div class="v2-filter-group">
-                      <label class="v2-checkbox"><input type="checkbox" data-rp-range="created" /><span>Created</span></label>
-                      <div class="v2-filter-pair" data-rp-range-fields="created" hidden>
-                        <label class="v2-filter-sub"><span>From</span><input type="date" class="ds-input-s w-full tabular-nums" data-rp-date="createdFrom" /></label>
-                        <label class="v2-filter-sub"><span>To</span><input type="date" class="ds-input-s w-full tabular-nums" data-rp-date="createdTo" /></label>
-                      </div>
-                    </div>
-
-                    <!-- Issue list: scroll the panel to see all issues -->
-                    <div class="v2-report-list-head">
-                      <span class="v2-filter-label">Issues</span>
-                      <span data-rp="count" class="ds-badge ds-badge-neutral tabular-nums">0</span>
-                      <button type="button" data-rp="clear" class="ds-btn-s ds-btn-s-ghost ml-auto" disabled>Clear filters</button>
-                    </div>
-                    <div data-rp="list" class="v2-report-list"></div>
-                  </div>
-                </div>
-              </div>
               <div class="ds-top-action">
                 <button type="button" id="v2SettingsBtn" class="ds-top-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2SettingsMenu" aria-label="Settings" title="Settings">
                   <svg data-icon="settings" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -711,15 +620,33 @@
                     <span class="text-[14px] font-semibold ds-text-primary">BCF issues</span>
                     <span id="v2BcfCount" class="ml-auto ds-badge ds-badge-neutral tabular-nums">6</span>
                   </div>
-                  <div class="relative">
-                    <svg data-icon="search" class="icon ds-input-icon ds-text-muted pointer-events-none" width="16" height="16" aria-hidden="true"></svg>
-                    <input id="v2BcfSearch" placeholder="Search issues" class="ds-input-s ds-input-with-icon w-full pr-3" value="" />
+                  <!-- Issues in model: DS Switch (Medium) shows / hides the issue pins; the dots are the pin colours (priority) -->
+                  <div class="v2-model-toggle">
+                    <label class="v2-model-toggle-label">
+                      <button type="button" id="v2BcfPinsSwitch" role="switch" aria-checked="true" class="ds-switch"><span class="ds-switch-thumb"></span></button>
+                      <span>Issues in model</span>
+                    </label>
+                    <span class="v2-priority-legend" role="img" tabindex="0" aria-label="Pin colour shows the priority: Critical red, High amber, Normal blue, Low or none grey" data-tooltip="Pin colour = priority: Critical, High, Normal, Low">
+                      <span class="v2-priority-dot is-critical"></span>
+                      <span class="v2-priority-dot is-high"></span>
+                      <span class="v2-priority-dot is-normal"></span>
+                      <span class="v2-priority-dot is-low"></span>
+                    </span>
                   </div>
-                  <div class="mt-2 flex items-center gap-2">
+                  <p id="v2BcfPinsNote" class="v2-bcf-note" hidden></p>
+                  <div class="relative v2-bcf-search">
+                    <svg data-icon="search" class="icon ds-input-icon ds-text-muted pointer-events-none" width="16" height="16" aria-hidden="true"></svg>
+                    <input id="v2BcfSearch" placeholder="Search issues" aria-label="Search issues" class="ds-input-s ds-input-with-icon w-full pr-3" value="" />
+                  </div>
+                  <!-- New issue opens an empty issue form (saved with "Save issue"); Filter shows the filters above the list -->
+                  <div class="v2-bcf-actions">
+                    <button type="button" id="v2BcfNewIssueBtn" class="ds-btn-s ds-btn-s-primary">
+                      <svg data-icon="plus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                      <span>New issue</span>
+                    </button>
                     <button type="button" id="v2BcfFilterBtn" class="ds-btn-s ds-btn-s-secondary v2-filter-toggle" aria-expanded="false" aria-controls="v2BcfFilters">
                       <svg data-icon="filter" class="icon" width="16" height="16" aria-hidden="true"></svg>
                       <span>Filter</span>
-                      <span id="v2BcfFilterCount" class="v2-filter-count tabular-nums" hidden></span>
                     </button>
                   </div>
                 </div>
@@ -768,9 +695,6 @@
                   <div class="v2-filter-group">
                     <span id="v2BcfFLabels" class="v2-filter-label">Labels</span>
                     <div class="v2-chip-row" role="group" aria-labelledby="v2BcfFLabels" data-bcf-chips="labels"></div>
-                  </div>
-                  <div class="v2-filter-footer">
-                    <button type="button" id="v2BcfFilterClear" class="ds-btn-s ds-btn-s-ghost" disabled>Clear filters</button>
                   </div>
                 </div>
 

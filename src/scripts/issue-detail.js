@@ -11,6 +11,17 @@
  * Field edits are a draft: Save applies them; Back or moving to another issue
  * drops unsaved edits. Viewpoints, comments and links change at once (in BCF
  * they are records of their own, not fields of the issue).
+ *
+ * A new issue (BCF › New issue, `issue.isNew`) uses the same form with only
+ * Back in the toolbar and "Save issue" at the end; it is saved (and numbered)
+ * only then, and needs a title (it starts as the issue number) and an
+ * assignee.
+ *
+ * Titles are unique (another issue's title or number is taken):
+ * - leaving the title field checks it: the field turns red with
+ *   "*Issue name already exists" below (it clears once the title is free);
+ * - Save / Save issue with a taken title also shows the DS error alert above
+ *   the title and stays off until any field of the form changes.
  */
 import { userById } from './data/users.js';
 import { escapeHtml as esc, formatDate } from './format.js';
@@ -31,7 +42,10 @@ const LINK_HINT_MS = 3000;
  * @param {(id: string) => void} ctx.open
  * @param {() => void} ctx.back
  * @param {(issue: object, draft: object) => void} ctx.save
+ * @param {(issue: object, draft: object) => void} ctx.create  Save issue (new issue)
  * @param {(issue: object) => void} ctx.remove
+ * @param {(issue: object) => void} ctx.viewpointsChanged
+ * @param {(title: string, issue: object) => ?{issue: object, byNumber: boolean}} ctx.findTitleConflict
  * @param {(id: string) => Promise<boolean>} ctx.copyLink
  * @param {() => object} ctx.captureView  current camera as a viewpoint
  * @param {(viewpoint: object) => void} ctx.goToView
@@ -43,8 +57,9 @@ const LINK_HINT_MS = 3000;
 export function renderIssueDetail(container, issue, ctx) {
   const draft = Object.fromEntries(EDITABLE.map((key) => [key, key === 'labels' ? [...(issue.labels || [])] : issue[key] ?? '']));
   const savedState = JSON.stringify(draft);
-  const uid = `v2Issue${issue.id}`;
-  const { prev, next } = ctx.neighbors(issue.id);
+  const isNew = !!issue.isNew;
+  const uid = `v2Issue${issue.id || 'New'}`;
+  const { prev, next } = isNew ? {} : ctx.neighbors(issue.id);
   const reporter = userById(issue.reporter);
 
   const select = (field, label, entries) => `
@@ -60,16 +75,24 @@ export function renderIssueDetail(container, issue, ctx) {
   container.innerHTML = `
     <div class="v2-issue-toolbar">
       <button type="button" data-role="back" class="ds-btn-s ds-btn-s-secondary v2-issue-back">${iconMarkup('chevron-left')}<span>Back</span></button>
-      ${toolButton('prev', 'chevron-up', 'Previous issue', !prev)}
+      ${
+        isNew
+          ? ''
+          : `${toolButton('prev', 'chevron-up', 'Previous issue', !prev)}
       ${toolButton('next', 'chevron-down', 'Next issue', !next)}
       <button type="button" data-role="save" class="ds-btn-s ds-btn-s-primary v2-issue-save" disabled>${iconMarkup('save')}<span>Save</span></button>
       ${toolButton('link', 'link', 'Copy link to this issue')}
-      ${toolButton('delete', 'trash', 'Delete issue')}
+      ${toolButton('delete', 'trash', 'Delete issue')}`
+      }
     </div>
     <div class="v2-issue-scroll">
-      <div class="v2-issue-banner"><span class="tabular-nums">#${esc(issue.id)}</span> · ${esc(issue.title)}</div>
-      <input type="text" data-field="title" class="ds-input-s v2-issue-title" aria-label="Title" value="${esc(draft.title)}" />
-      <textarea data-field="description" class="ds-input-s v2-issue-description" aria-label="Description" rows="4">${esc(draft.description)}</textarea>
+      <div class="v2-issue-banner">${isNew ? 'New issue' : `<span class="tabular-nums">#${esc(issue.id)}</span> · ${esc(issue.title)}`}</div>
+      <div data-role="title-alert" hidden></div>
+      <div class="v2-field">
+        <input type="text" data-field="title" class="ds-input-s v2-issue-title" aria-label="Title" placeholder="Title" aria-describedby="${uid}-title-error" value="${esc(draft.title)}" />
+        <p id="${uid}-title-error" class="v2-field-error" data-role="title-error" hidden>*Issue name already exists</p>
+      </div>
+      <textarea data-field="description" class="ds-input-s v2-issue-description" aria-label="Description" placeholder="Description" rows="4">${esc(draft.description)}</textarea>
       <p class="v2-issue-meta">Created by <span class="ds-text-primary">${esc(reporter?.name || 'Unknown')}</span>${
         reporter ? ` | ${esc(reporter.company)} | ${esc(reporter.role)}` : ''
       } on <span class="tabular-nums">${esc(formatDate(issue.created))}</span></p>
@@ -96,21 +119,102 @@ export function renderIssueDetail(container, issue, ctx) {
       <section class="v2-issue-section" data-section="viewpoints"></section>
       <section class="v2-issue-section" data-section="comments"></section>
       <section class="v2-issue-section" data-section="links"></section>
-    </div>`;
+    </div>
+    ${
+      isNew
+        ? `<div class="v2-issue-footer">
+      <p class="v2-issue-hint" data-role="create-hint"></p>
+      <button type="button" data-role="create" class="ds-btn-m ds-btn-m-primary w-full" disabled>${iconMarkup('save')}<span>Save issue</span></button>
+    </div>`
+        : ''
+    }`;
 
   const q = (selector) => container.querySelector(selector);
 
   // ---- Draft + Save ----------------------------------------------------------
+  // An issue: Save once something changed (the title stays required).
+  // A new issue: Save issue once it has a title and an assignee.
+  // After a Save refused for a taken title, it stays off until a field changes.
   const saveBtn = q('[data-role="save"]');
+  const createBtn = q('[data-role="create"]');
+  const createHint = q('[data-role="create-hint"]');
+  let refusedState = null; // the draft when Save was refused
   const syncSave = () => {
-    saveBtn.disabled = JSON.stringify(draft) === savedState || !draft.title.trim();
+    const current = JSON.stringify(draft);
+    if (refusedState !== null && current !== refusedState) {
+      refusedState = null;
+      hideTitleAlert();
+    }
+    const refused = refusedState !== null;
+    if (isNew) {
+      const needs = [!draft.title.trim() && 'add a title', !draft.assignee && 'choose who it is assigned to'].filter(Boolean);
+      createBtn.disabled = needs.length > 0 || refused;
+      createHint.hidden = !needs.length;
+      createHint.textContent = needs.length ? `To save, ${needs.join(' and ')}.` : '';
+    } else {
+      saveBtn.disabled = current === savedState || !draft.title.trim() || refused;
+    }
   };
   container.querySelectorAll('[data-field]').forEach((field) => {
     const event = field.tagName === 'SELECT' || field.type === 'date' ? 'change' : 'input';
     field.addEventListener(event, () => {
       draft[field.dataset.field] = field.value;
+      // A title error clears as soon as the title is free again.
+      if (field.dataset.field === 'title' && titleInput.classList.contains('is-invalid') && !titleConflict()) markTitle(false);
       syncSave();
     });
+  });
+
+  // ---- Unique title ----------------------------------------------------------
+  const titleInput = q('[data-field="title"]');
+  const titleError = q('[data-role="title-error"]');
+  const titleAlert = q('[data-role="title-alert"]');
+
+  /** Another issue with this title or number, if any. */
+  const titleConflict = () => (draft.title.trim() ? ctx.findTitleConflict(draft.title, issue) : null);
+
+  /** Field error: red field, "*Issue name already exists" below it. */
+  function markTitle(invalid) {
+    titleError.hidden = !invalid;
+    titleInput.classList.toggle('is-invalid', invalid);
+    if (invalid) titleInput.setAttribute('aria-invalid', 'true');
+    else titleInput.removeAttribute('aria-invalid');
+  }
+
+  // Checked when the field is left.
+  titleInput.addEventListener('blur', () => markTitle(!!titleConflict()));
+
+  function hideTitleAlert() {
+    titleAlert.hidden = true;
+    titleAlert.innerHTML = '';
+  }
+
+  /** Save / Save issue: false, with the field error and the alert, when the title is taken. */
+  function titleIsFree() {
+    if (!titleConflict()) return true;
+    markTitle(true);
+    titleAlert.innerHTML = `
+      <div class="ds-alert ds-alert-error ds-alert-compact" role="alert">
+        ${iconMarkup('alert', { className: 'ds-alert-icon' })}
+        <div class="ds-alert-text">
+          <span class="ds-alert-title">Error, issue name already exists</span>
+          <span class="ds-alert-message">Enter a different title to save</span>
+        </div>
+        <button type="button" class="ds-alert-close" data-role="alert-close" aria-label="Close alert">${iconMarkup('close')}</button>
+      </div>`;
+    titleAlert.hidden = false;
+    refusedState = JSON.stringify(draft);
+    syncSave();
+    titleAlert.scrollIntoView({ block: 'nearest' });
+    titleInput.focus();
+    return false;
+  }
+
+  titleAlert.addEventListener('click', (e) => {
+    if (e.target.closest('[data-role="alert-close"]')) {
+      hideTitleAlert();
+      titleInput.focus();
+    }
   });
   createPersonPicker(q('.v2-combobox'), {
     value: draft.assignee,
@@ -174,45 +278,57 @@ export function renderIssueDetail(container, issue, ctx) {
 
   // ---- Toolbar ---------------------------------------------------------------
   q('[data-role="back"]').addEventListener('click', ctx.back);
-  q('[data-role="prev"]').addEventListener('click', () => prev && ctx.open(prev));
-  q('[data-role="next"]').addEventListener('click', () => next && ctx.open(next));
-  saveBtn.addEventListener('click', () => {
-    draft.title = draft.title.trim();
-    ctx.save(issue, draft);
-  });
+  if (isNew) {
+    createBtn.addEventListener('click', () => {
+      draft.title = draft.title.trim();
+      if (titleIsFree()) ctx.create(issue, draft);
+    });
+  } else {
+    wireIssueTools();
+  }
 
-  const linkBtn = q('[data-role="link"]');
-  linkBtn.addEventListener('click', async () => {
-    const ok = await ctx.copyLink(issue.id);
-    linkBtn.innerHTML = iconMarkup(ok ? 'check' : 'link');
-    linkBtn.title = ok ? 'Link copied' : 'Could not copy the link';
-    setTimeout(() => {
-      linkBtn.innerHTML = iconMarkup('link');
-      linkBtn.title = 'Copy link to this issue';
-    }, COPIED_FEEDBACK_MS);
-  });
+  /** Previous / next, Save, copy link and delete (saved issues only). */
+  function wireIssueTools() {
+    q('[data-role="prev"]').addEventListener('click', () => prev && ctx.open(prev));
+    q('[data-role="next"]').addEventListener('click', () => next && ctx.open(next));
+    saveBtn.addEventListener('click', () => {
+      draft.title = draft.title.trim();
+      if (titleIsFree()) ctx.save(issue, draft);
+    });
 
-  // Delete asks for a second click (no browser dialog).
-  const deleteBtn = q('[data-role="delete"]');
-  let confirmTimer = null;
-  const resetDelete = () => {
-    clearTimeout(confirmTimer);
-    deleteBtn.classList.remove('is-confirming');
-    deleteBtn.title = 'Delete issue';
-    deleteBtn.setAttribute('aria-label', 'Delete issue');
-  };
-  deleteBtn.addEventListener('click', () => {
-    if (deleteBtn.classList.contains('is-confirming')) {
-      resetDelete();
-      ctx.remove(issue);
-      return;
-    }
-    deleteBtn.classList.add('is-confirming');
-    deleteBtn.title = 'Click again to delete this issue';
-    deleteBtn.setAttribute('aria-label', 'Click again to delete this issue');
-    confirmTimer = setTimeout(resetDelete, DELETE_CONFIRM_MS);
-  });
-  deleteBtn.addEventListener('blur', resetDelete);
+    const linkBtn = q('[data-role="link"]');
+    linkBtn.addEventListener('click', async () => {
+      const ok = await ctx.copyLink(issue.id);
+      linkBtn.innerHTML = iconMarkup(ok ? 'check' : 'link');
+      linkBtn.title = ok ? 'Link copied' : 'Could not copy the link';
+      setTimeout(() => {
+        linkBtn.innerHTML = iconMarkup('link');
+        linkBtn.title = 'Copy link to this issue';
+      }, COPIED_FEEDBACK_MS);
+    });
+
+    // Delete asks for a second click (no browser dialog).
+    const deleteBtn = q('[data-role="delete"]');
+    let confirmTimer = null;
+    const resetDelete = () => {
+      clearTimeout(confirmTimer);
+      deleteBtn.classList.remove('is-confirming');
+      deleteBtn.title = 'Delete issue';
+      deleteBtn.setAttribute('aria-label', 'Delete issue');
+    };
+    deleteBtn.addEventListener('click', () => {
+      if (deleteBtn.classList.contains('is-confirming')) {
+        resetDelete();
+        ctx.remove(issue);
+        return;
+      }
+      deleteBtn.classList.add('is-confirming');
+      deleteBtn.title = 'Click again to delete this issue';
+      deleteBtn.setAttribute('aria-label', 'Click again to delete this issue');
+      confirmTimer = setTimeout(resetDelete, DELETE_CONFIRM_MS);
+    });
+    deleteBtn.addEventListener('blur', resetDelete);
+  }
 
   // ---- Sections --------------------------------------------------------------
   const sectionHead = (title, count, action) => `
@@ -255,12 +371,14 @@ export function renderIssueDetail(container, issue, ctx) {
       issue.viewpointCount = (issue.viewpointCount ?? issue.viewpoints.length) + 1;
       issue.viewpoints.push({ name: `Viewpoint ${issue.viewpointCount}`, ...ctx.captureView() });
       renderViewpoints();
+      ctx.viewpointsChanged(issue);
       return;
     }
     const remove = e.target.closest('[data-vp-delete]');
     if (remove) {
       issue.viewpoints.splice(Number(remove.dataset.vpDelete), 1);
       renderViewpoints();
+      ctx.viewpointsChanged(issue);
       return;
     }
     const row = e.target.closest('[data-vp]');
@@ -369,4 +487,10 @@ export function renderIssueDetail(container, issue, ctx) {
   renderViewpoints();
   renderComments();
   renderLinks();
+  syncSave();
+  // New issue: the title starts as the issue number; the cursor goes after it.
+  if (isNew) {
+    titleInput.focus();
+    titleInput.setSelectionRange(titleInput.value.length, titleInput.value.length);
+  }
 }

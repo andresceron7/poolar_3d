@@ -32,13 +32,17 @@ Decision (2026-11-16): the official DS palette is adopted. The previous values a
 | DS component | Where it is used | Spec applied |
 |---|---|---|
 | Badges & Tags | BCF status, IFC class, counts | 24px high (was 22px; 8px grid, 2026-11-30), 12px SemiBold, pill shape |
-| Buttons (Medium, Brand CTA) | Report issue (top right, always visible) | 40px, 14px SemiBold, 8px radius, 8px gap; icon kept at 16px (project icon rule; DS shows 20px) |
-| Selects & DatePicker | BCF filters (Type, Assigned to, Phase, Due date) | DS select as the Small field (32px) with a native select; dates use the native date input in the same field style (the DS calendar popup is not built) |
+| Buttons (Medium, Brand CTA) | Issue detail › Save issue (new issue, bottom of the form, full width) | 40px, 14px SemiBold, 8px radius, 8px gap; icon kept at 16px (project icon rule; DS shows 20px). Disabled (no title or assignee yet): light brand |
+| Buttons (Small) | BCF › New issue (primary) and Filter (secondary) | 32px, 12px SemiBold |
+| Alerts & Banners (Error, Standard) | Issue detail › Save refused, title already used by another issue | Error tint, 1px error border, 12px radius, 12px 16px padding, 12px gap; DS status icon at 16px (project icon rule; DS 20px); 28px close button. `role="alert"`. Compact variant (deviation, asked by the user 2026-12-01): title 12px SemiBold and message 12px secondary, one line each (DS: 14px) |
+| TextFields (Error) | Issue detail › Title | Error border (`--color-status-error-solid`); helper message 11px / 14px in error red, 4px below: "*Issue name already exists" |
+| Switch (Medium) | BCF › Issues in model | 40 × 24 pill track (off `#E4E4E7`, token `--color-bg-switch-off`; on brand), 16px white thumb inset 4px, slides 16px; label 14px SemiBold, 12px gap. `role="switch"` button |
+| Selects & DatePicker | Side panels: Filter (field, comparison), BCF filters (Type, Assigned to, Phase), issue detail (Priority, Status, Type, Phase); Due date | DS select as the Small field (32px): value + 12px chevron (turns while open); the options open in the dropdown list below. Dates use the native date input in the same field style (the DS calendar popup is not built) |
+| Dropdown list (prototype) | Every dropdown and suggestion list of the side panels (`dropdowns.js`), and the person picker | The Assigned to list for all: surface, 1px subtle border, 8px radius, large shadow, 4px inset, max 240px with scroll; rows 32px (people 40px), 12px SemiBold, 8px radius, hover subtle grey, chosen row light brand. Suggestions (Filter value, Add label) narrow as you type; extra info such as an element count is muted on the right. Keyboard: arrows, Enter / Space, Esc, type-ahead |
 | Filter chip (prototype) | BCF filters (Status, Priority, Labels) | No DS chip yet: Badges & Tags shape (24px pill, 12px SemiBold), outlined; selected = brand tint (brand-subtle fill, brand border and text) |
-| Person picker (prototype) | Report issue › Assigned to, Reporter | DS select field (value, clear ×, chevron) that you can type in; list of users with a 24px initials avatar, name, role · company; "Loading users…" while the mock user API answers |
-| Checkbox | Report issue › Due date, Created | 16px native checkbox with brand accent; turns the date range on |
+| Person picker (prototype) | Issue detail › Assigned to | DS select field (value, clear ×, chevron) that you can type in; list of users with a 24px initials avatar, name, role · company; "Loading users…" while the mock user API answers |
 | Issue detail (prototype) | Inspector › BCF › an issue | Reference layout with DS parts: Button S (Back, Save), 32px outlined icon buttons (previous / next, copy link, delete: red while asking for the second click), brand banner, DS fields (title 40px, description textarea), three compact DS selects in a row, label chips in a DS field, person picker, section heads 14px SemiBold + neutral count badge + outlined + button, dashed empty state, link cards (brand source line, 14px title, 12px text) |
-| Report issue panel (prototype) | Top right | Solid surface, 360px, header with icon + title in brand text, fields and issue list scroll together |
+| Issue pin (prototype) | 3D model, BCF tab open and Issues in model on | 12px dot in the priority colour, 2px white ring, soft halo; open issue and hover 1.25×; 28px hit area; tooltip `#id · title` |
 | Segmented Switcher | Settings › Appearance (Light / Dark) | 44px pill track, 4px inset, 36px segments, active segment brand orange |
 | Menu (prototype) | Navigation / Measure / Section tool options | Solid popover (no glass); header with icon + title in brand text; 1px dividers; two rows (modes, then actions; Navigation has modes only). Measure (272px): modes as DS Button S (secondary, selected = primary orange), actions as 32px icon buttons. Navigation and Section (144px): 32px icon buttons only, selected mode in brand orange. Descriptions only in tooltips (icon menus: name + description) |
 | Tooltip | Tool menu options | Dark ink surface, 12px text, 4px × 8px padding, shown on hover / keyboard focus |
@@ -47,6 +51,9 @@ Decision (2026-11-16): the official DS palette is adopted. The previous values a
 | Typography | Global | Geist only. Geist Mono is reserved for internal documents (decided 2026-11-30); numbers use tabular figures |
 
 ## Gaps (decision needed)
+
+### 0. Priority colours (BCF pins and legend)
+The DS has no priority palette. Decision (2026-12-01): status tokens — Critical = error solid, High = warning solid, Normal = info solid, Low and no priority = muted text grey.
 
 ### 1. Status colors "warning" and "info"
 The DS defines only **error** and **success**. The viewer also needs:

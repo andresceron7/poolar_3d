@@ -3,8 +3,8 @@
  *
  * Builds a procedural multi-storey building, and wires the viewer UI:
  * toolbar tools (select / orbit / pan, x-ray, measure, section, ortho),
- * saved/standard views, the Report issue panel (top right), the structure tree (left) and the inspector
- * (object, filter, BCF) on the right.
+ * saved/standard views, the structure tree (left) and the inspector (object, filter, BCF) on the
+ * right. New issues are reported from Inspector › BCF › New issue.
  *
  * All data is mock data from ./data/sample-project.js.
  */
@@ -17,17 +17,15 @@ import {
   BCF_STATUSES,
   BCF_PRIORITIES,
   BCF_TYPES,
-  BCF_CATEGORIES,
   BCF_PHASES,
   BCF_LABELS,
   DISCIPLINE_COUNTS,
   DEFAULT_SAVED_VIEWS,
 } from './data/sample-project.js';
-import { userById } from './data/users.js';
+import { CURRENT_USER, userById } from './data/users.js';
 import { escapeHtml, formatDate } from './format.js';
 import { iconMarkup } from './icons.js';
 import { renderIssueDetail } from './issue-detail.js';
-import { initReportIssuePanel } from './report-issue.js';
 import { createMeasureTool, createSectionTool } from './viewer-tools.js';
 
 /** Author label for new BCF comments (demo user, BCF role Admin). */
@@ -59,7 +57,8 @@ export function initViewer() {
   const state = {
     activeTab: 'filter',
     selectedMesh: null,
-    selectedBcfId: null,
+    bcfOpenIssue: null, // issue shown in BCF › issue detail (the new issue while it is being reported)
+    bcfPinsVisible: true, // BCF › Issues in model
     bcfSearchQuery: '',
     // BCF filters: chips are multi-select (any of), the other fields one value ('' = all).
     bcfFilters: { status: new Set(), priority: new Set(), labels: new Set(), type: '', assignee: '', phase: '', from: '', to: '' },
@@ -723,18 +722,65 @@ export function initViewer() {
   const measureGroup = new THREE.Group();
   scene.add(measureGroup);
 
-  // Create DOM pins for the 6 BCF issues inside #v2BcfPinsLayer
-  const bcfPinEls = {};
-  if (bcfPinsLayer) {
-    BCF_ISSUES.forEach((iss, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `v2-bcf-pin ${iss.status === 'in-progress' ? 'in-progress' : ''}`;
-      btn.dataset.bcfId = iss.id;
-      btn.title = `BCF #${iss.id} · ${iss.title}`;
-      btn.textContent = String(6 - idx);
-      bcfPinsLayer.appendChild(btn);
-      bcfPinEls[iss.id] = btn;
+  // BCF issue pins: DOM buttons in #v2BcfPinsLayer, placed over the model.
+  // An issue has a pin once it has a viewpoint; the pin colour is its
+  // priority (legend next to BCF › Issues in model). Pins show while
+  // Inspector › BCF is open and "Issues in model" is on: the issues the list
+  // shows, or only the issue that is open.
+  const PIN_PRIORITY_CLASS = { Critical: 'is-critical', High: 'is-high', Normal: 'is-normal' }; // Low / none: grey
+  const bcfPinEls = new Map(); // issue object → pin (a new issue has no id until it is saved)
+  let bcfListedIssues = () => BCF_ISSUES; // the BCF tab (§11) narrows this to the issues of its list
+  let onBcfPinClick = () => {};
+  let startNewBcfIssue = () => {}; // set by the BCF tab (§11); also used by Object › BCF issue
+
+  function bcfPinFor(iss) {
+    let pin = bcfPinEls.get(iss);
+    if (!pin) {
+      pin = document.createElement('button');
+      pin.type = 'button';
+      pin.hidden = true;
+      pin.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onBcfPinClick(iss);
+      });
+      bcfPinsLayer.appendChild(pin);
+      bcfPinEls.set(iss, pin);
+    }
+    return pin;
+  }
+
+  function removeBcfPin(iss) {
+    bcfPinEls.get(iss)?.remove();
+    bcfPinEls.delete(iss);
+  }
+
+  /** Runs every frame: which pins show, where, and how they look. */
+  function updateBcfPins() {
+    if (!bcfPinsLayer) return;
+    const open = state.bcfOpenIssue;
+    const panelOpen = state.activeTab === 'bcf' && !state.rightCollapsed && state.bcfPinsVisible;
+    const shown = new Set(panelOpen ? (open ? [open] : bcfListedIssues()) : []);
+    bcfPinEls.forEach((pin, iss) => {
+      if (!shown.has(iss)) pin.hidden = true;
+    });
+    shown.forEach((iss) => {
+      if (!iss.pos3D || !iss.viewpoints.length) {
+        if (bcfPinEls.has(iss)) bcfPinEls.get(iss).hidden = true;
+        return;
+      }
+      const pin = bcfPinFor(iss);
+      const label = iss.id ? `#${iss.id} · ${iss.title}` : 'New issue (not saved yet)';
+      const look = `${PIN_PRIORITY_CLASS[iss.priority] || 'is-low'}${iss === open ? ' active' : ''}|${label}`;
+      if (pin.dataset.look !== look) {
+        pin.dataset.look = look;
+        pin.className = `v2-bcf-pin ${look.split('|')[0]}`;
+        pin.dataset.tooltip = label;
+        pin.setAttribute('aria-label', iss.id ? `Open issue ${label}` : label);
+      }
+      const p = projectTo2D(iss.pos3D);
+      pin.hidden = !p.visible;
+      pin.style.left = `${p.x}px`;
+      pin.style.top = `${p.y}px`;
     });
   }
 
@@ -751,16 +797,7 @@ export function initViewer() {
 
   function updateOverlay2D() {
     if (!modelStage) return;
-    // Update BCF pin screen positions
-    if (state.activeTab === 'bcf') {
-      BCF_ISSUES.forEach((iss) => {
-        const el = bcfPinEls[iss.id];
-        if (!el) return;
-        const p = projectTo2D(iss.pos3D);
-        el.style.left = `${p.x}px`;
-        el.style.top = `${p.y}px`;
-      });
-    }
+    updateBcfPins();
 
     // Measurements (lines, points, labels) drawn by the measure tool
     if (measureSvg) measureSvg.innerHTML = measureTool ? measureTool.render() : '';
@@ -1798,8 +1835,9 @@ export function initViewer() {
       // Same as the toolbar eye: visible → translucent → hidden.
       document.getElementById('v2ObjXrayBtn')?.addEventListener('click', cycleXray);
 
+      // Reports a new issue linked to this element.
       document.getElementById('v2ObjBcfBtn')?.addEventListener('click', () => {
-        switchRightTab('bcf');
+        startNewBcfIssue({ elementId: mesh.userData.id });
       });
     }
 
@@ -2017,19 +2055,21 @@ export function initViewer() {
   }
 
   // ---------------------------------------------------------------------------
-  // 11. BCF tab (issue list, filters, issue detail, 3D pins)
+  // 11. BCF tab: Issues in model (pins), search, New issue, filters, issue list
+  //     and issue detail
   // ---------------------------------------------------------------------------
   if (tabBcfPanel) {
     const bcfHeader = document.getElementById('v2BcfHeader');
     const bcfListContainer = document.getElementById('v2BcfList');
     const bcfSearchInput = document.getElementById('v2BcfSearch');
     const bcfFilterBtn = document.getElementById('v2BcfFilterBtn');
+    const bcfNewIssueBtn = document.getElementById('v2BcfNewIssueBtn');
     const bcfCountBadge = document.getElementById('v2BcfCount');
+    const bcfPinsSwitch = document.getElementById('v2BcfPinsSwitch');
+    const bcfPinsNote = document.getElementById('v2BcfPinsNote');
 
     const bcfBody = document.getElementById('v2BcfBody');
     const bcfFilters = document.getElementById('v2BcfFilters');
-    const bcfFilterCount = document.getElementById('v2BcfFilterCount');
-    const bcfFilterClear = document.getElementById('v2BcfFilterClear');
 
     const STATUS_BADGE_CLASS = {
       open: 'ds-badge-open',
@@ -2043,6 +2083,18 @@ export function initViewer() {
     bcfDetailView.className = 'v2-issue-detail hidden';
     tabBcfPanel.appendChild(bcfDetailView);
 
+    // ---- Issues in model: pins on / off, issues without a viewpoint ----------
+    function renderPinsNote() {
+      const withoutView = BCF_ISSUES.filter((iss) => !iss.viewpoints.length).length;
+      bcfPinsNote.hidden = !state.bcfPinsVisible || !withoutView;
+      bcfPinsNote.textContent = `${withoutView} of ${BCF_ISSUES.length} issues without viewpoint – not visible in the model.`;
+    }
+    bcfPinsSwitch.addEventListener('click', () => {
+      state.bcfPinsVisible = !state.bcfPinsVisible;
+      bcfPinsSwitch.setAttribute('aria-checked', String(state.bcfPinsVisible));
+      renderPinsNote();
+    });
+
     // ---- Filters (Filter button) -------------------------------------------
     // Status, Priority and Labels are chips (several at once = any of them);
     // Type, Assigned to and Phase are selects; Due date is a from / to range.
@@ -2053,16 +2105,10 @@ export function initViewer() {
       priority: [...BCF_PRIORITIES].reverse().map((v) => ({ value: v, label: v })), // highest first
       labels: BCF_LABELS.map((v) => ({ value: v, label: v })),
     };
-    const assigneeIds = [...new Set(BCF_ISSUES.map((iss) => iss.assignee))];
-    const SELECT_OPTIONS = {
-      type: BCF_TYPES,
-      assignee: assigneeIds
-        .map((id) => ({ value: id, label: userById(id)?.name || id }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-      phase: BCF_PHASES,
-    };
+    const SELECT_OPTIONS = { type: BCF_TYPES, phase: BCF_PHASES };
+    const assigneeSelect = bcfFilters.querySelector('[data-bcf-select="assignee"]');
 
-    bcfFilters?.querySelectorAll('[data-bcf-chips]').forEach((row) => {
+    bcfFilters.querySelectorAll('[data-bcf-chips]').forEach((row) => {
       const group = row.dataset.bcfChips;
       row.innerHTML = CHIP_OPTIONS[group]
         .map((o) => `<button type="button" class="v2-chip" data-value="${escapeHtml(o.value)}" aria-pressed="false">${escapeHtml(o.label)}</button>`)
@@ -2076,29 +2122,32 @@ export function initViewer() {
         applyBcfFilters();
       });
     });
-    bcfFilters?.querySelectorAll('[data-bcf-select]').forEach((select) => {
+    bcfFilters.querySelectorAll('[data-bcf-select]').forEach((select) => {
       const key = select.dataset.bcfSelect;
-      select.insertAdjacentHTML(
-        'beforeend',
-        SELECT_OPTIONS[key]
-          .map((o) => (typeof o === 'string' ? { value: o, label: o } : o))
-          .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
-          .join('')
-      );
+      if (SELECT_OPTIONS[key]) {
+        select.insertAdjacentHTML('beforeend', SELECT_OPTIONS[key].map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(''));
+      }
       select.addEventListener('change', () => {
         f[key] = select.value;
         applyBcfFilters();
       });
     });
-    bcfFilters?.querySelectorAll('[data-bcf-date]').forEach((input) => {
+    bcfFilters.querySelectorAll('[data-bcf-date]').forEach((input) => {
       input.addEventListener('change', () => {
         f[input.dataset.bcfDate] = input.value;
         applyBcfFilters();
       });
     });
 
-    function activeBcfFilterCount() {
-      return f.status.size + f.priority.size + f.labels.size + [f.type, f.assignee, f.phase, f.from, f.to].filter(Boolean).length;
+    /** Assigned to lists the people the issues are assigned to (it changes as issues are saved or deleted). */
+    function fillAssigneeOptions() {
+      const people = [...new Set(BCF_ISSUES.map((iss) => iss.assignee).filter(Boolean))]
+        .map((id) => ({ value: id, label: userById(id)?.name || id }))
+        .sort((a, b) => a.label.localeCompare(b.label));
+      if (!people.some((p) => p.value === f.assignee)) f.assignee = '';
+      assigneeSelect.innerHTML = `<option value="">All</option>${people
+        .map((p) => `<option value="${escapeHtml(p.value)}">${escapeHtml(p.label)}</option>`)
+        .join('')}`;
     }
 
     function matchesBcfFilters(iss) {
@@ -2115,49 +2164,36 @@ export function initViewer() {
       );
     }
 
-    /** Chips and fields show the filter state, the Filter button its count; the list is filtered again. */
+    /** Chips and fields show the filter state, the Filter button whether any is set; the list is filtered again. */
     function applyBcfFilters() {
-      bcfFilters?.querySelectorAll('[data-bcf-chips]').forEach((row) => {
+      bcfFilters.querySelectorAll('[data-bcf-chips]').forEach((row) => {
         const set = f[row.dataset.bcfChips];
         row.querySelectorAll('.v2-chip').forEach((chip) => chip.setAttribute('aria-pressed', String(set.has(chip.dataset.value))));
       });
-      bcfFilters?.querySelectorAll('[data-bcf-select]').forEach((select) => {
+      bcfFilters.querySelectorAll('[data-bcf-select]').forEach((select) => {
         select.value = f[select.dataset.bcfSelect];
       });
-      bcfFilters?.querySelectorAll('[data-bcf-date]').forEach((input) => {
+      bcfFilters.querySelectorAll('[data-bcf-date]').forEach((input) => {
         input.value = f[input.dataset.bcfDate];
       });
-      const count = activeBcfFilterCount();
-      if (bcfFilterCount) {
-        bcfFilterCount.hidden = !count;
-        bcfFilterCount.textContent = count ? String(count) : '';
-      }
-      bcfFilterBtn?.classList.toggle('is-filtering', count > 0);
-      if (bcfFilterClear) bcfFilterClear.disabled = !count;
+      const filtering = f.status.size + f.priority.size + f.labels.size > 0 || [f.type, f.assignee, f.phase, f.from, f.to].some(Boolean);
+      bcfFilterBtn.classList.toggle('is-filtering', filtering);
       renderBcfIssuesList();
     }
 
-    bcfFilterBtn?.addEventListener('click', () => {
-      if (!bcfFilters) return;
+    bcfFilterBtn.addEventListener('click', () => {
       const open = bcfFilters.hidden;
       bcfFilters.hidden = !open;
       bcfFilterBtn.setAttribute('aria-expanded', String(open));
     });
 
-    bcfFilterClear?.addEventListener('click', () => {
-      f.status.clear();
-      f.priority.clear();
-      f.labels.clear();
-      Object.assign(f, { type: '', assignee: '', phase: '', from: '', to: '' });
-      applyBcfFilters();
-    });
-
-    bcfSearchInput?.addEventListener('input', () => {
+    bcfSearchInput.addEventListener('input', () => {
       state.bcfSearchQuery = bcfSearchInput.value.trim().toLowerCase();
       renderBcfIssuesList();
     });
 
-    /** Issues shown by the list (search + filters); previous / next follow this order. */
+    // ---- Issue list ----------------------------------------------------------
+    /** Issues shown by the list (search + filters); previous / next and the pins follow it. */
     function filteredBcfIssues() {
       const q = state.bcfSearchQuery;
       return BCF_ISSUES.filter((iss) => {
@@ -2169,13 +2205,11 @@ export function initViewer() {
         return matchQuery && matchesBcfFilters(iss);
       });
     }
+    bcfListedIssues = filteredBcfIssues;
 
     function renderBcfIssuesList() {
-      if (!bcfListContainer) return;
       const filtered = filteredBcfIssues();
-
-      if (bcfCountBadge) bcfCountBadge.textContent = String(filtered.length);
-
+      bcfCountBadge.textContent = String(filtered.length);
       bcfListContainer.innerHTML = filtered.length
         ? filtered
             .map(
@@ -2192,19 +2226,109 @@ export function initViewer() {
             )
             .join('')
         : '<div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">No issues match the current filters.</div>';
+    }
+    bcfListContainer.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-issue-id]');
+      if (card) openBcfIssueDetail(card.dataset.issueId);
+    });
 
-      bcfListContainer.querySelectorAll('[data-issue-id]').forEach((card) => {
-        card.addEventListener('click', () => openBcfIssueDetail(card.dataset.issueId));
-      });
+    // ---- Issue detail ----------------------------------------------------------
+    // Opening an issue flies to its viewpoint; Back returns to the view from
+    // before (previous / next keep that view to return to).
+    let returnView = null;
+    const captureView = () => ({ theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, target: camTarget.toArray() });
+    const goToView = (vp) => animateCameraTo(nearestAngle(spherical.theta, vp.theta), vp.phi, vp.radius, vp.target);
+
+    function showIssueDetail(iss) {
+      state.bcfOpenIssue = iss;
+      bcfHeader.classList.add('hidden');
+      bcfBody.classList.add('hidden');
+      bcfDetailView.classList.remove('hidden');
+      renderIssueDetail(bcfDetailView, iss, issueDetailCtx);
+      switchRightTab('bcf');
+    }
+
+    /** Leaves the open issue; a new issue that was not saved is dropped. */
+    function leaveOpenIssue() {
+      const open = state.bcfOpenIssue;
+      if (open?.isNew) removeBcfPin(open);
+      state.bcfOpenIssue = null;
+    }
+
+    function openBcfIssueDetail(issueId, { fly = true } = {}) {
+      const iss = BCF_ISSUES.find((x) => x.id === issueId);
+      if (!iss) return;
+      if (!state.bcfOpenIssue) returnView = captureView();
+      leaveOpenIssue();
+      if (fly && iss.viewpoints.length) goToView(iss.viewpoints[0]);
+      showIssueDetail(iss);
     }
 
     function closeBcfIssueDetail() {
+      leaveOpenIssue();
       bcfDetailView.classList.add('hidden');
-      bcfHeader?.classList.remove('hidden');
-      bcfBody?.classList.remove('hidden');
-      Object.values(bcfPinEls).forEach((el) => el.classList.remove('active'));
-      state.selectedBcfId = null;
+      bcfHeader.classList.remove('hidden');
+      bcfBody.classList.remove('hidden');
+      if (returnView) goToView(returnView);
+      returnView = null;
       renderBcfIssuesList();
+      renderPinsNote();
+    }
+
+    /** Next free issue number (numbers of deleted issues are not reused). */
+    let nextIssueNumber = Math.max(0, ...BCF_ISSUES.map((iss) => Number(iss.id) || 0)) + 1;
+    const todayIso = () => {
+      const d = new Date(); // local date (toISOString would be UTC)
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    /**
+     * New issue: an issue form with defaults as in the portal (Normal, Open,
+     * BAU, due today) and the next issue number as its title (#000007),
+     * which can be edited. Nothing is added to the list until "Save issue";
+     * Back (or the BCF tab) drops it. `elementId` links the element it was
+     * reported from.
+     */
+    function startNewIssue({ elementId = null } = {}) {
+      leaveOpenIssue();
+      returnView = null;
+      const today = todayIso();
+      showIssueDetail({
+        id: '',
+        isNew: true,
+        title: `#${String(nextIssueNumber).padStart(6, '0')}`,
+        description: '',
+        priority: 'Normal',
+        status: 'open',
+        type: 'BAU',
+        phase: '',
+        labels: [],
+        assignee: '',
+        reporter: CURRENT_USER.id,
+        company: '',
+        discipline: '',
+        created: today,
+        due: today,
+        pos3D: null,
+        viewpoints: [],
+        comments: [],
+        links: elementId ? [{ elementId }] : [],
+      });
+      updateRightPanelState(false); // the Inspector may be collapsed
+    }
+    startNewBcfIssue = startNewIssue;
+    bcfNewIssueBtn.addEventListener('click', () => startNewIssue());
+
+    // The BCF tab always leads to the issue list, like Back (an issue that is
+    // being reported is dropped, unsaved edits too).
+    btnTabBcf.addEventListener('click', () => {
+      if (state.bcfOpenIssue) closeBcfIssueDetail();
+    });
+
+    /** Centre of a model element (pin of a new issue linked to it). */
+    function elementCenter(elementId) {
+      const mesh = selectableMeshes.find((m) => m.userData.id === elementId);
+      return mesh ? new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()) : null;
     }
 
     /** Issue detail context (issue-detail.js): navigation, saving and the 3D links. */
@@ -2221,21 +2345,53 @@ export function initViewer() {
       save: (iss, draft) => {
         Object.assign(iss, draft, { labels: [...draft.labels] });
         iss.company = userById(iss.assignee)?.company || '';
-        openBcfIssueDetail(iss.id, { fly: false });
+        fillAssigneeOptions();
+        showIssueDetail(iss);
+      },
+      // Save issue (new issue): it gets the next number and goes to the top of the list.
+      create: (iss, draft) => {
+        Object.assign(iss, draft, { labels: [...draft.labels] });
+        iss.id = String(nextIssueNumber++).padStart(6, '0');
+        iss.company = userById(iss.assignee)?.company || '';
+        delete iss.isNew;
+        BCF_ISSUES.unshift(iss);
+        fillAssigneeOptions();
+        renderBcfIssuesList();
+        showIssueDetail(iss);
       },
       remove: (iss) => {
         const i = BCF_ISSUES.indexOf(iss);
         if (i >= 0) BCF_ISSUES.splice(i, 1);
-        bcfPinEls[iss.id]?.remove();
-        delete bcfPinEls[iss.id];
+        removeBcfPin(iss);
+        fillAssigneeOptions();
         closeBcfIssueDetail();
+      },
+      // Titles are unique: another issue with the same title, or a title that is
+      // another issue's number ("#000006", "000006", "6").
+      findTitleConflict: (title, self) => {
+        const t = title.trim().toLowerCase();
+        const number = /^#?\d+$/.test(t) ? t.replace('#', '').padStart(6, '0') : null;
+        for (const other of BCF_ISSUES) {
+          if (other === self) continue;
+          if (other.title.trim().toLowerCase() === t) return { issue: other, byNumber: false };
+          if (number && other.id === number) return { issue: other, byNumber: true };
+        }
+        return null;
+      },
+      // The first viewpoint of a new issue places its pin (on the linked element, if any).
+      viewpointsChanged: (iss) => {
+        if (!iss.pos3D && iss.viewpoints.length) {
+          const linked = iss.links.find((link) => link.elementId);
+          iss.pos3D = (linked && elementCenter(linked.elementId)) || new THREE.Vector3(...iss.viewpoints[0].target);
+        }
+        renderPinsNote();
       },
       copyLink: (id) => {
         const url = `${window.location.href.split('#')[0]}#issue-${id}`;
         return navigator.clipboard ? navigator.clipboard.writeText(url).then(() => true, () => false) : Promise.resolve(false);
       },
-      captureView: () => ({ theta: spherical.theta, phi: spherical.phi, radius: spherical.radius, target: camTarget.toArray() }),
-      goToView: (vp) => animateCameraTo(nearestAngle(spherical.theta, vp.theta), vp.phi, vp.radius, vp.target),
+      captureView,
+      goToView,
       element: (id) => {
         const ud = selectableMeshes.find((m) => m.userData.id === id)?.userData || {};
         const preset = SAMPLE_OBJECTS[id] || {};
@@ -2246,53 +2402,13 @@ export function initViewer() {
       commentAuthor: COMMENT_AUTHOR,
     };
 
-    function openBcfIssueDetail(issueId, { fly = true } = {}) {
-      const iss = BCF_ISSUES.find((x) => x.id === issueId);
-      if (!iss) return;
-      state.selectedBcfId = issueId;
+    onBcfPinClick = (iss) => {
+      if (BCF_ISSUES.includes(iss)) openBcfIssueDetail(iss.id);
+    };
 
-      Object.entries(bcfPinEls).forEach(([id, el]) => {
-        el.classList.toggle('active', id === issueId);
-        el.classList.toggle('in-progress', BCF_ISSUES.find((x) => x.id === id)?.status === 'in-progress');
-      });
-
-      if (fly) animateCameraTo(spherical.theta, 1.1, 42, [iss.pos3D.x, iss.pos3D.y, iss.pos3D.z]);
-
-      bcfHeader?.classList.add('hidden');
-      bcfBody?.classList.add('hidden');
-      bcfDetailView.classList.remove('hidden');
-      renderIssueDetail(bcfDetailView, iss, issueDetailCtx);
-      switchRightTab('bcf');
-    }
-
-    Object.entries(bcfPinEls).forEach(([id, btn]) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openBcfIssueDetail(id);
-      });
-    });
-
+    fillAssigneeOptions();
     applyBcfFilters();
-
-    // Report issue (top right): same issues, its own search and filters.
-    initReportIssuePanel({
-      panel: document.getElementById('v2ReportPanel'),
-      trigger: document.getElementById('v2ReportIssueBtn'),
-      issues: BCF_ISSUES,
-      options: {
-        status: Object.entries(BCF_STATUSES).map(([value, label]) => ({ value, label })),
-        priority: [...BCF_PRIORITIES].reverse(), // highest first
-        category: BCF_CATEGORIES,
-        phase: BCF_PHASES,
-        label: BCF_LABELS,
-      },
-      statusLabel,
-      statusBadgeClass,
-      openIssue: (issueId) => {
-        updateRightPanelState(false); // the Inspector may be collapsed
-        openBcfIssueDetail(issueId);
-      },
-    });
+    renderPinsNote();
 
     // A copied issue link (…#issue-000006) opens that issue.
     const linkedIssue = /^#issue-(\w+)$/.exec(window.location.hash);

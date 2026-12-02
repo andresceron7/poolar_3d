@@ -24,6 +24,13 @@ const USERS_TABLE = [
   { id: 'u11', name: 'Nina Krüger', role: 'Fire Protection Consultant', company: 'Brandschutz GmbH' },
 ];
 
+/**
+ * The signed-in demo account (top right › Profile): the reporter of the
+ * issues it creates. Not a project user, so the person pickers do not list it.
+ * @type {ProjectUser}
+ */
+export const CURRENT_USER = { id: 'me', name: 'intern-selfservice-demo', role: 'Admin', company: 'Poolarserver GmbH' };
+
 const MOCK_LATENCY_MS = 400;
 
 /** Mock API call: resolves with a copy of the project users. */
@@ -35,6 +42,7 @@ export function fetchUsers() {
 
 /** Synchronous lookup for display (an issue shows its assignee / reporter name). */
 export function userById(id) {
+  if (id === CURRENT_USER.id) return CURRENT_USER;
   return USERS_TABLE.find((u) => u.id === id) || null;
 }
 

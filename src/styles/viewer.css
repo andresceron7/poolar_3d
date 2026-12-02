@@ -550,18 +550,7 @@ body.poolar-ds .ds-tree-row.bg-primary\/10 {
   border: 1px solid var(--ds-border-subtle) !important;
 }
 
-/* 3D BCF Pin (Strict 1:1 28x28px Circle in DS Mode) */
-body.poolar-ds .v2-bcf-pin {
-  width: 28px;
-  height: 28px;
-  font-family: var(--font-sans);
-  font-size: 12px !important;
-  line-height: 16px !important;
-  font-weight: 600;
-  background-color: var(--ds-bg-brand);
-  border: 2px solid var(--ds-bg-surface);
-  box-shadow: var(--ds-shadow-md);
-}/* ============================================================================
+/* ============================================================================
    14. COLLAPSED DOCK CARDS (100% Poolar Web DS Compliant Floating Elements)
    ============================================================================ */
 .ds-collapsed-dock-btn {
