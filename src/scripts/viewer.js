@@ -1660,26 +1660,35 @@ export function initViewer() {
   }
 
   /**
-   * Section off (button, Exit, Esc): the handles hide but the cut stays as
-   * it is; turning Section on again edits the same cut. Only a double-click
-   * on Home view removes it (resetModel).
+   * Section button off: the handles hide but the cut stays as it is; turning
+   * Section on again edits the same cut.
    */
   function closeSectionTool() {
     sectionTool.setEditing(false);
     setToolMenuOpen('section', false);
   }
 
+  /**
+   * Section menu › Exit (×): removes the cut, whatever made it (resize box,
+   * rotate box or section plane). Home view's double-click does the same and
+   * also resets the camera and the layers.
+   */
+  function removeSectionCut() {
+    if (sectionTool.enabled) sectionTool.setEnabled(false);
+    setToolMenuOpen('section', false);
+  }
+
   if (btnHome) {
-    // Home view: the starting camera, every layer visible and opaque again
-    // (tree eyes back to visible, no isolation). A double-click also resets
-    // the model: the section cut is removed.
+    // Home view: a click only brings the camera back (layers keep their
+    // transparency, hiding, isolation, colours and the section cut). A
+    // double-click resets the whole model: every layer visible and opaque,
+    // no isolation, no Colorize colours, no section cut.
     btnHome.addEventListener('click', () => {
       animateCameraTo(0.58, 1.12, HOME_RADIUS, [1, 8.0, 0]);
-      resetModelDisplay();
     });
     btnHome.addEventListener('dblclick', () => {
-      if (sectionTool.enabled) sectionTool.setEnabled(false);
-      setToolMenuOpen('section', false);
+      resetModelDisplay();
+      removeSectionCut();
     });
   }
 
@@ -1764,7 +1773,7 @@ export function initViewer() {
     const action = item.dataset.sectionAction;
     if (action === 'flip') sectionTool.flip();
     if (action === 'reset-rotation') sectionTool.resetRotation();
-    if (action === 'exit') closeSectionTool();
+    if (action === 'exit') removeSectionCut();
   });
 
   // Menus: arrow keys move between enabled items (rows and lists alike).
@@ -2870,12 +2879,23 @@ export function initViewer() {
     });
   }
 
-  /** Toolbar › Home view: every layer visible and opaque, no isolation. */
+  /** Toolbar › Home view, double-click: every layer visible and opaque, no isolation, no Colorize colours. */
   function resetModelDisplay() {
     structureTreeRows.forEach((row) => setRowEye(row, 'visible'));
     isolatedLabel = null;
     syncTargetButtons();
-    applyModelVisibility();
+    // Colorize: model colours and the tree's colour buttons back to normal.
+    selectableMeshes.forEach((m) => delete m.userData.customTint);
+    structureTreeRows.forEach((row) => {
+      const colorBtn = row.querySelector('.ds-tree-color-btn');
+      if (!colorBtn) return;
+      delete colorBtn.dataset.tintColor;
+      colorBtn.classList.remove('is-active');
+      colorBtn.querySelector('.ds-color-badge')?.classList.add('hidden');
+    });
+    const colorPopover = document.getElementById('v2ColorPickerPopover');
+    if (colorPopover) colorPopover.style.display = 'none';
+    applyModelVisibility(); // also redraws the materials
   }
 
   structureTreeRows.forEach((row) => setRowEye(row, 'visible')); // labels per layer

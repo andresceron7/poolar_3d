@@ -185,6 +185,22 @@ body.poolar-ds #v2MeasureHud {
   padding-block: 0;
 }
 
+/* Keyboard & mouse controls: 360px wide and its list scrolls within the
+   window (the w-[360px] and max-h-[…] utilities are not in the purged
+   Tailwind subset); long labels wrap, the keys stay on one line. */
+body.poolar-ds #v2HelpPopover [role="dialog"] {
+  width: 360px;
+}
+
+body.poolar-ds #v2HelpPopover .overflow-y-auto {
+  max-height: min(640px, calc(100dvh - 140px));
+}
+
+body.poolar-ds #v2HelpPopover kbd {
+  flex: none;
+  white-space: nowrap;
+}
+
 /* Zoom level (Zoom tool): bottom right corner; beside the Inspector when the
    Inspector reaches down to it (viewer.js sets .is-beside-inspector).
    − value + with 32px icon buttons. */

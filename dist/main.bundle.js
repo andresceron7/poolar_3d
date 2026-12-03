@@ -33479,14 +33479,17 @@ void main() {
       sectionTool.setEditing(false);
       setToolMenuOpen("section", false);
     }
+    function removeSectionCut() {
+      if (sectionTool.enabled) sectionTool.setEnabled(false);
+      setToolMenuOpen("section", false);
+    }
     if (btnHome) {
       btnHome.addEventListener("click", () => {
         animateCameraTo(0.58, 1.12, HOME_RADIUS, [1, 8, 0]);
-        resetModelDisplay();
       });
       btnHome.addEventListener("dblclick", () => {
-        if (sectionTool.enabled) sectionTool.setEnabled(false);
-        setToolMenuOpen("section", false);
+        resetModelDisplay();
+        removeSectionCut();
       });
     }
     function setNavMode(mode) {
@@ -33551,7 +33554,7 @@ void main() {
       const action = item.dataset.sectionAction;
       if (action === "flip") sectionTool.flip();
       if (action === "reset-rotation") sectionTool.resetRotation();
-      if (action === "exit") closeSectionTool();
+      if (action === "exit") removeSectionCut();
     });
     Object.values(toolMenus).forEach(({ popper }) => {
       popper?.addEventListener("keydown", (e) => {
@@ -34408,6 +34411,16 @@ void main() {
       structureTreeRows.forEach((row) => setRowEye(row, "visible"));
       isolatedLabel = null;
       syncTargetButtons();
+      selectableMeshes.forEach((m) => delete m.userData.customTint);
+      structureTreeRows.forEach((row) => {
+        const colorBtn = row.querySelector(".ds-tree-color-btn");
+        if (!colorBtn) return;
+        delete colorBtn.dataset.tintColor;
+        colorBtn.classList.remove("is-active");
+        colorBtn.querySelector(".ds-color-badge")?.classList.add("hidden");
+      });
+      const colorPopover = document.getElementById("v2ColorPickerPopover");
+      if (colorPopover) colorPopover.style.display = "none";
       applyModelVisibility();
     }
     structureTreeRows.forEach((row) => setRowEye(row, "visible"));

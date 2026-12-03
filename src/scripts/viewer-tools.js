@@ -22,7 +22,7 @@
  *   Flip shows the other side of the cut (outside the box / in front of the
  *   plane). Reset rotation aligns the box with the model axes again.
  *   Turning the tool off (setEditing(false)) keeps the cut; setEnabled(false)
- *   removes it (viewer.js: double-click on Home view).
+ *   removes it (viewer.js: Section menu › Exit, double-click on Home view).
  *
  * Both tools get their context from viewer.js (scene, camera, picking,
  * screen projection), so they stay independent of the viewer's UI code.

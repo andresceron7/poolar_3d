@@ -142,8 +142,8 @@
           <!-- Floating 3D Toolbar (top, centred in the stage) -->
           <div id="v2ToolbarContainer" class="pointer-events-none">
             <div id="v2MainToolbar" class="hidden md:flex ds-toolbar-card pointer-events-auto" role="toolbar" aria-label="3D tools">
-              <!-- Click: home view and every layer visible; double-click: also removes the section cut -->
-              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="home" title="Home view (double-click: reset the model)" aria-label="Home view. Double-click to reset the model">
+              <!-- Click: home view (camera only); double-click: resets the whole model (layers, isolation, colours, section) -->
+              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="home" title="Home view (double-click: reset the whole model)" aria-label="Home view. Double-click to reset the whole model">
                 <svg data-icon="home" class="icon" width="16" height="16" aria-hidden="true"></svg>
               </button>
               <!-- Select / Zoom / Pan: the arrow is the main button, the chevron opens the modes -->
@@ -886,7 +886,7 @@
           <button type="button" role="menuitem" data-section-action="reset-rotation" class="v2-tool-action ds-icon-btn-s" aria-label="Reset rotation" data-tooltip="Reset rotation: align the box with the model axes">
             <svg data-icon="reset" class="icon" width="16" height="16" aria-hidden="true"></svg>
           </button>
-          <button type="button" role="menuitem" data-section-action="exit" class="v2-tool-action ds-icon-btn-s" aria-label="Exit section" data-tooltip="Exit section: the cut stays (double-click Home view to remove it)">
+          <button type="button" role="menuitem" data-section-action="exit" class="v2-tool-action ds-icon-btn-s" aria-label="Exit section" data-tooltip="Exit section: remove the cut">
             <svg data-icon="close" class="icon" width="16" height="16" aria-hidden="true"></svg>
           </button>
         </div>
@@ -919,8 +919,6 @@
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom in / out (any mode)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Middle-drag up / down</kbd></div>
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Scroll wheel</kbd></div>
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Rotate or pan (touch)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">One-finger drag</kbd></div>
-            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Home view, all layers visible</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Home (click)</kbd></div>
-            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Reset the model (also the section)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Home (double-click)</kbd></div>
           </div>
         </section>
         <section>
@@ -940,6 +938,14 @@
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Select element</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Left-click</kbd></div>
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Layer translucent, hidden, visible</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Eye (Structure tree)</kbd></div>
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Search / save view</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Enter</kbd></div>
+          </div>
+        </section>
+        <section>
+          <h3 class="mb-2 text-[12px] font-semibold ds-text-secondary">Home view &amp; reset</h3>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Home view (camera only)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Home (click)</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Reset the whole model: layers, transparency, isolation, colours, section cut</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Home (double-click)</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Remove the section cut only</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Section tools › Exit (×)</kbd></div>
           </div>
         </section>
       </div>
