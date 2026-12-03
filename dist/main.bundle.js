@@ -67,16 +67,12 @@
       lucide: '<path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/>',
       ds: null
     },
-    "eye": {
-      // DS: eye
-      ds: { viewBox: "0 0 24 24", body: '<path d="M22.5 11.9998C21.3862 13.7734 19.836 15.2316 17.9976 16.2348C16.1592 17.2381 14.0942 17.7528 12 17.7298C9.90581 17.7528 7.84076 17.2381 6.00237 16.2348C4.16398 15.2316 2.61376 13.7734 1.5 11.9998C2.61376 10.2262 4.16398 8.76801 6.00237 7.76478C7.84076 6.76154 9.90581 6.2468 12 6.26978C14.0942 6.2468 16.1592 6.76154 17.9976 7.76478C19.836 8.76801 21.3862 10.2262 22.5 11.9998Z" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M12 17.73C15.1646 17.73 17.73 15.1646 17.73 12C17.73 8.83543 15.1646 6.27002 12 6.27002C8.83543 6.27002 6.27002 8.83543 6.27002 12C6.27002 15.1646 8.83543 17.73 12 17.73Z" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M12 13.9098C13.0548 13.9098 13.91 13.0546 13.91 11.9998C13.91 10.9449 13.0548 10.0898 12 10.0898C10.9451 10.0898 10.09 10.9449 10.09 11.9998C10.09 13.0546 10.9451 13.9098 12 13.9098Z" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path>' }
-    },
     "eye-open": {
-      // DS: Eye (X-ray: element visible; pairs with eye-off)
+      // DS: Eye (Structure tree eye: layer visible; pairs with eye-off)
       ds: { viewBox: "0 0 20 20", body: '<path fill-rule="evenodd" clip-rule="evenodd" d="M10 5.97951C7.80565 5.97951 6.02678 7.75838 6.02678 9.95272C6.02678 12.1471 7.80565 13.9259 10 13.9259C12.1943 13.9259 13.9732 12.1471 13.9732 9.95272C13.9732 7.75838 12.1943 5.97951 10 5.97951ZM7.27678 9.95272C7.27678 8.44873 8.49601 7.22951 10 7.22951C11.504 7.22951 12.7232 8.44873 12.7232 9.95272C12.7232 11.4567 11.504 12.6759 10 12.6759C8.49601 12.6759 7.27678 11.4567 7.27678 9.95272Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M10 2.63135C5.4011 2.63135 1.82303 6.22188 0.0680231 9.66922C-0.0226744 9.84738 -0.0226744 10.0582 0.0680231 10.2363C1.82303 13.6837 5.4011 17.2742 10 17.2742C14.5989 17.2742 18.177 13.6837 19.932 10.2363C20.0227 10.0582 20.0227 9.84738 19.932 9.66922C18.177 6.22188 14.5989 2.63135 10 2.63135ZM10 16.0242C6.19049 16.0242 3.02544 13.0967 1.33057 9.95278C3.02544 6.8089 6.19049 3.88135 10 3.88135C13.8095 3.88135 16.9746 6.8089 18.6694 9.95278C16.9746 13.0967 13.8095 16.0242 10 16.0242Z" fill="currentColor"></path>' }
     },
     "eye-off": {
-      // DS: Hide (X-ray: element hidden)
+      // DS: Hide (Structure tree eye: layer hidden)
       ds: { viewBox: "0 0 20 20", body: '<path d="M0.852709 1.69199L18.2634 19.1027L19.1473 18.2188L1.73659 0.808105L0.852709 1.69199Z" fill="currentColor"></path><path d="M10 2.63394C8.50169 2.63394 7.11173 3.01506 5.85787 3.64817L6.7975 4.5878C7.79371 4.14225 8.86842 3.88394 10 3.88394C13.8095 3.88394 16.9746 6.81149 18.6694 9.95537C17.9569 11.277 16.9846 12.5604 15.8139 13.6042L16.6984 14.4887C18.0738 13.2464 19.1732 11.7293 19.932 10.2389C20.0227 10.0608 20.0227 9.84997 19.932 9.67182C18.177 6.22448 14.5989 2.63394 10 2.63394Z" fill="currentColor"></path><path d="M13.1406 15.3503L14.0826 16.2924C12.8444 16.9076 11.4747 17.2768 10 17.2768C5.4011 17.2768 1.82303 13.6863 0.0680231 10.2389C-0.0226744 10.0608 -0.0226744 9.84997 0.0680231 9.67182C0.818137 8.19838 1.90129 6.69878 3.25484 5.46456L4.13906 6.34878C2.98929 7.38483 2.03349 8.65149 1.33057 9.95537C3.02544 13.0993 6.19049 16.0268 10 16.0268C11.1082 16.0268 12.1618 15.7791 13.1406 15.3503Z" fill="currentColor"></path><path d="M6.29854 8.50826C6.1231 8.95669 6.02679 9.44478 6.02679 9.95537C6.02679 12.1497 7.80565 13.9286 10 13.9286C10.5106 13.9286 10.9987 13.8323 11.4471 13.6568L10.4344 12.6441C10.2929 12.6668 10.1479 12.6786 10 12.6786C8.49601 12.6786 7.27679 11.4594 7.27679 9.95537C7.27679 9.80752 7.28857 9.66242 7.31125 9.52096L6.29854 8.50826Z" fill="currentColor"></path><path d="M8.48918 6.27948L9.48961 7.27991C9.65494 7.24856 9.82555 7.23216 10 7.23216C11.504 7.23216 12.7232 8.45138 12.7232 9.95537C12.7232 10.1298 12.7068 10.3004 12.6755 10.4658L13.6759 11.4662C13.8675 11.0004 13.9732 10.4902 13.9732 9.95537C13.9732 7.76102 12.1943 5.98216 10 5.98216C9.46513 5.98216 8.95494 6.08785 8.48918 6.27948Z" fill="currentColor"></path>' }
     },
     "camera": {
@@ -90,11 +86,6 @@
     "hand": {
       // DS gap: Lucide fallback (hand). DS "Drag" is a grip handle, not a hand.
       lucide: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
-      ds: null
-    },
-    "orbit": {
-      // DS gap: Lucide fallback (orbit)
-      lucide: '<circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.941-15.416"/><path d="M13.5 2.1a10 10 0 0 0-9.841 15.416"/>',
       ds: null
     },
     "ruler": {
@@ -148,9 +139,10 @@
       // DS: building-construction
       ds: { viewBox: "0 0 24 24", body: '<path d="M19.65 22.4998H4.34998V7.19971H10.09L12 11.0198H19.65V22.4998Z" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M0.52002 22.5H23.48" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M7.21997 14.8501H9.12997" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M7.21997 11.02H9.12997" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M7.21997 18.6699H9.12997" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M11.04 18.6699H12.96" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M14.87 18.6699H16.78" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M11.04 14.8501H12.96" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M14.87 14.8501H16.78" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M6.26001 0.5V7.2" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M17.74 2.41016V10.0701" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M12 0.5V10.07" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M4.34998 3.37012H12" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M12 6.24023H19.65" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path>' }
     },
-    "focus": {
-      // DS: ArrowsExpand
-      ds: { viewBox: "0 0 24 24", body: '<path fill-rule="evenodd" clip-rule="evenodd" d="M3.29289 20.7071C2.90237 20.3166 2.90237 19.6834 3.29289 19.2929L9.29289 13.2929C9.68342 12.9024 10.3166 12.9024 10.7071 13.2929C11.0976 13.6834 11.0976 14.3166 10.7071 14.7071L4.70711 20.7071C4.31658 21.0976 3.68342 21.0976 3.29289 20.7071Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M13.2929 10.7071C12.9024 10.3166 12.9024 9.68342 13.2929 9.29289L19.2929 3.29289C19.6834 2.90237 20.3166 2.90237 20.7071 3.29289C21.0976 3.68342 21.0976 4.31658 20.7071 4.70711L14.7071 10.7071C14.3166 11.0976 13.6834 11.0976 13.2929 10.7071Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M3.29289 20.7071C3.10536 20.5196 3 20.2652 3 20L3 15C3 14.4477 3.44772 14 4 14C4.55228 14 5 14.4477 5 15V19H9C9.55228 19 10 19.4477 10 20C10 20.5523 9.55228 21 9 21L4 21C3.73478 21 3.48043 20.8946 3.29289 20.7071Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M20 3C20.5523 3 21 3.44772 21 4V9C21 9.55228 20.5523 10 20 10C19.4477 10 19 9.55228 19 9V5L15 5C14.4477 5 14 4.55228 14 4C14 3.44772 14.4477 3 15 3L20 3Z" fill="currentColor"></path>' }
+    "target": {
+      // Custom (drawn for the prototype, 2026-12-03; not in the DS): Structure tree › Isolate.
+      // The centre ring (.icon-target-center) turns brand orange while the layer is isolated.
+      custom: { viewBox: "0 0 24 24", body: '<circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.5"></circle><path d="M12 2V6.5M12 17.5V22M2 12H6.5M17.5 12H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><circle class="icon-target-center" cx="12" cy="12" r="2.25" stroke="currentColor" stroke-width="1.5"></circle>' }
     },
     "palette": {
       // DS gap: Lucide fallback, flagged in prototype colour
@@ -190,12 +182,16 @@
       // DS: plus
       ds: { viewBox: "0 0 24 24", body: '<path d="M1.5 12H22.5" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M12.005 1.50488V22.5049" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path>' }
     },
+    "minus": {
+      // DS: minus (zoom out)
+      ds: { viewBox: "0 0 24 24", body: '<path d="M1.5 12H22.5" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path>' }
+    },
     "check": {
       // DS: Check
       ds: { viewBox: "0 0 24 24", body: '<path fill-rule="evenodd" clip-rule="evenodd" d="M17.7071 8.29289C18.0976 8.68342 18.0976 9.31658 17.7071 9.70711L10 17.4142L6.29289 13.7071C5.90237 13.3166 5.90237 12.6834 6.29289 12.2929C6.68342 11.9024 7.31658 11.9024 7.70711 12.2929L10 14.5858L16.2929 8.29289C16.6834 7.90237 17.3166 7.90237 17.7071 8.29289Z" fill="currentColor"></path>' }
     },
     "xray": {
-      // DS: vision
+      // DS: vision (Structure tree eye: layer translucent)
       ds: { viewBox: "0 0 24 24", body: '<mask id="mask0_60_3603" maskUnits="userSpaceOnUse" x="0" y="0"><path d="M24 0H0V24H24V0Z" fill="white"></path></mask><g mask="url(#mask0_60_3603)"><path d="M1 7V1H7" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M17 1H23V7" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M1 17V23H7" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M17 23H23V17" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M22 11.9998C20.988 13.757 19.5308 15.2164 17.7753 16.2312C16.0197 17.246 14.0278 17.7803 12 17.7803C9.97225 17.7803 7.98029 17.246 6.22474 16.2312C4.46919 15.2164 3.01203 13.757 2 11.9998C3.01203 10.2427 4.46919 8.78315 6.22474 7.76835C7.98029 6.75355 9.97225 6.21924 12 6.21924C14.0278 6.21924 16.0197 6.75355 17.7753 7.76835C19.5308 8.78315 20.988 10.2427 22 11.9998Z" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M22 11.9998C20.988 13.757 19.5308 15.2164 17.7753 16.2312C16.0197 17.246 14.0278 17.7803 12 17.7803C9.97225 17.7803 7.98029 17.246 6.22474 16.2312C4.46919 15.2164 3.01203 13.757 2 11.9998C3.01203 10.2427 4.46919 8.78315 6.22474 7.76835C7.98029 6.75355 9.97225 6.21924 12 6.21924C14.0278 6.21924 16.0197 6.75355 17.7753 7.76835C19.5308 8.78315 20.988 10.2427 22 11.9998Z" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path><path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke-width="1.5" strokeMiterlimit="10" stroke="currentColor"></path></g>' }
     },
     "settings": {
@@ -240,11 +236,13 @@
   function renderIcon(svg) {
     const def = ICONS[svg.dataset.icon];
     if (!def) return;
-    if (def.ds) {
-      svg.setAttribute("viewBox", def.ds.viewBox);
+    const drawn = def.ds || def.custom;
+    if (drawn) {
+      svg.setAttribute("viewBox", drawn.viewBox);
       svg.setAttribute("fill", "none");
-      svg.innerHTML = def.ds.body;
-      delete svg.dataset.dsGap;
+      svg.innerHTML = drawn.body;
+      if (def.custom) svg.dataset.dsGap = "";
+      else delete svg.dataset.dsGap;
     } else {
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("fill", "none");
@@ -29571,14 +29569,14 @@ void main() {
     IfcWindow: 131
   };
   var STOREY_DEFS = [
-    { key: "Level 1", label: "IfcBuildingStorey/Level 1", elev: "+0.00 m", y: 0, h: 3.4 },
-    { key: "Level 2", label: "IfcBuildingStorey/Level 2", elev: "+6.00 m", y: 3.4, h: 3.2 },
-    { key: "Level 3", label: "IfcBuildingStorey/Level 3", elev: "+11.00 m", y: 6.6, h: 3 },
-    { key: "Level 4", label: "IfcBuildingStorey/Level 4", elev: "+16.00 m", y: 9.6, h: 3 },
-    { key: "Level 5", label: "IfcBuildingStorey/Level 5", elev: "+21.00 m", y: 12.6, h: 3 },
-    { key: "Level 6", label: "IfcBuildingStorey/Level 6", elev: "+26.00 m", y: 15.6, h: 3 },
-    { key: "Level 7A", label: "IfcBuildingStorey/Level 7A", elev: "+31.00 m", y: 18.6, h: 2.6 },
-    { key: "Level 7", label: "IfcBuildingStorey/Level 7", elev: "+34.00 m", y: 21.2, h: 2.2 }
+    { key: "Level 1", label: "IfcBuildingStorey/Level 1", elev: "+0.00 m", y: 0, h: 3.4, elements: 826 },
+    { key: "Level 2", label: "IfcBuildingStorey/Level 2", elev: "+6.00 m", y: 3.4, h: 3.2, elements: 888 },
+    { key: "Level 3", label: "IfcBuildingStorey/Level 3", elev: "+11.00 m", y: 6.6, h: 3, elements: 1081 },
+    { key: "Level 4", label: "IfcBuildingStorey/Level 4", elev: "+16.00 m", y: 9.6, h: 3, elements: 800 },
+    { key: "Level 5", label: "IfcBuildingStorey/Level 5", elev: "+21.00 m", y: 12.6, h: 3, elements: 748 },
+    { key: "Level 6", label: "IfcBuildingStorey/Level 6", elev: "+26.00 m", y: 15.6, h: 3, elements: 439 },
+    { key: "Level 7A", label: "IfcBuildingStorey/Level 7A", elev: "+31.00 m", y: 18.6, h: 2.6, elements: 154 },
+    { key: "Level 7", label: "IfcBuildingStorey/Level 7", elev: "+34.00 m", y: 21.2, h: 2.2, elements: 19 }
   ];
   var SAMPLE_OBJECTS = {
     "wall-301": {
@@ -29639,10 +29637,10 @@ void main() {
       ifcClass: "IfcColumn",
       name: "RC column C40/50 \xB7 Axis D-04",
       globalId: "1H7Jk$w9Z4Pl2MNop8QRS5",
-      tag: "ST-D04-L2",
+      tag: "ST-D04-L1",
       model: "Architecture",
-      storey: "IfcBuildingStorey/Level 2",
-      elevation: "+6.00 m",
+      storey: "IfcBuildingStorey/Level 1",
+      elevation: "+0.00 m",
       material: "Reinforced concrete C40/50 (BSt 500 S)",
       psetName: "Pset_ColumnCommon",
       pset: {
@@ -29768,7 +29766,7 @@ void main() {
       created: "2025-09-29",
       elementId: "col-204",
       pos3D: [-5, 3.2, 13],
-      description: "RC column axis D-04 (Level 2) penetrates the suspended ceiling without a specified column head / fire protection cladding.",
+      description: "RC column axis D-04 (Level 1) penetrates the suspended ceiling without a specified column head / fire protection cladding.",
       comments: []
     },
     {
@@ -30088,13 +30086,18 @@ void main() {
         hideTitleAlert();
       }
       const refused = refusedState !== null;
+      const titleTaken = titleInput.classList.contains("is-invalid");
       if (isNew) {
-        const needs = [!draft.title.trim() && "add a title", !draft.assignee && "choose who it is assigned to"].filter(Boolean);
+        const needs = [
+          !draft.title.trim() && "add a title",
+          titleTaken && "enter a different title",
+          !draft.assignee && "choose who it is assigned to"
+        ].filter(Boolean);
         createBtn.disabled = needs.length > 0 || refused;
         createHint.hidden = !needs.length;
         createHint.textContent = needs.length ? `To save, ${needs.join(" and ")}.` : "";
       } else {
-        saveBtn.disabled = current === savedState || !draft.title.trim() || refused;
+        saveBtn.disabled = current === savedState || !draft.title.trim() || titleTaken || refused;
       }
     };
     container.querySelectorAll("[data-field]").forEach((field) => {
@@ -30114,6 +30117,7 @@ void main() {
       titleInput.classList.toggle("is-invalid", invalid);
       if (invalid) titleInput.setAttribute("aria-invalid", "true");
       else titleInput.removeAttribute("aria-invalid");
+      syncSave();
     }
     titleInput.addEventListener("blur", () => markTitle(!!titleConflict()));
     function hideTitleAlert() {
@@ -30145,6 +30149,13 @@ void main() {
         titleInput.focus();
       }
     });
+    [saveBtn, createBtn].forEach(
+      (btn) => btn?.addEventListener("pointerdown", (e) => {
+        if (btn.disabled || !titleConflict()) return;
+        e.preventDefault();
+        titleIsFree();
+      })
+    );
     createPersonPicker(q(".v2-combobox"), {
       value: draft.assignee,
       onChange: (userId) => {
@@ -31956,11 +31967,11 @@ void main() {
     }
     function syncVisibility() {
       const boxMode = tool.mode !== "plane";
-      box.visible = tool.enabled && boxMode;
+      box.visible = tool.editing && boxMode;
       handles.forEach((h) => {
         h.visible = tool.editing && tool.mode === "resize";
       });
-      plane.visible = tool.enabled && !boxMode && !!tool.plane;
+      plane.visible = tool.editing && !boxMode && !!tool.plane;
       planeHandle.visible = tool.editing;
       if (tool.enabled && tool.editing && tool.mode === "rotate") gizmo.attach(box);
       else gizmo.detach();
@@ -32139,6 +32150,8 @@ void main() {
     const state = {
       activeTab: "filter",
       selectedMesh: null,
+      storeySelection: null,
+      // Structure tree › a storey: its meshes (Set), shown as selected
       bcfOpenIssue: null,
       // issue shown in BCF › issue detail (the new issue while it is being reported)
       bcfPinsVisible: true,
@@ -32149,7 +32162,9 @@ void main() {
       gridVisible: true,
       orthoMode: false,
       navMode: "select",
-      // toolbar › Select menu: 'select' | 'orbit' | 'pan' (left-drag pans)
+      // toolbar › Select menu: 'select' | 'zoom' | 'pan' (left-drag zooms / pans)
+      uiHidden: false,
+      // toolbar › Hide panels: only the toolbar, the view cube and the model show
       savedViews: DEFAULT_SAVED_VIEWS.map((v) => ({ ...v })),
       savedFilters: [],
       loadedModels: /* @__PURE__ */ new Set(["Architecture"])
@@ -32251,9 +32266,12 @@ void main() {
     const orthoCam = new OrthographicCamera(-40, 40, 25, -25, -200, 600);
     let activeCamera = perspCam;
     const camTarget = new Vector3(1, 8, 0);
-    const spherical = new Spherical(105, 1.12, 0.58);
-    const RADIUS_MIN = 16;
-    const RADIUS_MAX = 190;
+    const HOME_RADIUS = 105;
+    const ZOOM_MIN_PCT = 50;
+    const ZOOM_MAX_PCT = 600;
+    const spherical = new Spherical(HOME_RADIUS, 1.12, 0.58);
+    const RADIUS_MIN = HOME_RADIUS / (ZOOM_MAX_PCT / 100);
+    const RADIUS_MAX = HOME_RADIUS / (ZOOM_MIN_PCT / 100);
     function syncCameraFromSpherical() {
       spherical.phi = Math.max(0.08, Math.min(Math.PI - 0.08, spherical.phi));
       spherical.radius = Math.max(RADIUS_MIN, Math.min(RADIUS_MAX, spherical.radius));
@@ -32439,7 +32457,6 @@ void main() {
           material: "Reinforced concrete C30/37 \xB7 280 mm"
         });
         addBimBox(grp, 1.2, wallH, 25.6, -16.4, y + slabH, 0, MATS.brickWall, {
-          id: idx === 1 ? "wall-301" : void 0,
           ifcClass: "IfcWallStandardCase",
           name: `Clinker facade west wing \xB7 ${st.key}`,
           storey: st.label,
@@ -32650,16 +32667,10 @@ void main() {
     const highlightEmissive = new Color(16665858);
     const filterEmissive = new Color(165063);
     const XRAY_OPACITY = 0.24;
-    const XRAY_NEXT = { visible: "translucent", translucent: "hidden", hidden: "visible" };
-    const XRAY_UI = {
-      visible: { icon: "eye-open", label: "X-ray: make the selected element translucent" },
-      translucent: { icon: "xray", label: "X-ray: hide the selected element" },
-      hidden: { icon: "eye-off", label: "X-ray: show the selected element again" }
-    };
-    const btnXray = document.querySelector('[data-tool="xray"]');
+    let layerXray = () => "visible";
     function updateMaterialsForState(classFilter = null) {
       selectableMeshes.forEach((m) => {
-        const isSelected = state.selectedMesh === m;
+        const isSelected = state.selectedMesh === m || Boolean(state.storeySelection?.has(m));
         const isFiltered = Boolean(classFilter && classFilter(m.userData.ifcClass));
         if (isSelected) {
           m.material.color.setHex(16665858);
@@ -32680,34 +32691,14 @@ void main() {
           m.material.transparent = m.userData.baseTransparent;
           m.material.opacity = m.userData.baseOpacity;
         }
-        const xray = m.userData.xray || "visible";
-        if (xray === "translucent") {
+        const translucent = layerXray(m) === "translucent";
+        if (translucent) {
           m.material.transparent = true;
           m.material.opacity = XRAY_OPACITY;
         }
-        m.visible = xray !== "hidden";
-        m.castShadow = !m.userData.baseTransparent && xray === "visible";
+        m.castShadow = !m.userData.baseTransparent && !translucent;
         m.material.needsUpdate = true;
       });
-      syncXrayButton();
-    }
-    function syncXrayButton() {
-      if (!btnXray) return;
-      const mesh = state.selectedMesh;
-      const ui = XRAY_UI[mesh?.userData.xray || "visible"];
-      btnXray.disabled = !mesh;
-      btnXray.title = mesh ? ui.label : "X-ray: select an element first";
-      btnXray.setAttribute("aria-label", btnXray.title);
-      if (btnXray.dataset.icon !== ui.icon) {
-        btnXray.dataset.icon = ui.icon;
-        btnXray.innerHTML = iconMarkup(ui.icon);
-      }
-    }
-    function cycleXray() {
-      const mesh = state.selectedMesh;
-      if (!mesh) return;
-      mesh.userData.xray = XRAY_NEXT[mesh.userData.xray || "visible"];
-      updateMaterialsForState();
     }
     const measureGroup = new Group();
     scene.add(measureGroup);
@@ -32717,6 +32708,11 @@ void main() {
     let onBcfPinClick = () => {
     };
     let startNewBcfIssue = () => {
+    };
+    let syncZoomHud = () => {
+    };
+    let showSelectionIssues = () => 0;
+    let clearSelectionIssues = () => {
     };
     function bcfPinFor(iss) {
       let pin = bcfPinEls.get(iss);
@@ -32733,6 +32729,14 @@ void main() {
       }
       return pin;
     }
+    let meshesById = null;
+    function linkedElementVisible(iss) {
+      const linked = iss.links.find((link) => link.elementId);
+      if (!linked) return true;
+      meshesById || (meshesById = new Map(selectableMeshes.map((m) => [m.userData.id, m])));
+      const mesh = meshesById.get(linked.elementId);
+      return !mesh || isMeshVisible(mesh);
+    }
     function removeBcfPin(iss) {
       bcfPinEls.get(iss)?.remove();
       bcfPinEls.delete(iss);
@@ -32746,7 +32750,7 @@ void main() {
         if (!shown.has(iss)) pin.hidden = true;
       });
       shown.forEach((iss) => {
-        if (!iss.pos3D || !iss.viewpoints.length) {
+        if (!iss.pos3D || !iss.viewpoints.length || !linkedElementVisible(iss)) {
           if (bcfPinEls.has(iss)) bcfPinEls.get(iss).hidden = true;
           return;
         }
@@ -32778,6 +32782,7 @@ void main() {
     function updateOverlay2D() {
       if (!modelStage) return;
       updateBcfPins();
+      syncZoomHud();
       if (measureSvg) measureSvg.innerHTML = measureTool ? measureTool.render() : "";
     }
     function resizeRenderer() {
@@ -32795,7 +32800,6 @@ void main() {
     const pointer = new Vector2();
     const ORBIT_SPEED_X = 65e-4;
     const ORBIT_SPEED_Y = 55e-4;
-    const PAN_SPEED = 12e-4;
     const INERTIA_DECAY_MS = 220;
     const INERTIA_SAMPLE_MS = 100;
     const INERTIA_RELEASE_MS = 60;
@@ -32803,9 +32807,14 @@ void main() {
     const INERTIA_MIN_SPEED = 5e-3;
     const ZOOM_DECAY_MS = 90;
     const ZOOM_PER_WHEEL_PX = 8e-4;
+    const ZOOM_PER_DRAG_PX = 6e-3;
+    const ZOOM_CLICK_STEP = 25;
+    const ZOOM_DOUBLE_CLICK_STEP = 100;
+    const DOUBLE_CLICK_MS = 350;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let isDragging = false;
-    let isPanning = false;
+    let dragKind = "orbit";
+    let zoomAnchor = null;
     let activePointerId = null;
     let downX = 0;
     let downY = 0;
@@ -32819,8 +32828,13 @@ void main() {
       spherical.theta -= dx * ORBIT_SPEED_X;
       spherical.phi -= dy * ORBIT_SPEED_Y;
     }
+    function worldPerPixel2() {
+      const h = canvas.clientHeight || 800;
+      if (activeCamera.isOrthographicCamera) return (activeCamera.top - activeCamera.bottom) / h;
+      return 2 * spherical.radius * Math.tan(MathUtils.degToRad(activeCamera.fov / 2)) / h;
+    }
     function panBy(dx, dy) {
-      const panSpeed = spherical.radius * PAN_SPEED;
+      const panSpeed = worldPerPixel2();
       const right = new Vector3().setFromMatrixColumn(activeCamera.matrix, 0);
       const up = new Vector3().setFromMatrixColumn(activeCamera.matrix, 1);
       camTarget.addScaledVector(right, -dx * panSpeed);
@@ -32838,7 +32852,11 @@ void main() {
       if (sectionTool?.isBusy() || sectionTool?.pointerDown(e)) return;
       isDragging = true;
       activePointerId = e.pointerId;
-      isPanning = state.navMode === "pan" || e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey;
+      if (e.button === 2 || e.ctrlKey || e.shiftKey || e.button === 0 && state.navMode === "pan") dragKind = "pan";
+      else if (e.button === 1 || e.button === 0 && zoomToolOn()) dragKind = "zoom";
+      else dragKind = "orbit";
+      if (e.button === 1) e.preventDefault();
+      zoomAnchor = dragKind === "zoom" ? pointerWorldPoint(e.clientX, e.clientY) : null;
       downX = e.clientX;
       downY = e.clientY;
       lastX = e.clientX;
@@ -32858,7 +32876,8 @@ void main() {
       const now = performance.now();
       dragSamples.push({ t: now, dx, dy });
       while (dragSamples.length && now - dragSamples[0].t > INERTIA_SAMPLE_MS) dragSamples.shift();
-      if (isPanning) panBy(dx, dy);
+      if (dragKind === "pan") panBy(dx, dy);
+      else if (dragKind === "zoom") zoomTowards(spherical.radius * Math.exp(dy * ZOOM_PER_DRAG_PX), zoomAnchor);
       else orbitBy(dx, dy);
       syncCameraFromSpherical();
     });
@@ -32880,12 +32899,13 @@ void main() {
       isDragging = false;
       const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
       if (moveDist < 5 && e.button === 0) {
-        handleCanvasClick(e);
+        if (zoomToolOn()) zoomToolClick(e.clientX, e.clientY);
+        else handleCanvasClick(e);
         return;
       }
-      const v = reducedMotion.matches ? null : releaseVelocity(performance.now());
+      const v = reducedMotion.matches || dragKind === "zoom" ? null : releaseVelocity(performance.now());
       if (v && Math.hypot(v.vx, v.vy) > INERTIA_MIN_SPEED) {
-        inertia.mode = isPanning ? "pan" : "orbit";
+        inertia.mode = dragKind;
         inertia.vx = v.vx;
         inertia.vy = v.vy;
         lastMotionTime = performance.now();
@@ -32898,6 +32918,102 @@ void main() {
       dragSamples = [];
     });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    canvas.addEventListener("mousedown", (e) => {
+      if (e.button === 1) e.preventDefault();
+    });
+    canvas.addEventListener("auxclick", (e) => e.preventDefault());
+    const zoomPercent = () => HOME_RADIUS / spherical.radius * 100;
+    const radiusForPercent = (pct) => HOME_RADIUS / (Math.max(ZOOM_MIN_PCT, Math.min(ZOOM_MAX_PCT, pct)) / 100);
+    const zoomToolOn = () => state.navMode === "zoom" && !measureTool?.active && !sectionTool?.editing;
+    function pointerWorldPoint(clientX, clientY) {
+      const hit = pickModel(clientX, clientY);
+      if (hit) return hit.point;
+      const viewDir = new Vector3();
+      activeCamera.getWorldDirection(viewDir);
+      const plane = new Plane().setFromNormalAndCoplanarPoint(viewDir, camTarget);
+      return raycaster.ray.intersectPlane(plane, new Vector3());
+    }
+    function targetTowards(radius, anchor, fromRadius = spherical.radius, fromTarget = camTarget) {
+      if (!anchor) return fromTarget.clone();
+      return anchor.clone().add(fromTarget.clone().sub(anchor).multiplyScalar(radius / fromRadius));
+    }
+    function zoomTowards(radius, anchor) {
+      const r = Math.max(RADIUS_MIN, Math.min(RADIUS_MAX, radius));
+      camTarget.copy(targetTowards(r, anchor));
+      spherical.radius = r;
+    }
+    function nextZoomLevel(step, pct = zoomPercent()) {
+      const size = Math.abs(step);
+      const next = step > 0 ? Math.floor(pct / size + 0.01) * size + size : Math.ceil(pct / size - 0.01) * size - size;
+      return Math.max(ZOOM_MIN_PCT, Math.min(ZOOM_MAX_PCT, next));
+    }
+    let lastZoomClick = null;
+    function zoomToolClick(clientX, clientY) {
+      const out = zoomOutHeld;
+      const sign = out ? -1 : 1;
+      const now = performance.now();
+      const prev = lastZoomClick;
+      if (prev && prev.out === out && now - prev.t < DOUBLE_CLICK_MS && Math.hypot(clientX - prev.x, clientY - prev.y) < 6) {
+        lastZoomClick = null;
+        const level = nextZoomLevel(sign * ZOOM_CLICK_STEP, prev.pct) + sign * (ZOOM_DOUBLE_CLICK_STEP - ZOOM_CLICK_STEP);
+        const radius2 = radiusForPercent(level);
+        animateCameraTo(spherical.theta, spherical.phi, radius2, targetTowards(radius2, prev.anchor, prev.radius, prev.target).toArray());
+        return;
+      }
+      const anchor = pointerWorldPoint(clientX, clientY);
+      lastZoomClick = { t: now, x: clientX, y: clientY, out, pct: zoomPercent(), radius: spherical.radius, target: camTarget.clone(), anchor };
+      const radius = radiusForPercent(nextZoomLevel(sign * ZOOM_CLICK_STEP));
+      animateCameraTo(spherical.theta, spherical.phi, radius, targetTowards(radius, anchor).toArray());
+    }
+    let zoomOutHeld = false;
+    let pointerOverCanvas = false;
+    canvas.addEventListener("pointerenter", () => pointerOverCanvas = true);
+    canvas.addEventListener("pointerleave", () => pointerOverCanvas = false);
+    const isTyping = (el) => !!el?.closest?.('input, textarea, select, [contenteditable="true"]');
+    function setZoomOutHeld(held) {
+      if (zoomOutHeld === held) return;
+      zoomOutHeld = held;
+      modelStage?.classList.toggle("is-zoom-out", held);
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.code !== "Space" || !zoomToolOn() || isTyping(document.activeElement)) return;
+      if (!pointerOverCanvas && document.activeElement !== document.body) return;
+      e.preventDefault();
+      setZoomOutHeld(true);
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.code !== "Space" || !zoomOutHeld) return;
+      e.preventDefault();
+      setZoomOutHeld(false);
+    });
+    window.addEventListener("blur", () => setZoomOutHeld(false));
+    const zoomHud = document.getElementById("v2ZoomHud");
+    const zoomValue = document.getElementById("v2ZoomValue");
+    const zoomOutBtn = document.getElementById("v2ZoomOutBtn");
+    const zoomInBtn = document.getElementById("v2ZoomInBtn");
+    const ZOOM_HUD_STEP = 50;
+    const inspectorCard = document.querySelector("#v2InspectorPanel .ds-dock-panel");
+    let shownZoom = null;
+    syncZoomHud = () => {
+      if (!zoomHud || zoomHud.classList.contains("hidden")) return;
+      const card = !state.rightCollapsed && !state.uiHidden ? inspectorCard?.getBoundingClientRect() : null;
+      zoomHud.classList.toggle("is-beside-inspector", !!card && card.height > 0 && card.bottom > zoomHud.getBoundingClientRect().top - 8);
+      const pct = Math.round(zoomPercent());
+      if (pct === shownZoom) return;
+      shownZoom = pct;
+      zoomValue.textContent = `${pct}%`;
+      const down = nextZoomLevel(-ZOOM_HUD_STEP);
+      const up = nextZoomLevel(ZOOM_HUD_STEP);
+      zoomOutBtn.disabled = pct <= ZOOM_MIN_PCT;
+      zoomInBtn.disabled = pct >= ZOOM_MAX_PCT;
+      zoomOutBtn.setAttribute("aria-label", `Zoom out to ${down}%`);
+      zoomOutBtn.dataset.tooltip = `Zoom out to ${down}%`;
+      zoomInBtn.setAttribute("aria-label", `Zoom in to ${up}%`);
+      zoomInBtn.dataset.tooltip = `Zoom in to ${up}%`;
+    };
+    const stepZoomLevel = (step) => animateCameraTo(spherical.theta, spherical.phi, radiusForPercent(nextZoomLevel(step)));
+    zoomOutBtn?.addEventListener("click", () => stepZoomLevel(-ZOOM_HUD_STEP));
+    zoomInBtn?.addEventListener("click", () => stepZoomLevel(ZOOM_HUD_STEP));
     canvas.addEventListener("mousemove", (e) => {
       if (!isDragging) measureTool?.pointerMove(e);
     });
@@ -32975,9 +33091,7 @@ void main() {
         const hitMesh = hits[0].object;
         selectMeshInInspector(hitMesh);
       } else {
-        state.selectedMesh = null;
-        updateMaterialsForState();
-        clearObjectInspector();
+        clearSelection();
       }
     }
     let animFrame = null;
@@ -33320,9 +33434,12 @@ void main() {
       const selectGroupActive = !measureTool.active && !sectionTool.editing;
       setToolbarBtnActive(btnSelect, selectGroupActive);
       setToolbarBtnActive(btnMeasure, measureTool.active);
-      setToolbarBtnActive(btnSection, sectionTool.enabled);
+      setToolbarBtnActive(btnSection, sectionTool.editing);
       modelStage?.classList.toggle("mode-measure", measureTool.active || sectionTool.wantsClick());
       modelStage?.classList.toggle("mode-pan", state.navMode === "pan");
+      modelStage?.classList.toggle("mode-zoom", zoomToolOn());
+      if (!zoomToolOn()) setZoomOutHeld(false);
+      zoomHud?.classList.toggle("hidden", !zoomToolOn());
       document.querySelectorAll("[data-nav-mode]").forEach((item) => {
         item.setAttribute("aria-checked", String(item.dataset.navMode === state.navMode));
       });
@@ -33359,12 +33476,17 @@ void main() {
       else sectionTool.setEnabled(true);
     }
     function closeSectionTool() {
-      sectionTool.setEnabled(false);
+      sectionTool.setEditing(false);
       setToolMenuOpen("section", false);
     }
     if (btnHome) {
       btnHome.addEventListener("click", () => {
-        animateCameraTo(0.58, 1.12, 105, [1, 8, 0]);
+        animateCameraTo(0.58, 1.12, HOME_RADIUS, [1, 8, 0]);
+        resetModelDisplay();
+      });
+      btnHome.addEventListener("dblclick", () => {
+        if (sectionTool.enabled) sectionTool.setEnabled(false);
+        setToolMenuOpen("section", false);
       });
     }
     function setNavMode(mode) {
@@ -33377,7 +33499,6 @@ void main() {
       setNavMode("select");
       closeAllPoppers();
     });
-    btnXray?.addEventListener("click", cycleXray);
     btnMeasure?.addEventListener("click", () => {
       if (measureTool.active) {
         closeMeasureTool();
@@ -33494,11 +33615,11 @@ void main() {
     function syncPanelsButton() {
       const btn = document.querySelector('[data-tool="panels"]');
       if (!btn) return;
-      const collapsed = !!(state.leftCollapsed && state.rightCollapsed);
-      btn.classList.toggle("bg-primary", collapsed);
-      btn.classList.toggle("text-primary-foreground", collapsed);
-      btn.setAttribute("aria-pressed", String(collapsed));
-      const label = collapsed ? "Show side panels" : "Hide side panels";
+      const hidden = state.uiHidden;
+      btn.classList.toggle("bg-primary", hidden);
+      btn.classList.toggle("text-primary-foreground", hidden);
+      btn.setAttribute("aria-pressed", String(hidden));
+      const label = hidden ? "Show panels" : "Hide panels";
       btn.title = label;
       btn.setAttribute("aria-label", label);
     }
@@ -33537,9 +33658,11 @@ void main() {
         objectEmpty.classList.remove("hidden");
       }
     }
-    function selectMeshInInspector(mesh) {
+    function selectMeshInInspector(mesh, { reveal = "auto" } = {}) {
       state.selectedMesh = mesh;
+      state.storeySelection = null;
       updateMaterialsForState();
+      markStructureRow(mesh.userData.storey);
       const ud = mesh.userData;
       const preset = SAMPLE_OBJECTS[ud.id];
       const info = preset || {
@@ -33590,9 +33713,8 @@ void main() {
           <div class="text-[13px] font-semibold text-heading leading-snug">${info.name}</div>
           <div class="mt-1 tabular-nums text-[10px] text-muted-foreground">GlobalId: ${info.globalId}</div>
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <button type="button" id="v2ObjFocusBtn" class="flex h-8 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Focus</button>
-          <button type="button" id="v2ObjXrayBtn" class="flex h-8 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">X-ray</button>
           <button type="button" id="v2ObjBcfBtn" class="flex h-8 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">BCF issue</button>
         </div>
         <section class="rounded-md border border-border bg-background p-3 space-y-1">
@@ -33612,26 +33734,98 @@ void main() {
           ${qtyRows}
         </section>
       `;
-        document.getElementById("v2ObjectClearBtn")?.addEventListener("click", () => {
-          state.selectedMesh = null;
-          updateMaterialsForState();
-          clearObjectInspector();
-        });
+        document.getElementById("v2ObjectClearBtn")?.addEventListener("click", clearSelection);
         document.getElementById("v2ObjFocusBtn")?.addEventListener("click", () => {
           const worldPos = new Vector3();
           mesh.getWorldPosition(worldPos);
           animateCameraTo(spherical.theta, spherical.phi, 36, [worldPos.x, worldPos.y, worldPos.z]);
         });
-        document.getElementById("v2ObjXrayBtn")?.addEventListener("click", cycleXray);
         document.getElementById("v2ObjBcfBtn")?.addEventListener("click", () => {
           startNewBcfIssue({ elementId: mesh.userData.id });
         });
       }
-      switchRightTab("object");
+      if (reveal === "object") switchRightTab("object");
+      if (reveal !== "auto") return;
+      const issueCount = showSelectionIssues({
+        kind: "element",
+        label: preset?.name || ud.name,
+        elementId: ud.id,
+        match: (iss) => iss.links.some((link) => link.elementId === ud.id)
+      });
+      if (issueCount === 0) switchRightTab("object");
     }
-    function selectObjectById(objId) {
-      const found = selectableMeshes.find((m) => m.userData.id === objId) || selectableMeshes[0];
-      if (found) selectMeshInInspector(found);
+    function selectObjectById(objId, opts) {
+      const found = selectableMeshes.find((m) => m.userData.id === objId);
+      if (found) selectMeshInInspector(found, opts);
+    }
+    const structureTreeRows = [...document.querySelectorAll("#v2StructurePanel .ds-tree-row")];
+    const treeRowLabel = (row) => row.querySelector("span[title]")?.getAttribute("title") || "";
+    function markStructureRow(label) {
+      structureTreeRows.forEach((row) => {
+        const on = !!label && treeRowLabel(row) === label;
+        row.classList.toggle("bg-primary/10", on);
+        if (on) {
+          row.setAttribute("aria-current", "true");
+          row.scrollIntoView({ block: "nearest" });
+        } else {
+          row.removeAttribute("aria-current");
+        }
+      });
+    }
+    function issueStoreys(iss) {
+      const ids = new Set(iss.links.map((link) => link.elementId).filter(Boolean));
+      return new Set(selectableMeshes.filter((m) => ids.has(m.userData.id)).map((m) => m.userData.storey));
+    }
+    function selectStorey(label) {
+      const def = STOREY_DEFS.find((d2) => d2.label === label);
+      state.selectedMesh = null;
+      state.storeySelection = new Set(selectableMeshes.filter((m) => m.userData.storey === label));
+      updateMaterialsForState();
+      markStructureRow(label);
+      const name = def?.key || label.replace("IfcBuildingStorey/", "");
+      const selection = { kind: "storey", label: name, match: (iss) => issueStoreys(iss).has(label) };
+      const issueCount = showSelectionIssues(selection);
+      renderStoreySummary(def, name, BCF_ISSUES2.filter(selection.match).length, selection);
+      if (issueCount === 0) switchRightTab("object");
+    }
+    function renderStoreySummary(def, name, issueCount, selection) {
+      if (!objectDetail || !objectEmpty) return;
+      objectEmpty.classList.add("hidden");
+      objectDetail.classList.remove("hidden");
+      const row = (label, value) => `
+        <div class="flex items-center justify-between border-b border-border/60 py-2 last:border-0">
+          <span class="text-muted-foreground">${label}</span>
+          <span class="font-medium text-foreground text-right">${value}</span>
+        </div>`;
+      objectDetail.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span class="rounded bg-primary/10 px-2 py-1 tabular-nums text-[10px] font-semibold text-primary">IfcBuildingStorey</span>
+        <button type="button" data-role="clear-selection" class="text-[10px] text-muted-foreground hover:text-foreground">Clear selection \xD7</button>
+      </div>
+      <div>
+        <div class="text-[13px] font-semibold text-heading leading-snug">${escapeHtml(name)}</div>
+        <div class="mt-1 text-[10px] text-muted-foreground">Architecture \xB7 storey selected in the Structure tree</div>
+      </div>
+      <section class="rounded-md border border-border bg-background p-3 space-y-1">
+        <div class="text-[10px] font-semibold text-primary mb-1">Storey</div>
+        ${row("Elevation", `<span class="tabular-nums">${escapeHtml(def?.elev || "\u2014")}</span>`)}
+        ${row("Elements", `<span class="tabular-nums">${def?.elements?.toLocaleString("en-US") ?? "\u2014"}</span>`)}
+        ${row("Discipline model", "Architecture")}
+        ${row(
+        "Issues",
+        issueCount ? `<button type="button" data-role="show-issues" class="font-semibold text-primary hover:underline tabular-nums">${issueCount} \xB7 Show in BCF</button>` : "No issues"
+      )}
+      </section>`;
+      objectDetail.querySelector('[data-role="clear-selection"]').addEventListener("click", clearSelection);
+      objectDetail.querySelector('[data-role="show-issues"]')?.addEventListener("click", () => showSelectionIssues(selection));
+    }
+    function clearSelection() {
+      state.selectedMesh = null;
+      state.storeySelection = null;
+      updateMaterialsForState();
+      clearObjectInspector();
+      markStructureRow(null);
+      clearSelectionIssues();
     }
     if (tabFilterPanel) {
       let getClassFilter = function() {
@@ -33822,8 +34016,18 @@ void main() {
           const matchQuery = !q || [iss.id, iss.title, iss.discipline, iss.company, userById(iss.assignee)?.name || "", ...iss.labels].some(
             (text) => text.toLowerCase().includes(q)
           );
-          return matchQuery && matchesBcfFilters(iss);
+          return matchQuery && matchesBcfFilters(iss) && (!bcfSelection || bcfSelection.match(iss));
         });
+      }, renderSelectionBar = function() {
+        bcfSelectionBar.hidden = !bcfSelection;
+        if (!bcfSelection) return bcfSelectionBar.innerHTML = "";
+        const count = BCF_ISSUES2.filter(bcfSelection.match).length;
+        const countText = `${count} issue${count === 1 ? "" : "s"}`;
+        bcfSelectionBar.innerHTML = `
+        <span class="v2-bcf-selection-label">${bcfSelection.kind === "storey" ? "Selected storey" : "Selected element"}</span>
+        <button type="button" class="v2-chip v2-chip-removable" aria-pressed="true" data-role="clear-bcf-selection" aria-label="${escapeHtml(bcfSelection.label)}, ${countText}. Show all issues" title="${escapeHtml(bcfSelection.label)} \xB7 Show all issues">
+          <span class="v2-chip-text">${escapeHtml(bcfSelection.label)}</span><span class="v2-chip-count tabular-nums">\xB7 ${countText}</span>${iconMarkup("close", { size: 12 })}
+        </button>`;
       }, renderBcfIssuesList = function() {
         const filtered = filteredBcfIssues();
         bcfCountBadge.textContent = String(filtered.length);
@@ -33838,7 +34042,7 @@ void main() {
             <div class="mt-2 truncate text-[14px] font-semibold ds-text-primary">${escapeHtml(iss.title)}</div>
             <div class="mt-1 truncate text-[12px] ds-text-secondary">${escapeHtml(userById(iss.assignee)?.name || "Not assigned")} \xB7 Due ${formatDate(iss.due) || "\u2014"}</div>
           </button>`
-        ).join("") : '<div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">No issues match the current filters.</div>';
+        ).join("") : `<div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">${bcfSelection && !BCF_ISSUES2.some(bcfSelection.match) ? `No issues on ${bcfSelection.kind === "storey" ? escapeHtml(bcfSelection.label) : "this element"} yet.` : "No issues match the current filters."}</div>`;
       }, showIssueDetail = function(iss) {
         state.bcfOpenIssue = iss;
         bcfHeader.classList.add("hidden");
@@ -33850,19 +34054,21 @@ void main() {
         const open = state.bcfOpenIssue;
         if (open?.isNew) removeBcfPin(open);
         state.bcfOpenIssue = null;
-      }, openBcfIssueDetail = function(issueId, { fly = true } = {}) {
+      }, openBcfIssueDetail = function(issueId, { fly = true, select = true } = {}) {
         const iss = BCF_ISSUES2.find((x) => x.id === issueId);
         if (!iss) return;
         if (!state.bcfOpenIssue) returnView = captureView();
         leaveOpenIssue();
         if (fly && iss.viewpoints.length) goToView2(iss.viewpoints[0]);
+        const linked = select && iss.links.find((link) => link.elementId);
+        if (linked) selectObjectById(linked.elementId, { reveal: "none" });
         showIssueDetail(iss);
-      }, closeBcfIssueDetail = function() {
+      }, closeBcfIssueDetail = function({ restoreView = true } = {}) {
         leaveOpenIssue();
         bcfDetailView.classList.add("hidden");
         bcfHeader.classList.remove("hidden");
         bcfBody.classList.remove("hidden");
-        if (returnView) goToView2(returnView);
+        if (returnView && restoreView) goToView2(returnView);
         returnView = null;
         renderBcfIssuesList();
         renderPinsNote();
@@ -33968,6 +34174,35 @@ void main() {
         renderBcfIssuesList();
       });
       bcfListedIssues = filteredBcfIssues;
+      const bcfSelectionBar = document.getElementById("v2BcfSelection");
+      let bcfSelection = null;
+      bcfSelectionBar.addEventListener("click", (e) => {
+        if (e.target.closest('[data-role="clear-bcf-selection"]')) clearSelectionIssues();
+      });
+      showSelectionIssues = (selection) => {
+        if (state.bcfOpenIssue?.isNew) return -1;
+        bcfSelection = selection;
+        renderSelectionBar();
+        const matches = BCF_ISSUES2.filter(selection.match);
+        if (matches.length === 1) {
+          openBcfIssueDetail(matches[0].id, { fly: false, select: false });
+          updateRightPanelState(false);
+        } else if (matches.length > 1) {
+          if (state.bcfOpenIssue) closeBcfIssueDetail({ restoreView: false });
+          else renderBcfIssuesList();
+          switchRightTab("bcf");
+          updateRightPanelState(false);
+        } else {
+          renderBcfIssuesList();
+        }
+        return matches.length;
+      };
+      clearSelectionIssues = () => {
+        if (!bcfSelection) return;
+        bcfSelection = null;
+        renderSelectionBar();
+        renderBcfIssuesList();
+      };
       bcfListContainer.addEventListener("click", (e) => {
         const card = e.target.closest("[data-issue-id]");
         if (card) openBcfIssueDetail(card.dataset.issueId);
@@ -33981,7 +34216,7 @@ void main() {
         return `${d2.getFullYear()}-${String(d2.getMonth() + 1).padStart(2, "0")}-${String(d2.getDate()).padStart(2, "0")}`;
       };
       startNewBcfIssue = startNewIssue;
-      bcfNewIssueBtn.addEventListener("click", () => startNewIssue());
+      bcfNewIssueBtn.addEventListener("click", () => startNewIssue({ elementId: bcfSelection?.elementId || null }));
       btnTabBcf.addEventListener("click", () => {
         if (state.bcfOpenIssue) closeBcfIssueDetail();
       });
@@ -34050,13 +34285,20 @@ void main() {
           const preset = SAMPLE_OBJECTS[id] || {};
           return { ifcClass: preset.ifcClass || ud.ifcClass, name: preset.name || ud.name, storey: preset.storey || ud.storey };
         },
-        selectElement: (id) => selectObjectById(id),
+        selectElement: (id) => selectObjectById(id, { reveal: "object" }),
         selectedElementId: () => state.selectedMesh?.userData.id || null,
         commentAuthor: COMMENT_AUTHOR
       };
       onBcfPinClick = (iss) => {
         if (BCF_ISSUES2.includes(iss)) openBcfIssueDetail(iss.id);
       };
+      BCF_ISSUES2.forEach((iss) => {
+        const linked = iss.links.find((link) => link.elementId);
+        const center = linked && elementCenter(linked.elementId);
+        if (!center) return;
+        iss.pos3D = center;
+        if (iss.viewpoints[0]) iss.viewpoints[0].target = center.toArray();
+      });
       fillAssigneeOptions();
       applyBcfFilters();
       renderPinsNote();
@@ -34093,9 +34335,13 @@ void main() {
     }
     updateLeftPanelState(false);
     document.querySelector('[data-tool="panels"]')?.addEventListener("click", () => {
-      const expand = state.leftCollapsed && state.rightCollapsed;
-      updateLeftPanelState(!expand);
-      updateRightPanelState(!expand);
+      state.uiHidden = !state.uiHidden;
+      document.body.classList.toggle("is-ui-hidden", state.uiHidden);
+      if (state.uiHidden) {
+        const colorPopover = document.getElementById("v2ColorPickerPopover");
+        if (colorPopover) colorPopover.style.display = "none";
+      }
+      syncPanelsButton();
     });
     const structureRows = leftStructurePanel ? Array.from(leftStructurePanel.querySelectorAll(".ds-tree-row")) : [];
     function applyStructureFilter(query) {
@@ -34105,6 +34351,66 @@ void main() {
       });
     }
     structureSearchInput?.addEventListener("input", () => applyStructureFilter(structureSearchInput.value));
+    const isProjectLabel = (label) => label.includes("IfcProject");
+    const layerName = (label) => isProjectLabel(label) ? "the project" : label.replace("IfcBuildingStorey/", "");
+    const XRAY_NEXT = { visible: "translucent", translucent: "hidden", hidden: "visible" };
+    const XRAY_RANK = { visible: 0, translucent: 1, hidden: 2 };
+    const EYE_UI = {
+      visible: { icon: "eye-open", label: (name) => `Make ${name} translucent` },
+      translucent: { icon: "xray", label: (name) => `Hide ${name}` },
+      hidden: { icon: "eye-off", label: (name) => `Show ${name}` }
+    };
+    const eyeStates = /* @__PURE__ */ new Map();
+    let isolatedLabel = null;
+    const eyeOf = (label) => eyeStates.get(label) || "visible";
+    const strongest = (...states) => states.reduce((a, b) => XRAY_RANK[b] > XRAY_RANK[a] ? b : a, "visible");
+    const projectEye = () => strongest(...[...eyeStates].filter(([label]) => isProjectLabel(label)).map(([, st]) => st));
+    layerXray = (m) => m.userData.model === "Architecture" ? strongest(projectEye(), eyeOf("Architecture"), eyeOf(m.userData.storey)) : projectEye();
+    function applyModelVisibility() {
+      const iso = isolatedLabel;
+      const projectState = projectEye();
+      STOREY_DEFS.forEach((def) => {
+        const group = storeyGroups[def.key];
+        if (!group) return;
+        const insideIsolation = !iso || isProjectLabel(iso) || iso === "Architecture" || iso === def.label;
+        group.visible = strongest(projectState, eyeOf("Architecture"), eyeOf(def.label)) !== "hidden" && insideIsolation;
+      });
+      Object.entries(disciplineGroups).forEach(([name, group]) => {
+        group.visible = state.loadedModels.has(name) && projectState !== "hidden" && (!iso || isProjectLabel(iso));
+      });
+      updateMaterialsForState();
+    }
+    function setRowEye(row, eye) {
+      const eyeBtn = row.querySelector(".ds-tree-visibility-btn");
+      if (!eyeBtn) return;
+      const label = treeRowLabel(row);
+      if (eye === "visible") eyeStates.delete(label);
+      else eyeStates.set(label, eye);
+      const ui = EYE_UI[eye];
+      eyeBtn.dataset.state = eye;
+      eyeBtn.innerHTML = iconMarkup(ui.icon);
+      eyeBtn.title = ui.label(layerName(label));
+      eyeBtn.setAttribute("aria-label", eyeBtn.title);
+      row.classList.toggle("opacity-50", eye === "hidden");
+    }
+    const targetButtons = structureTreeRows.map((row) => row.querySelector(".ds-tree-focus-btn")).filter(Boolean);
+    function syncTargetButtons() {
+      targetButtons.forEach((btn) => {
+        const label = treeRowLabel(btn.closest(".ds-tree-row"));
+        const on = label === isolatedLabel;
+        const text = on ? "Show the whole model" : `Isolate ${layerName(label)}`;
+        btn.setAttribute("aria-pressed", String(on));
+        btn.title = text;
+        btn.setAttribute("aria-label", text);
+      });
+    }
+    function resetModelDisplay() {
+      structureTreeRows.forEach((row) => setRowEye(row, "visible"));
+      isolatedLabel = null;
+      syncTargetButtons();
+      applyModelVisibility();
+    }
+    structureTreeRows.forEach((row) => setRowEye(row, "visible"));
     if (leftStructurePanel) {
       let applyStoreyTint = function(stKey, colorHex) {
         const tintMeshes = (grp) => {
@@ -34140,37 +34446,28 @@ void main() {
       leftStructurePanel.querySelectorAll(".ds-tree-visibility-btn").forEach((eyeBtn) => {
         eyeBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          const svg = eyeBtn.querySelector("svg");
           const row = eyeBtn.closest(".ds-tree-row");
-          const titleSpan = row ? row.querySelector("span[title]") : null;
-          const label = titleSpan ? titleSpan.getAttribute("title") : "";
-          const hiddenNow = !eyeBtn.dataset.hidden;
-          eyeBtn.dataset.hidden = hiddenNow ? "1" : "";
-          if (svg) {
-            svg.classList.toggle("text-primary", !hiddenNow);
-            svg.classList.toggle("text-muted-foreground/40", hiddenNow);
-          }
-          if (row) row.classList.toggle("opacity-50", hiddenNow);
-          if (label.includes("IfcProject") || label === "Architecture") {
-            Object.values(storeyGroups).forEach((g) => {
-              g.visible = !hiddenNow;
-            });
-          } else if (label.startsWith("IfcBuildingStorey/")) {
-            const stKey = label.replace("IfcBuildingStorey/", "");
-            if (storeyGroups[stKey]) {
-              storeyGroups[stKey].visible = !hiddenNow;
-            }
-          }
+          if (!row) return;
+          setRowEye(row, XRAY_NEXT[eyeOf(treeRowLabel(row))]);
+          applyModelVisibility();
         });
       });
-      leftStructurePanel.querySelectorAll(".ds-tree-focus-btn").forEach((focusBtn) => {
+      targetButtons.forEach((focusBtn) => {
         focusBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           const row = focusBtn.closest(".ds-tree-row");
-          const titleSpan = row ? row.querySelector("span[title]") : null;
-          const label = titleSpan ? titleSpan.getAttribute("title") : "";
-          leftStructurePanel.querySelectorAll(".ds-tree-row").forEach((r) => r.classList.remove("bg-primary/10"));
-          if (row) row.classList.add("bg-primary/10");
+          const label = treeRowLabel(row);
+          const isolate = isolatedLabel !== label;
+          isolatedLabel = isolate ? label : null;
+          if (isolate) {
+            structureTreeRows.filter((r) => {
+              const l = treeRowLabel(r);
+              return l === label || !isProjectLabel(label) && (isProjectLabel(l) || l === "Architecture" && label !== "Architecture");
+            }).filter((r) => eyeOf(treeRowLabel(r)) === "hidden").forEach((r) => setRowEye(r, "visible"));
+          }
+          syncTargetButtons();
+          applyModelVisibility();
+          if (!isolate) return;
           if (label.startsWith("IfcBuildingStorey/")) {
             const stKey = label.replace("IfcBuildingStorey/", "");
             const sDef = STOREY_DEFS.find((d2) => d2.key === stKey);
@@ -34178,13 +34475,15 @@ void main() {
               const centerY = sDef.y + sDef.h / 2;
               animateCameraTo(spherical.theta, 1.22, 48, [1, centerY, 0]);
             }
-            const meshOnStorey = selectableMeshes.find((m) => m.userData.storey === label);
-            if (meshOnStorey) selectMeshInInspector(meshOnStorey);
+            selectStorey(label);
           } else if (label.includes("IfcProject") || label === "Architecture") {
-            animateCameraTo(0.58, 1.12, 105, [1, 8, 0]);
+            animateCameraTo(0.58, 1.12, HOME_RADIUS, [1, 8, 0]);
+            clearSelection();
+            markStructureRow(label);
           }
         });
       });
+      syncTargetButtons();
       let activeColorTargetKey = null;
       let activeColorBtn = null;
       const colorPopover = document.getElementById("v2ColorPickerPopover");
@@ -34268,13 +34567,12 @@ void main() {
       leftStructurePanel.querySelectorAll(".ds-tree-row").forEach((row) => {
         row.addEventListener("click", (e) => {
           if (e.target.closest("button")) return;
-          leftStructurePanel.querySelectorAll(".ds-tree-row").forEach((r) => r.classList.remove("bg-primary/10"));
-          row.classList.add("bg-primary/10");
-          const titleSpan = row.querySelector("span[title]");
-          const label = titleSpan ? titleSpan.getAttribute("title") : "";
+          const label = treeRowLabel(row);
           if (label.startsWith("IfcBuildingStorey/")) {
-            const meshOnStorey = selectableMeshes.find((m) => m.userData.storey === label);
-            if (meshOnStorey) selectMeshInInspector(meshOnStorey);
+            selectStorey(label);
+          } else if (label.includes("IfcProject") || label === "Architecture") {
+            clearSelection();
+            markStructureRow(label);
           }
         });
       });
@@ -34289,9 +34587,7 @@ void main() {
           const count = DISCIPLINE_COUNTS[modelName] || 850;
           if (state.loadedModels.has(modelName)) return;
           state.loadedModels.add(modelName);
-          if (disciplineGroups[modelName]) {
-            disciplineGroups[modelName].visible = true;
-          }
+          applyModelVisibility();
           if (nameSpan) {
             nameSpan.classList.remove("text-muted-foreground");
             nameSpan.classList.add("text-foreground");

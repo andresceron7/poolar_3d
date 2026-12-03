@@ -5,7 +5,7 @@
  * renderIcons() fills them.
  *
  * DS gaps: icons with no DS equivalent (`ds: null`) fall back to a Lucide glyph
- * and get `data-ds-gap`. They use the normal icon colour; open the page with
+ * and get `data-ds-gap`; icons drawn for the prototype (`custom`) get it too. They use the normal icon colour; open the page with
  * `?ds-gaps` to outline them for a review. Full list in docs/design-system-notes.md.
  */
 
@@ -63,13 +63,10 @@ export const ICONS = {
     lucide: "<path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/>",
     ds: null,
   },
-  "eye": {  // DS: eye
-    ds: { viewBox: "0 0 24 24", body: "<path d=\"M22.5 11.9998C21.3862 13.7734 19.836 15.2316 17.9976 16.2348C16.1592 17.2381 14.0942 17.7528 12 17.7298C9.90581 17.7528 7.84076 17.2381 6.00237 16.2348C4.16398 15.2316 2.61376 13.7734 1.5 11.9998C2.61376 10.2262 4.16398 8.76801 6.00237 7.76478C7.84076 6.76154 9.90581 6.2468 12 6.26978C14.0942 6.2468 16.1592 6.76154 17.9976 7.76478C19.836 8.76801 21.3862 10.2262 22.5 11.9998Z\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M12 17.73C15.1646 17.73 17.73 15.1646 17.73 12C17.73 8.83543 15.1646 6.27002 12 6.27002C8.83543 6.27002 6.27002 8.83543 6.27002 12C6.27002 15.1646 8.83543 17.73 12 17.73Z\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M12 13.9098C13.0548 13.9098 13.91 13.0546 13.91 11.9998C13.91 10.9449 13.0548 10.0898 12 10.0898C10.9451 10.0898 10.09 10.9449 10.09 11.9998C10.09 13.0546 10.9451 13.9098 12 13.9098Z\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path>" },
-  },
-  "eye-open": {  // DS: Eye (X-ray: element visible; pairs with eye-off)
+  "eye-open": {  // DS: Eye (Structure tree eye: layer visible; pairs with eye-off)
     ds: { viewBox: "0 0 20 20", body: "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10 5.97951C7.80565 5.97951 6.02678 7.75838 6.02678 9.95272C6.02678 12.1471 7.80565 13.9259 10 13.9259C12.1943 13.9259 13.9732 12.1471 13.9732 9.95272C13.9732 7.75838 12.1943 5.97951 10 5.97951ZM7.27678 9.95272C7.27678 8.44873 8.49601 7.22951 10 7.22951C11.504 7.22951 12.7232 8.44873 12.7232 9.95272C12.7232 11.4567 11.504 12.6759 10 12.6759C8.49601 12.6759 7.27678 11.4567 7.27678 9.95272Z\" fill=\"currentColor\"></path><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10 2.63135C5.4011 2.63135 1.82303 6.22188 0.0680231 9.66922C-0.0226744 9.84738 -0.0226744 10.0582 0.0680231 10.2363C1.82303 13.6837 5.4011 17.2742 10 17.2742C14.5989 17.2742 18.177 13.6837 19.932 10.2363C20.0227 10.0582 20.0227 9.84738 19.932 9.66922C18.177 6.22188 14.5989 2.63135 10 2.63135ZM10 16.0242C6.19049 16.0242 3.02544 13.0967 1.33057 9.95278C3.02544 6.8089 6.19049 3.88135 10 3.88135C13.8095 3.88135 16.9746 6.8089 18.6694 9.95278C16.9746 13.0967 13.8095 16.0242 10 16.0242Z\" fill=\"currentColor\"></path>" },
   },
-  "eye-off": {  // DS: Hide (X-ray: element hidden)
+  "eye-off": {  // DS: Hide (Structure tree eye: layer hidden)
     ds: { viewBox: "0 0 20 20", body: "<path d=\"M0.852709 1.69199L18.2634 19.1027L19.1473 18.2188L1.73659 0.808105L0.852709 1.69199Z\" fill=\"currentColor\"></path><path d=\"M10 2.63394C8.50169 2.63394 7.11173 3.01506 5.85787 3.64817L6.7975 4.5878C7.79371 4.14225 8.86842 3.88394 10 3.88394C13.8095 3.88394 16.9746 6.81149 18.6694 9.95537C17.9569 11.277 16.9846 12.5604 15.8139 13.6042L16.6984 14.4887C18.0738 13.2464 19.1732 11.7293 19.932 10.2389C20.0227 10.0608 20.0227 9.84997 19.932 9.67182C18.177 6.22448 14.5989 2.63394 10 2.63394Z\" fill=\"currentColor\"></path><path d=\"M13.1406 15.3503L14.0826 16.2924C12.8444 16.9076 11.4747 17.2768 10 17.2768C5.4011 17.2768 1.82303 13.6863 0.0680231 10.2389C-0.0226744 10.0608 -0.0226744 9.84997 0.0680231 9.67182C0.818137 8.19838 1.90129 6.69878 3.25484 5.46456L4.13906 6.34878C2.98929 7.38483 2.03349 8.65149 1.33057 9.95537C3.02544 13.0993 6.19049 16.0268 10 16.0268C11.1082 16.0268 12.1618 15.7791 13.1406 15.3503Z\" fill=\"currentColor\"></path><path d=\"M6.29854 8.50826C6.1231 8.95669 6.02679 9.44478 6.02679 9.95537C6.02679 12.1497 7.80565 13.9286 10 13.9286C10.5106 13.9286 10.9987 13.8323 11.4471 13.6568L10.4344 12.6441C10.2929 12.6668 10.1479 12.6786 10 12.6786C8.49601 12.6786 7.27679 11.4594 7.27679 9.95537C7.27679 9.80752 7.28857 9.66242 7.31125 9.52096L6.29854 8.50826Z\" fill=\"currentColor\"></path><path d=\"M8.48918 6.27948L9.48961 7.27991C9.65494 7.24856 9.82555 7.23216 10 7.23216C11.504 7.23216 12.7232 8.45138 12.7232 9.95537C12.7232 10.1298 12.7068 10.3004 12.6755 10.4658L13.6759 11.4662C13.8675 11.0004 13.9732 10.4902 13.9732 9.95537C13.9732 7.76102 12.1943 5.98216 10 5.98216C9.46513 5.98216 8.95494 6.08785 8.48918 6.27948Z\" fill=\"currentColor\"></path>" },
   },
   "camera": {  // DS: photography (saved view rows)
@@ -80,10 +77,6 @@ export const ICONS = {
   },
   "hand": {  // DS gap: Lucide fallback (hand). DS "Drag" is a grip handle, not a hand.
     lucide: "<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\"/><path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\"/><path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>",
-    ds: null,
-  },
-  "orbit": {  // DS gap: Lucide fallback (orbit)
-    lucide: "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\"/><path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\"/>",
     ds: null,
   },
   "ruler": {  // DS: ruler-combined
@@ -125,8 +118,9 @@ export const ICONS = {
   "building": {  // DS: building-construction
     ds: { viewBox: "0 0 24 24", body: "<path d=\"M19.65 22.4998H4.34998V7.19971H10.09L12 11.0198H19.65V22.4998Z\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M0.52002 22.5H23.48\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M7.21997 14.8501H9.12997\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M7.21997 11.02H9.12997\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M7.21997 18.6699H9.12997\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M11.04 18.6699H12.96\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M14.87 18.6699H16.78\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M11.04 14.8501H12.96\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M14.87 14.8501H16.78\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M6.26001 0.5V7.2\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M17.74 2.41016V10.0701\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M12 0.5V10.07\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M4.34998 3.37012H12\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M12 6.24023H19.65\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path>" },
   },
-  "focus": {  // DS: ArrowsExpand
-    ds: { viewBox: "0 0 24 24", body: "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M3.29289 20.7071C2.90237 20.3166 2.90237 19.6834 3.29289 19.2929L9.29289 13.2929C9.68342 12.9024 10.3166 12.9024 10.7071 13.2929C11.0976 13.6834 11.0976 14.3166 10.7071 14.7071L4.70711 20.7071C4.31658 21.0976 3.68342 21.0976 3.29289 20.7071Z\" fill=\"currentColor\"></path><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M13.2929 10.7071C12.9024 10.3166 12.9024 9.68342 13.2929 9.29289L19.2929 3.29289C19.6834 2.90237 20.3166 2.90237 20.7071 3.29289C21.0976 3.68342 21.0976 4.31658 20.7071 4.70711L14.7071 10.7071C14.3166 11.0976 13.6834 11.0976 13.2929 10.7071Z\" fill=\"currentColor\"></path><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M3.29289 20.7071C3.10536 20.5196 3 20.2652 3 20L3 15C3 14.4477 3.44772 14 4 14C4.55228 14 5 14.4477 5 15V19H9C9.55228 19 10 19.4477 10 20C10 20.5523 9.55228 21 9 21L4 21C3.73478 21 3.48043 20.8946 3.29289 20.7071Z\" fill=\"currentColor\"></path><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M20 3C20.5523 3 21 3.44772 21 4V9C21 9.55228 20.5523 10 20 10C19.4477 10 19 9.55228 19 9V5L15 5C14.4477 5 14 4.55228 14 4C14 3.44772 14.4477 3 15 3L20 3Z\" fill=\"currentColor\"></path>" },
+  "target": {  // Custom (drawn for the prototype, 2026-12-03; not in the DS): Structure tree › Isolate.
+    // The centre ring (.icon-target-center) turns brand orange while the layer is isolated.
+    custom: { viewBox: "0 0 24 24", body: "<circle cx=\"12\" cy=\"12\" r=\"7\" stroke=\"currentColor\" stroke-width=\"1.5\"></circle><path d=\"M12 2V6.5M12 17.5V22M2 12H6.5M17.5 12H22\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"></path><circle class=\"icon-target-center\" cx=\"12\" cy=\"12\" r=\"2.25\" stroke=\"currentColor\" stroke-width=\"1.5\"></circle>" },
   },
   "palette": {  // DS gap: Lucide fallback, flagged in prototype colour
     lucide: "<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>",
@@ -157,10 +151,13 @@ export const ICONS = {
   "plus": {  // DS: plus
     ds: { viewBox: "0 0 24 24", body: "<path d=\"M1.5 12H22.5\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M12.005 1.50488V22.5049\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path>" },
   },
+  "minus": {  // DS: minus (zoom out)
+    ds: { viewBox: "0 0 24 24", body: "<path d=\"M1.5 12H22.5\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path>" },
+  },
   "check": {  // DS: Check
     ds: { viewBox: "0 0 24 24", body: "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M17.7071 8.29289C18.0976 8.68342 18.0976 9.31658 17.7071 9.70711L10 17.4142L6.29289 13.7071C5.90237 13.3166 5.90237 12.6834 6.29289 12.2929C6.68342 11.9024 7.31658 11.9024 7.70711 12.2929L10 14.5858L16.2929 8.29289C16.6834 7.90237 17.3166 7.90237 17.7071 8.29289Z\" fill=\"currentColor\"></path>" },
   },
-  "xray": {  // DS: vision
+  "xray": {  // DS: vision (Structure tree eye: layer translucent)
     ds: { viewBox: "0 0 24 24", body: "<mask id=\"mask0_60_3603\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\"><path d=\"M24 0H0V24H24V0Z\" fill=\"white\"></path></mask><g mask=\"url(#mask0_60_3603)\"><path d=\"M1 7V1H7\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M17 1H23V7\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M1 17V23H7\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M17 23H23V17\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M22 11.9998C20.988 13.757 19.5308 15.2164 17.7753 16.2312C16.0197 17.246 14.0278 17.7803 12 17.7803C9.97225 17.7803 7.98029 17.246 6.22474 16.2312C4.46919 15.2164 3.01203 13.757 2 11.9998C3.01203 10.2427 4.46919 8.78315 6.22474 7.76835C7.98029 6.75355 9.97225 6.21924 12 6.21924C14.0278 6.21924 16.0197 6.75355 17.7753 7.76835C19.5308 8.78315 20.988 10.2427 22 11.9998Z\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M22 11.9998C20.988 13.757 19.5308 15.2164 17.7753 16.2312C16.0197 17.246 14.0278 17.7803 12 17.7803C9.97225 17.7803 7.98029 17.246 6.22474 16.2312C4.46919 15.2164 3.01203 13.757 2 11.9998C3.01203 10.2427 4.46919 8.78315 6.22474 7.76835C7.98029 6.75355 9.97225 6.21924 12 6.21924C14.0278 6.21924 16.0197 6.75355 17.7753 7.76835C19.5308 8.78315 20.988 10.2427 22 11.9998Z\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path><path d=\"M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z\" stroke-width=\"1.5\" strokeMiterlimit=\"10\" stroke=\"currentColor\"></path></g>" },
   },
   "settings": {  // DS: Settings
@@ -198,11 +195,14 @@ export const ICONS = {
 export function renderIcon(svg) {
   const def = ICONS[svg.dataset.icon];
   if (!def) return;
-  if (def.ds) {
-    svg.setAttribute('viewBox', def.ds.viewBox);
+  // Custom icons are drawn like the DS ones but still count as DS gaps (?ds-gaps).
+  const drawn = def.ds || def.custom;
+  if (drawn) {
+    svg.setAttribute('viewBox', drawn.viewBox);
     svg.setAttribute('fill', 'none');
-    svg.innerHTML = def.ds.body;
-    delete svg.dataset.dsGap;
+    svg.innerHTML = drawn.body;
+    if (def.custom) svg.dataset.dsGap = '';
+    else delete svg.dataset.dsGap;
   } else {
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('fill', 'none');

@@ -40,6 +40,17 @@
                 <div id="v2BcfPinsLayer" class="pointer-events-none absolute inset-0"></div>
               </div>
 
+              <!-- Zoom level (toolbar › Navigation › Zoom): % of the home view; − / + in 50-point steps -->
+              <div id="v2ZoomHud" class="hidden pointer-events-auto absolute z-40" role="group" aria-label="Zoom level">
+                <button type="button" id="v2ZoomOutBtn" class="ds-icon-btn-s" aria-label="Zoom out" data-tooltip="Zoom out">
+                  <svg data-icon="minus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                </button>
+                <span id="v2ZoomValue" class="v2-zoom-value tabular-nums">100%</span>
+                <button type="button" id="v2ZoomInBtn" class="ds-icon-btn-s" aria-label="Zoom in" data-tooltip="Zoom in">
+                  <svg data-icon="plus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                </button>
+              </div>
+
               <!-- Section hint (options in the toolbar menu) -->
               <div id="v2SectionHud" class="hidden pointer-events-auto absolute left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-xl border ds-border-subtle ds-bg-surface px-4 shadow-md" role="status" aria-live="polite">
                 <span class="text-[12px] font-semibold ds-text-brand">Section:</span>
@@ -131,10 +142,11 @@
           <!-- Floating 3D Toolbar (top, centred in the stage) -->
           <div id="v2ToolbarContainer" class="pointer-events-none">
             <div id="v2MainToolbar" class="hidden md:flex ds-toolbar-card pointer-events-auto" role="toolbar" aria-label="3D tools">
-              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="home" title="Home view" aria-label="Home view">
+              <!-- Click: home view and every layer visible; double-click: also removes the section cut -->
+              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="home" title="Home view (double-click: reset the model)" aria-label="Home view. Double-click to reset the model">
                 <svg data-icon="home" class="icon" width="16" height="16" aria-hidden="true"></svg>
               </button>
-              <!-- Select / Orbit / Pan: the arrow is the main button, the chevron opens the modes -->
+              <!-- Select / Zoom / Pan: the arrow is the main button, the chevron opens the modes -->
               <div class="ds-tb-split">
                 <button type="button" class="ds-icon-btn-s ds-tb-btn bg-primary text-primary-foreground" data-tool="select" title="Select" aria-label="Select" aria-pressed="true">
                   <svg data-icon="pointer" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -146,10 +158,6 @@
 
               <span class="ds-toolbar-divider" aria-hidden="true"></span>
 
-              <!-- X-ray: acts on the selected element (visible → translucent → hidden); unavailable without a selection -->
-              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="xray" data-icon="eye-open" title="X-ray: select an element first" aria-label="X-ray: select an element first" disabled>
-                <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
-              </button>
               <!-- Measure / Section: tool button + chevron with the tool options -->
               <div class="ds-tb-split">
                 <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="measure" title="Measure" aria-label="Measure" aria-pressed="false">
@@ -186,8 +194,8 @@
               <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="help" aria-label="Help" title="Keyboard &amp; mouse controls" aria-haspopup="dialog" aria-expanded="false">
                 <svg data-icon="help" class="icon" width="16" height="16" aria-hidden="true"></svg>
               </button>
-              <!-- Shortcut: collapse both side panels to see the whole model (click again to expand them) -->
-              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="panels" aria-label="Hide side panels" title="Hide side panels" aria-pressed="false">
+              <!-- Hides every panel and card except the toolbar and the view cube (click again to show them) -->
+              <button type="button" class="ds-icon-btn-s ds-tb-btn" data-tool="panels" aria-label="Hide panels" title="Hide panels" aria-pressed="false">
                 <svg data-icon="minimize" class="icon" width="16" height="16" aria-hidden="true"></svg>
               </button>
             </div>
@@ -252,11 +260,11 @@
                   <span class="min-w-0 flex-1 truncate font-semibold ds-text-primary" title="IfcProject/Project Number">IfcProject/Project Number</span>
                   <span class="shrink-0 text-[12px] tabular-nums ds-text-secondary">14409</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -272,11 +280,11 @@
                   <span class="min-w-0 flex-1 truncate font-semibold ds-text-primary" title="Architecture">Architecture</span>
                   <span class="shrink-0 text-[12px] tabular-nums ds-text-secondary">14409</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -291,11 +299,11 @@
                   <span class="ds-elevation-badge" title="Storey elevation">+34.00 m</span>
                   <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">19</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -308,11 +316,11 @@
                   <span class="ds-elevation-badge" title="Storey elevation">+31.00 m</span>
                   <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">154</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -325,11 +333,11 @@
                   <span class="ds-elevation-badge" title="Storey elevation">+26.00 m</span>
                   <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">439</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -342,11 +350,11 @@
                   <span class="ds-elevation-badge" title="Storey elevation">+21.00 m</span>
                   <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">748</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -359,11 +367,11 @@
                   <span class="ds-elevation-badge" title="Storey elevation">+16.00 m</span>
                   <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">800</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -376,11 +384,11 @@
                   <span class="ds-elevation-badge" title="Storey elevation">+11.00 m</span>
                   <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">1081</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -393,11 +401,11 @@
                   <span class="ds-elevation-badge" title="Storey elevation">+6.00 m</span>
                   <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">888</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -410,11 +418,11 @@
                   <span class="ds-elevation-badge" title="Storey elevation">+0.00 m</span>
                   <span class="w-8 text-right text-[12px] tabular-nums ds-text-secondary">826</span>
                   <div class="flex items-center gap-1 shrink-0 ml-1">
-                    <button type="button" title="Focus" aria-label="Focus" class="ds-icon-btn-xs ds-tree-focus-btn">
-                      <svg data-icon="focus" class="icon" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Isolate" aria-label="Isolate" aria-pressed="false" class="ds-icon-btn-xs ds-tree-focus-btn">
+                      <svg data-icon="target" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
-                    <button type="button" title="Hide" aria-label="Hide" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
-                      <svg data-icon="eye" class="icon text-primary" width="16" height="16" aria-hidden="true"></svg>
+                    <button type="button" title="Make translucent" aria-label="Make translucent" data-state="visible" class="ds-icon-btn-xs ds-tree-visibility-btn ds-hover-bg-muted">
+                      <svg data-icon="eye-open" class="icon" width="16" height="16" aria-hidden="true"></svg>
                     </button>
                     <button type="button" title="Colorize" aria-label="Colorize" class="ds-icon-btn-xs ds-tree-color-btn relative">
                       <svg data-icon="palette" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -653,6 +661,8 @@
 
                 <!-- Filters and issue list scroll together (the filters can be long) -->
                 <div id="v2BcfBody" class="min-h-0 flex-1 overflow-y-auto">
+                <!-- Selection filter: the element or storey selected in the model / Structure tree (viewer.js › linked selection) -->
+                <div id="v2BcfSelection" class="v2-bcf-selection" hidden></div>
                 <!-- BCF filters: chips (multi-select), DS selects and date fields; options filled by viewer.js -->
                 <div id="v2BcfFilters" class="v2-bcf-filters" hidden>
                   <div class="v2-filter-group">
@@ -803,8 +813,8 @@
           <button type="button" role="menuitemradio" aria-checked="true" data-nav-mode="select" class="v2-tool-action ds-icon-btn-s" aria-label="Select" data-tooltip="Select: click an element to inspect it">
             <svg data-icon="pointer" class="icon" width="16" height="16" aria-hidden="true"></svg>
           </button>
-          <button type="button" role="menuitemradio" aria-checked="false" data-nav-mode="orbit" class="v2-tool-action ds-icon-btn-s" aria-label="Orbit" data-tooltip="Orbit: drag to rotate the view">
-            <svg data-icon="orbit" class="icon" width="16" height="16" aria-hidden="true"></svg>
+          <button type="button" role="menuitemradio" aria-checked="false" data-nav-mode="zoom" class="v2-tool-action ds-icon-btn-s" aria-label="Zoom" data-tooltip="Zoom: click to zoom in (double-click: more), Space + click to zoom out, drag up or down to zoom">
+            <svg data-icon="search" class="icon" width="16" height="16" aria-hidden="true"></svg>
           </button>
           <button type="button" role="menuitemradio" aria-checked="false" data-nav-mode="pan" class="v2-tool-action ds-icon-btn-s" aria-label="Pan" data-tooltip="Pan: drag to move the view">
             <svg data-icon="hand" class="icon" width="16" height="16" aria-hidden="true"></svg>
@@ -876,7 +886,7 @@
           <button type="button" role="menuitem" data-section-action="reset-rotation" class="v2-tool-action ds-icon-btn-s" aria-label="Reset rotation" data-tooltip="Reset rotation: align the box with the model axes">
             <svg data-icon="reset" class="icon" width="16" height="16" aria-hidden="true"></svg>
           </button>
-          <button type="button" role="menuitem" data-section-action="exit" class="v2-tool-action ds-icon-btn-s" aria-label="Exit section" data-tooltip="Exit section: remove the cut">
+          <button type="button" role="menuitem" data-section-action="exit" class="v2-tool-action ds-icon-btn-s" aria-label="Exit section" data-tooltip="Exit section: the cut stays (double-click Home view to remove it)">
             <svg data-icon="close" class="icon" width="16" height="16" aria-hidden="true"></svg>
           </button>
         </div>
@@ -903,18 +913,32 @@
         <section>
           <h3 class="mb-2 text-[12px] font-semibold ds-text-secondary">Camera</h3>
           <div class="space-y-2">
-            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Rotate view (Select, Orbit)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Left-drag</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Rotate view (Select)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Left-drag</kbd></div>
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Pan view (Pan)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Left-drag</kbd></div>
-            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Pan view (any mode)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Right / middle-drag</kbd></div>
-            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Rotate or pan (touch)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">One-finger drag</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Pan view (any mode)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Right-drag</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom in / out (any mode)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Middle-drag up / down</kbd></div>
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Scroll wheel</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Rotate or pan (touch)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">One-finger drag</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Home view, all layers visible</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Home (click)</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Reset the model (also the section)</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Home (double-click)</kbd></div>
+          </div>
+        </section>
+        <section>
+          <h3 class="mb-2 text-[12px] font-semibold ds-text-secondary">Zoom tool (Navigation › Zoom)</h3>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom in 25 points</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Click</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom out 25 points</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Space + click</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom in 100 points</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Double-click</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom out 100 points</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Space + double-click</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom in / out</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Drag up / down</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Zoom level in 50-point steps</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">− / + (bottom right)</kbd></div>
           </div>
         </section>
         <section>
           <h3 class="mb-2 text-[12px] font-semibold ds-text-secondary">Selection &amp; measuring</h3>
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Select element</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Left-click</kbd></div>
-            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Translucent, hidden, visible</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">X-ray (eye)</kbd></div>
+            <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Layer translucent, hidden, visible</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Eye (Structure tree)</kbd></div>
             <div class="flex items-center justify-between gap-4"><span class="ds-text-primary">Search / save view</span><kbd class="rounded border ds-border-default ds-bg-subtle px-2 py-1 tabular-nums text-[12px] ds-text-primary">Enter</kbd></div>
           </div>
         </section>

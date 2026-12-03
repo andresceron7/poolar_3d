@@ -23,16 +23,16 @@ export const IFC_CLASS_COUNTS = {
   IfcWindow: 131,
 };
 
-/** Building storeys. `y`/`h` are scene units (metres) for the procedural model. */
+/** Building storeys. `y`/`h` are scene units (metres) for the procedural model; `elements` is the element count shown in the Structure tree. */
 export const STOREY_DEFS = [
-  { key: 'Level 1', label: 'IfcBuildingStorey/Level 1', elev: '+0.00 m', y: 0, h: 3.4 },
-  { key: 'Level 2', label: 'IfcBuildingStorey/Level 2', elev: '+6.00 m', y: 3.4, h: 3.2 },
-  { key: 'Level 3', label: 'IfcBuildingStorey/Level 3', elev: '+11.00 m', y: 6.6, h: 3.0 },
-  { key: 'Level 4', label: 'IfcBuildingStorey/Level 4', elev: '+16.00 m', y: 9.6, h: 3.0 },
-  { key: 'Level 5', label: 'IfcBuildingStorey/Level 5', elev: '+21.00 m', y: 12.6, h: 3.0 },
-  { key: 'Level 6', label: 'IfcBuildingStorey/Level 6', elev: '+26.00 m', y: 15.6, h: 3.0 },
-  { key: 'Level 7A', label: 'IfcBuildingStorey/Level 7A', elev: '+31.00 m', y: 18.6, h: 2.6 },
-  { key: 'Level 7', label: 'IfcBuildingStorey/Level 7', elev: '+34.00 m', y: 21.2, h: 2.2 },
+  { key: 'Level 1', label: 'IfcBuildingStorey/Level 1', elev: '+0.00 m', y: 0, h: 3.4, elements: 826 },
+  { key: 'Level 2', label: 'IfcBuildingStorey/Level 2', elev: '+6.00 m', y: 3.4, h: 3.2, elements: 888 },
+  { key: 'Level 3', label: 'IfcBuildingStorey/Level 3', elev: '+11.00 m', y: 6.6, h: 3.0, elements: 1081 },
+  { key: 'Level 4', label: 'IfcBuildingStorey/Level 4', elev: '+16.00 m', y: 9.6, h: 3.0, elements: 800 },
+  { key: 'Level 5', label: 'IfcBuildingStorey/Level 5', elev: '+21.00 m', y: 12.6, h: 3.0, elements: 748 },
+  { key: 'Level 6', label: 'IfcBuildingStorey/Level 6', elev: '+26.00 m', y: 15.6, h: 3.0, elements: 439 },
+  { key: 'Level 7A', label: 'IfcBuildingStorey/Level 7A', elev: '+31.00 m', y: 18.6, h: 2.6, elements: 154 },
+  { key: 'Level 7', label: 'IfcBuildingStorey/Level 7', elev: '+34.00 m', y: 21.2, h: 2.2, elements: 19 },
 ];
 
 /** Hand-written property sets for the "quick select" demo elements. */
@@ -95,10 +95,10 @@ export const SAMPLE_OBJECTS = {
     ifcClass: 'IfcColumn',
     name: 'RC column C40/50 · Axis D-04',
     globalId: '1H7Jk$w9Z4Pl2MNop8QRS5',
-    tag: 'ST-D04-L2',
+    tag: 'ST-D04-L1',
     model: 'Architecture',
-    storey: 'IfcBuildingStorey/Level 2',
-    elevation: '+6.00 m',
+    storey: 'IfcBuildingStorey/Level 1',
+    elevation: '+0.00 m',
     material: 'Reinforced concrete C40/50 (BSt 500 S)',
     psetName: 'Pset_ColumnCommon',
     pset: {
@@ -245,7 +245,7 @@ export const BCF_ISSUES = [
     elementId: 'col-204',
     pos3D: [-5, 3.2, 13],
     description:
-      'RC column axis D-04 (Level 2) penetrates the suspended ceiling without a specified column head / fire protection cladding.',
+      'RC column axis D-04 (Level 1) penetrates the suspended ceiling without a specified column head / fire protection cladding.',
     comments: [],
   },
   {

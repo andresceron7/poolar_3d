@@ -44,7 +44,8 @@ body.poolar-ds .ds-project-card,
 body.poolar-ds .ds-top-btn,
 body.poolar-ds #v2MainToolbar.ds-toolbar-card,
 body.poolar-ds #v2SectionHud,
-body.poolar-ds #v2MeasureHud {
+body.poolar-ds #v2MeasureHud,
+body.poolar-ds #v2ZoomHud {
   background-color: var(--color-glass-surface) !important;
   -webkit-backdrop-filter: var(--glass-blur) !important;
   backdrop-filter: var(--glass-blur) !important;
@@ -82,6 +83,7 @@ body.poolar-ds .ds-project-card,
 body.poolar-ds #v2MainToolbar,
 body.poolar-ds #v2SectionHud,
 body.poolar-ds #v2MeasureHud,
+body.poolar-ds #v2ZoomHud,
 body.poolar-ds .v2-popover,
 body.poolar-ds #v2ColorPickerPopover,
 body.poolar-ds .ds-top-menu,
@@ -181,6 +183,54 @@ body.poolar-ds #v2MeasureHud {
   box-sizing: border-box;
   height: var(--glass-hud-h);
   padding-block: 0;
+}
+
+/* Zoom level (Zoom tool): bottom right corner; beside the Inspector when the
+   Inspector reaches down to it (viewer.js sets .is-beside-inspector).
+   − value + with 32px icon buttons. */
+body.poolar-ds #v2ZoomHud {
+  bottom: var(--layout-gap);
+  right: var(--layout-gap);
+  height: var(--glass-hud-h);
+  padding: 0 8px;
+  gap: 4px;
+  align-items: center;
+  border-radius: var(--radius-md);
+  transition: right 0.15s ease;
+}
+
+body.poolar-ds #v2ZoomHud:not(.hidden) {
+  display: flex;
+}
+
+body.poolar-ds #v2ZoomHud.is-beside-inspector {
+  right: calc(2 * var(--layout-gap) + var(--layout-panel-w));
+}
+
+body.poolar-ds #v2ZoomHud .ds-icon-btn-s:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+body.poolar-ds .v2-zoom-value {
+  min-width: 48px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* Toolbar › Hide panels: only the toolbar, the view cube and the model (with
+   its pins and the tool HUDs) stay; the cube moves to the stage edge. */
+body.poolar-ds.is-ui-hidden #v2StructurePanel,
+body.poolar-ds.is-ui-hidden #v2InspectorPanel,
+body.poolar-ds.is-ui-hidden #v2TopBar {
+  display: none !important;
+}
+
+body.poolar-ds.is-ui-hidden #v2ViewCube {
+  left: var(--layout-gap);
 }
 
 /* --------------------------------------------------------------------------
@@ -1108,11 +1158,13 @@ body.poolar-ds .v2-issue-scroll > * {
   flex-shrink: 0;
 }
 
+/* Issue name: light grey band with dark text, a clear heading that leaves
+   the brand orange to the actions (was brand orange until 2026-12-01). */
 body.poolar-ds .v2-issue-banner {
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background-color: var(--color-bg-brand);
-  color: var(--color-text-on-brand);
+  background-color: var(--color-bg-muted);
+  color: var(--color-text-primary);
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
@@ -1662,6 +1714,49 @@ body.poolar-ds .v2-chip[aria-pressed="true"] {
   background-color: var(--color-bg-brand-subtle);
   border-color: var(--color-border-brand);
   color: var(--color-text-brand);
+}
+
+/* BCF › selection filter (linked selection): "Selected storey" + the filter
+   chip in its selected style, with an × that shows all issues again. */
+body.poolar-ds .v2-bcf-selection {
+  margin: 16px 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+body.poolar-ds .v2-bcf-selection[hidden] {
+  display: none;
+}
+
+body.poolar-ds .v2-bcf-selection-label {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-secondary);
+}
+
+body.poolar-ds .v2-chip-removable {
+  min-width: 0;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+}
+
+body.poolar-ds .v2-chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.poolar-ds .v2-chip-removable .icon,
+body.poolar-ds .v2-chip-count {
+  flex: none;
+  white-space: nowrap;
 }
 
 body.poolar-ds .v2-chip:focus-visible {

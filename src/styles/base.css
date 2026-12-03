@@ -1303,6 +1303,15 @@ td {
   cursor:crosshair;
 }
 
+/* Zoom tool (magnifier): zoom-in cursor; Space held: zoom-out. */
+.v2-model-stage.mode-zoom {
+  cursor:zoom-in;
+}
+
+.v2-model-stage.mode-zoom.is-zoom-out {
+  cursor:zoom-out;
+}
+
 #v2OpenLeftPanelBtn.hidden,
 #v2OpenRightPanelBtn.hidden {
   display:none!important;

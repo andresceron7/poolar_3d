@@ -618,8 +618,26 @@ body.poolar-ds .ds-tree-row.bg-primary\/10 {
   background-color: var(--color-bg-muted);
 }
 
+/* Target (isolate) on: the centre ring becomes a brand-orange dot; the rest
+   of the icon keeps its colour. */
+.ds-tree-focus-btn[aria-pressed="true"] .icon-target-center {
+  stroke: var(--color-text-brand);
+  fill: var(--color-text-brand);
+}
+
 .ds-tree-visibility-btn {
+  color: var(--color-text-muted);
   transition: all 0.15s ease;
+}
+
+/* Tree eye (X-ray of the layer): grey while visible or hidden, brand orange
+   while translucent. */
+.ds-tree-visibility-btn:hover {
+  color: var(--ds-text-primary);
+}
+
+.ds-tree-visibility-btn[data-state="translucent"] {
+  color: var(--color-text-brand);
 }
 
 .ds-tree-color-btn {

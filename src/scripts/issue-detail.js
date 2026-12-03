@@ -20,8 +20,10 @@
  * Titles are unique (another issue's title or number is taken):
  * - leaving the title field checks it: the field turns red with
  *   "*Issue name already exists" below (it clears once the title is free);
- * - Save / Save issue with a taken title also shows the DS error alert above
- *   the title and stays off until any field of the form changes.
+ * - while the field shows that error, Save / Save issue stays off;
+ * - pressing Save / Save issue with a taken title (still in the field) also
+ *   shows the DS error alert above the title; after that Save stays off until
+ *   any field of the form changes.
  */
 import { userById } from './data/users.js';
 import { escapeHtml as esc, formatDate } from './format.js';
@@ -134,7 +136,8 @@ export function renderIssueDetail(container, issue, ctx) {
   // ---- Draft + Save ----------------------------------------------------------
   // An issue: Save once something changed (the title stays required).
   // A new issue: Save issue once it has a title and an assignee.
-  // After a Save refused for a taken title, it stays off until a field changes.
+  // Both stay off while the title shows its error, and after a Save refused
+  // for a taken title until a field changes.
   const saveBtn = q('[data-role="save"]');
   const createBtn = q('[data-role="create"]');
   const createHint = q('[data-role="create-hint"]');
@@ -146,13 +149,18 @@ export function renderIssueDetail(container, issue, ctx) {
       hideTitleAlert();
     }
     const refused = refusedState !== null;
+    const titleTaken = titleInput.classList.contains('is-invalid'); // first called once the form is built
     if (isNew) {
-      const needs = [!draft.title.trim() && 'add a title', !draft.assignee && 'choose who it is assigned to'].filter(Boolean);
+      const needs = [
+        !draft.title.trim() && 'add a title',
+        titleTaken && 'enter a different title',
+        !draft.assignee && 'choose who it is assigned to',
+      ].filter(Boolean);
       createBtn.disabled = needs.length > 0 || refused;
       createHint.hidden = !needs.length;
       createHint.textContent = needs.length ? `To save, ${needs.join(' and ')}.` : '';
     } else {
-      saveBtn.disabled = current === savedState || !draft.title.trim() || refused;
+      saveBtn.disabled = current === savedState || !draft.title.trim() || titleTaken || refused;
     }
   };
   container.querySelectorAll('[data-field]').forEach((field) => {
@@ -173,12 +181,13 @@ export function renderIssueDetail(container, issue, ctx) {
   /** Another issue with this title or number, if any. */
   const titleConflict = () => (draft.title.trim() ? ctx.findTitleConflict(draft.title, issue) : null);
 
-  /** Field error: red field, "*Issue name already exists" below it. */
+  /** Field error: red field, "*Issue name already exists" below it (Save off meanwhile). */
   function markTitle(invalid) {
     titleError.hidden = !invalid;
     titleInput.classList.toggle('is-invalid', invalid);
     if (invalid) titleInput.setAttribute('aria-invalid', 'true');
     else titleInput.removeAttribute('aria-invalid');
+    syncSave();
   }
 
   // Checked when the field is left.
@@ -216,6 +225,17 @@ export function renderIssueDetail(container, issue, ctx) {
       titleInput.focus();
     }
   });
+
+  // Pressing Save while the field still holds a taken title: leaving the field
+  // would turn Save off before the click lands, so refuse it here (the alert
+  // shows, focus stays in the field) instead of letting the click through.
+  [saveBtn, createBtn].forEach((btn) =>
+    btn?.addEventListener('pointerdown', (e) => {
+      if (btn.disabled || !titleConflict()) return;
+      e.preventDefault();
+      titleIsFree();
+    })
+  );
   createPersonPicker(q('.v2-combobox'), {
     value: draft.assignee,
     onChange: (userId) => {

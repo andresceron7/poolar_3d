@@ -2,9 +2,11 @@
  * 3D Viewer V2 — interactive Three.js BIM prototype.
  *
  * Builds a procedural multi-storey building, and wires the viewer UI:
- * toolbar tools (select / orbit / pan, x-ray, measure, section, ortho),
+ * toolbar tools (select / zoom / pan, measure, section, ortho, hide panels),
  * saved/standard views, the structure tree (left) and the inspector (object, filter, BCF) on the
  * right. New issues are reported from Inspector › BCF › New issue.
+ * Selection is linked: an element or storey picked in the model, the tree or
+ * an issue is marked in all three (§9 "Linked selection").
  *
  * All data is mock data from ./data/sample-project.js.
  */
@@ -57,6 +59,7 @@ export function initViewer() {
   const state = {
     activeTab: 'filter',
     selectedMesh: null,
+    storeySelection: null, // Structure tree › a storey: its meshes (Set), shown as selected
     bcfOpenIssue: null, // issue shown in BCF › issue detail (the new issue while it is being reported)
     bcfPinsVisible: true, // BCF › Issues in model
     bcfSearchQuery: '',
@@ -64,7 +67,8 @@ export function initViewer() {
     bcfFilters: { status: new Set(), priority: new Set(), labels: new Set(), type: '', assignee: '', phase: '', from: '', to: '' },
     gridVisible: true,
     orthoMode: false,
-    navMode: 'select', // toolbar › Select menu: 'select' | 'orbit' | 'pan' (left-drag pans)
+    navMode: 'select', // toolbar › Select menu: 'select' | 'zoom' | 'pan' (left-drag zooms / pans)
+    uiHidden: false, // toolbar › Hide panels: only the toolbar, the view cube and the model show
     savedViews: DEFAULT_SAVED_VIEWS.map((v) => ({ ...v })),
     savedFilters: [],
     loadedModels: new Set(['Architecture']),
@@ -189,9 +193,13 @@ export function initViewer() {
 
   // Camera spherical orbit state
   const camTarget = new THREE.Vector3(1, 8.0, 0);
-  const spherical = new THREE.Spherical(105, 1.12, 0.58);
-  const RADIUS_MIN = 16;
-  const RADIUS_MAX = 190;
+  // Zoom level: 100% is the home view (whole model); the camera stays between 50% and 600%.
+  const HOME_RADIUS = 105;
+  const ZOOM_MIN_PCT = 50;
+  const ZOOM_MAX_PCT = 600;
+  const spherical = new THREE.Spherical(HOME_RADIUS, 1.12, 0.58);
+  const RADIUS_MIN = HOME_RADIUS / (ZOOM_MAX_PCT / 100);
+  const RADIUS_MAX = HOME_RADIUS / (ZOOM_MIN_PCT / 100);
 
   function syncCameraFromSpherical() {
     spherical.phi = Math.max(0.08, Math.min(Math.PI - 0.08, spherical.phi));
@@ -405,7 +413,6 @@ export function initViewer() {
 
       // West & South Terracotta Brick Facade Walls
       addBimBox(grp, 1.2, wallH, 25.6, -16.4, y + slabH, 0, MATS.brickWall, {
-        id: idx === 1 ? 'wall-301' : undefined,
         ifcClass: 'IfcWallStandardCase',
         name: `Clinker facade west wing · ${st.key}`,
         storey: st.label,
@@ -646,22 +653,16 @@ export function initViewer() {
   const highlightEmissive = new THREE.Color(0xfe4d02);
   const filterEmissive = new THREE.Color(0x0284c7);
 
-  /** @param {((ifcClass: string) => boolean) | null} classFilter highlights matching meshes */
-  // ---- X-ray (toolbar eye) ----------------------------------------------------
-  // Works on the selected element: visible → translucent → hidden → visible.
-  // Without a selection the eye is shown but unavailable.
+  // ---- X-ray (Structure tree eyes, §12) ---------------------------------------
+  // Each tree row's eye cycles its layer: visible → translucent → hidden.
+  // Hidden layers are hidden as groups (§12); translucent ones are drawn here.
   const XRAY_OPACITY = 0.24;
-  const XRAY_NEXT = { visible: 'translucent', translucent: 'hidden', hidden: 'visible' };
-  const XRAY_UI = {
-    visible: { icon: 'eye-open', label: 'X-ray: make the selected element translucent' },
-    translucent: { icon: 'xray', label: 'X-ray: hide the selected element' },
-    hidden: { icon: 'eye-off', label: 'X-ray: show the selected element again' },
-  };
-  const btnXray = document.querySelector('[data-tool="xray"]');
+  let layerXray = () => 'visible'; // set by the Structure tree (§12): a mesh's layer state
 
+  /** @param {((ifcClass: string) => boolean) | null} classFilter highlights matching meshes */
   function updateMaterialsForState(classFilter = null) {
     selectableMeshes.forEach((m) => {
-      const isSelected = state.selectedMesh === m;
+      const isSelected = state.selectedMesh === m || Boolean(state.storeySelection?.has(m));
       const isFiltered = Boolean(classFilter && classFilter(m.userData.ifcClass));
 
       if (isSelected) {
@@ -683,37 +684,15 @@ export function initViewer() {
         m.material.transparent = m.userData.baseTransparent;
         m.material.opacity = m.userData.baseOpacity;
       }
-      // X-ray state of the element (kept when it is no longer selected).
-      const xray = m.userData.xray || 'visible';
-      if (xray === 'translucent') {
+      // Translucent layer (tree eye), also while selected.
+      const translucent = layerXray(m) === 'translucent';
+      if (translucent) {
         m.material.transparent = true;
         m.material.opacity = XRAY_OPACITY;
       }
-      m.visible = xray !== 'hidden';
-      m.castShadow = !m.userData.baseTransparent && xray === 'visible';
+      m.castShadow = !m.userData.baseTransparent && !translucent;
       m.material.needsUpdate = true;
     });
-    syncXrayButton();
-  }
-
-  function syncXrayButton() {
-    if (!btnXray) return;
-    const mesh = state.selectedMesh;
-    const ui = XRAY_UI[mesh?.userData.xray || 'visible'];
-    btnXray.disabled = !mesh;
-    btnXray.title = mesh ? ui.label : 'X-ray: select an element first';
-    btnXray.setAttribute('aria-label', btnXray.title);
-    if (btnXray.dataset.icon !== ui.icon) {
-      btnXray.dataset.icon = ui.icon;
-      btnXray.innerHTML = iconMarkup(ui.icon);
-    }
-  }
-
-  function cycleXray() {
-    const mesh = state.selectedMesh;
-    if (!mesh) return;
-    mesh.userData.xray = XRAY_NEXT[mesh.userData.xray || 'visible'];
-    updateMaterialsForState();
   }
 
   // ---------------------------------------------------------------------------
@@ -732,6 +711,11 @@ export function initViewer() {
   let bcfListedIssues = () => BCF_ISSUES; // the BCF tab (§11) narrows this to the issues of its list
   let onBcfPinClick = () => {};
   let startNewBcfIssue = () => {}; // set by the BCF tab (§11); also used by Object › BCF issue
+  let syncZoomHud = () => {}; // set by the toolbar (§8): zoom level shown while the Zoom tool is on
+  // Set by the BCF tab (§11): shows the issues of a selection (returns how
+  // many; -1 while a new issue is being written) / drops that filter.
+  let showSelectionIssues = () => 0;
+  let clearSelectionIssues = () => {};
 
   function bcfPinFor(iss) {
     let pin = bcfPinEls.get(iss);
@@ -749,6 +733,16 @@ export function initViewer() {
     return pin;
   }
 
+  let meshesById = null; // element id → mesh, built on first use (the model is complete by then)
+  /** False when the issue's linked element is hidden; true without a linked element. */
+  function linkedElementVisible(iss) {
+    const linked = iss.links.find((link) => link.elementId);
+    if (!linked) return true;
+    meshesById ||= new Map(selectableMeshes.map((m) => [m.userData.id, m]));
+    const mesh = meshesById.get(linked.elementId);
+    return !mesh || isMeshVisible(mesh);
+  }
+
   function removeBcfPin(iss) {
     bcfPinEls.get(iss)?.remove();
     bcfPinEls.delete(iss);
@@ -764,7 +758,8 @@ export function initViewer() {
       if (!shown.has(iss)) pin.hidden = true;
     });
     shown.forEach((iss) => {
-      if (!iss.pos3D || !iss.viewpoints.length) {
+      // No pin without a viewpoint, nor while its element is hidden (tree eye or isolation).
+      if (!iss.pos3D || !iss.viewpoints.length || !linkedElementVisible(iss)) {
         if (bcfPinEls.has(iss)) bcfPinEls.get(iss).hidden = true;
         return;
       }
@@ -798,6 +793,7 @@ export function initViewer() {
   function updateOverlay2D() {
     if (!modelStage) return;
     updateBcfPins();
+    syncZoomHud();
 
     // Measurements (lines, points, labels) drawn by the measure tool
     if (measureSvg) measureSvg.innerHTML = measureTool ? measureTool.render() : '';
@@ -831,7 +827,6 @@ export function initViewer() {
   // same damping. "Reduce motion" (OS setting) turns both effects off.
   const ORBIT_SPEED_X = 0.0065; // rad per px
   const ORBIT_SPEED_Y = 0.0055; // rad per px
-  const PAN_SPEED = 0.0012; // world units per px, × radius
   const INERTIA_DECAY_MS = 220; // time constant: higher = longer glide
   const INERTIA_SAMPLE_MS = 100; // drag samples used to measure the release speed
   const INERTIA_RELEASE_MS = 60; // no glide if the pointer rested this long before release
@@ -839,10 +834,15 @@ export function initViewer() {
   const INERTIA_MIN_SPEED = 0.005; // px per ms: below this the glide stops
   const ZOOM_DECAY_MS = 90;
   const ZOOM_PER_WHEEL_PX = 0.0008; // log-radius per wheel pixel (~8% per mouse notch)
+  const ZOOM_PER_DRAG_PX = 0.006; // log-radius per px of vertical drag (middle button, Zoom tool)
+  const ZOOM_CLICK_STEP = 25; // Zoom tool: points per click
+  const ZOOM_DOUBLE_CLICK_STEP = 100; // Zoom tool: points per double-click
+  const DOUBLE_CLICK_MS = 350;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let isDragging = false;
-  let isPanning = false;
+  let dragKind = 'orbit'; // 'orbit' | 'pan' | 'zoom'
+  let zoomAnchor = null; // world point a zoom drag closes in on (under the pointer when it went down)
   let activePointerId = null; // one pointer drives the camera (extra touch points are ignored)
   let downX = 0;
   let downY = 0;
@@ -858,8 +858,15 @@ export function initViewer() {
     spherical.phi -= dy * ORBIT_SPEED_Y;
   }
 
+  /** World size of one screen pixel at the camera target: the panned point stays under the pointer. */
+  function worldPerPixel() {
+    const h = canvas.clientHeight || 800;
+    if (activeCamera.isOrthographicCamera) return (activeCamera.top - activeCamera.bottom) / h;
+    return (2 * spherical.radius * Math.tan(THREE.MathUtils.degToRad(activeCamera.fov / 2))) / h;
+  }
+
   function panBy(dx, dy) {
-    const panSpeed = spherical.radius * PAN_SPEED;
+    const panSpeed = worldPerPixel();
     const right = new THREE.Vector3().setFromMatrixColumn(activeCamera.matrix, 0);
     const up = new THREE.Vector3().setFromMatrixColumn(activeCamera.matrix, 1);
     camTarget.addScaledVector(right, -dx * panSpeed);
@@ -882,8 +889,13 @@ export function initViewer() {
     if (sectionTool?.isBusy() || sectionTool?.pointerDown(e)) return;
     isDragging = true;
     activePointerId = e.pointerId;
-    // Pan: Pan mode (left-drag / one-finger drag), right or middle button, Ctrl or Shift.
-    isPanning = state.navMode === 'pan' || e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey;
+    // Pan: right button, Ctrl or Shift, or the Pan tool. Zoom: middle button
+    // (drag up / down), or the Zoom tool. Otherwise the drag rotates the view.
+    if (e.button === 2 || e.ctrlKey || e.shiftKey || (e.button === 0 && state.navMode === 'pan')) dragKind = 'pan';
+    else if (e.button === 1 || (e.button === 0 && zoomToolOn())) dragKind = 'zoom';
+    else dragKind = 'orbit';
+    if (e.button === 1) e.preventDefault(); // no auto-scroll
+    zoomAnchor = dragKind === 'zoom' ? pointerWorldPoint(e.clientX, e.clientY) : null;
     downX = e.clientX;
     downY = e.clientY;
     lastX = e.clientX;
@@ -907,7 +919,8 @@ export function initViewer() {
     dragSamples.push({ t: now, dx, dy });
     while (dragSamples.length && now - dragSamples[0].t > INERTIA_SAMPLE_MS) dragSamples.shift();
 
-    if (isPanning) panBy(dx, dy);
+    if (dragKind === 'pan') panBy(dx, dy);
+    else if (dragKind === 'zoom') zoomTowards(spherical.radius * Math.exp(dy * ZOOM_PER_DRAG_PX), zoomAnchor); // up: closer
     else orbitBy(dx, dy);
     syncCameraFromSpherical();
   });
@@ -932,12 +945,16 @@ export function initViewer() {
     isDragging = false;
     const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
     if (moveDist < 5 && e.button === 0) {
-      handleCanvasClick(e);
+      // Zoom tool: a click zooms in 25 points towards that point, a double-click
+      // 100 (Space held: out).
+      if (zoomToolOn()) zoomToolClick(e.clientX, e.clientY);
+      else handleCanvasClick(e);
       return;
     }
-    const v = reducedMotion.matches ? null : releaseVelocity(performance.now());
+    // A zoom drag stops where it is released (no glide).
+    const v = reducedMotion.matches || dragKind === 'zoom' ? null : releaseVelocity(performance.now());
     if (v && Math.hypot(v.vx, v.vy) > INERTIA_MIN_SPEED) {
-      inertia.mode = isPanning ? 'pan' : 'orbit';
+      inertia.mode = dragKind;
       inertia.vx = v.vx;
       inertia.vy = v.vy;
       lastMotionTime = performance.now();
@@ -952,6 +969,132 @@ export function initViewer() {
   });
 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Middle button: no auto-scroll / paste (it zooms).
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button === 1) e.preventDefault();
+  });
+  canvas.addEventListener('auxclick', (e) => e.preventDefault());
+
+  // ---- Zoom (Zoom tool, middle button, zoom level) ---------------------------
+  /** Zoom level in % of the home view. */
+  const zoomPercent = () => (HOME_RADIUS / spherical.radius) * 100;
+  const radiusForPercent = (pct) => HOME_RADIUS / (Math.max(ZOOM_MIN_PCT, Math.min(ZOOM_MAX_PCT, pct)) / 100);
+  /** Toolbar › Navigation › Zoom is the tool in use (not measuring or editing the section). */
+  const zoomToolOn = () => state.navMode === 'zoom' && !measureTool?.active && !sectionTool?.editing;
+
+  /** Model point under the pointer, or the point at the camera target's depth. */
+  function pointerWorldPoint(clientX, clientY) {
+    const hit = pickModel(clientX, clientY);
+    if (hit) return hit.point;
+    const viewDir = new THREE.Vector3();
+    activeCamera.getWorldDirection(viewDir);
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(viewDir, camTarget);
+    return raycaster.ray.intersectPlane(plane, new THREE.Vector3()); // ray set by pickModel
+  }
+
+  /** Target that keeps `anchor` in place on screen when the radius changes (null: no anchor). */
+  function targetTowards(radius, anchor, fromRadius = spherical.radius, fromTarget = camTarget) {
+    if (!anchor) return fromTarget.clone();
+    return anchor.clone().add(fromTarget.clone().sub(anchor).multiplyScalar(radius / fromRadius));
+  }
+
+  /** Zooms at once to `radius` (clamped), closing in on `anchor`. */
+  function zoomTowards(radius, anchor) {
+    const r = Math.max(RADIUS_MIN, Math.min(RADIUS_MAX, radius));
+    camTarget.copy(targetTowards(r, anchor));
+    spherical.radius = r;
+  }
+
+  /**
+   * Next zoom level on a grid of `step` points (100 → 125 / 75 for 25; a level
+   * between two steps goes to the nearer one in that direction).
+   */
+  function nextZoomLevel(step, pct = zoomPercent()) {
+    const size = Math.abs(step);
+    const next = step > 0 ? Math.floor(pct / size + 0.01) * size + size : Math.ceil(pct / size - 0.01) * size - size;
+    return Math.max(ZOOM_MIN_PCT, Math.min(ZOOM_MAX_PCT, next));
+  }
+
+  /**
+   * Zoom tool click: 25 points towards the clicked point (Space held: out).
+   * A second click on the same spot within 350 ms makes it a double-click:
+   * 100 points from where the first click started (it replaces the first
+   * click's 25, so the steps do not add up).
+   */
+  let lastZoomClick = null; // { t, x, y, out, pct, radius, target, anchor }
+  function zoomToolClick(clientX, clientY) {
+    const out = zoomOutHeld;
+    const sign = out ? -1 : 1;
+    const now = performance.now();
+    const prev = lastZoomClick;
+    if (prev && prev.out === out && now - prev.t < DOUBLE_CLICK_MS && Math.hypot(clientX - prev.x, clientY - prev.y) < 6) {
+      lastZoomClick = null;
+      const level = nextZoomLevel(sign * ZOOM_CLICK_STEP, prev.pct) + sign * (ZOOM_DOUBLE_CLICK_STEP - ZOOM_CLICK_STEP);
+      const radius = radiusForPercent(level);
+      animateCameraTo(spherical.theta, spherical.phi, radius, targetTowards(radius, prev.anchor, prev.radius, prev.target).toArray());
+      return;
+    }
+    const anchor = pointerWorldPoint(clientX, clientY);
+    lastZoomClick = { t: now, x: clientX, y: clientY, out, pct: zoomPercent(), radius: spherical.radius, target: camTarget.clone(), anchor };
+    const radius = radiusForPercent(nextZoomLevel(sign * ZOOM_CLICK_STEP));
+    animateCameraTo(spherical.theta, spherical.phi, radius, targetTowards(radius, anchor).toArray());
+  }
+
+  // Space held while the Zoom tool is on: the magnifier zooms out.
+  let zoomOutHeld = false;
+  let pointerOverCanvas = false;
+  canvas.addEventListener('pointerenter', () => (pointerOverCanvas = true));
+  canvas.addEventListener('pointerleave', () => (pointerOverCanvas = false));
+  const isTyping = (el) => !!el?.closest?.('input, textarea, select, [contenteditable="true"]');
+  function setZoomOutHeld(held) {
+    if (zoomOutHeld === held) return;
+    zoomOutHeld = held;
+    modelStage?.classList.toggle('is-zoom-out', held);
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || !zoomToolOn() || isTyping(document.activeElement)) return;
+    // Over the model (or with nothing focused) Space belongs to the magnifier, not to the page.
+    if (!pointerOverCanvas && document.activeElement !== document.body) return;
+    e.preventDefault();
+    setZoomOutHeld(true);
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code !== 'Space' || !zoomOutHeld) return;
+    e.preventDefault(); // a focused button would take the Space as a click
+    setZoomOutHeld(false);
+  });
+  window.addEventListener('blur', () => setZoomOutHeld(false));
+
+  // Zoom level (bottom right, while the Zoom tool is on): − / + go to the
+  // previous / next multiple of 50 points, between 50% and 600%.
+  const zoomHud = document.getElementById('v2ZoomHud');
+  const zoomValue = document.getElementById('v2ZoomValue');
+  const zoomOutBtn = document.getElementById('v2ZoomOutBtn');
+  const zoomInBtn = document.getElementById('v2ZoomInBtn');
+  const ZOOM_HUD_STEP = 50;
+  const inspectorCard = document.querySelector('#v2InspectorPanel .ds-dock-panel');
+  let shownZoom = null;
+  syncZoomHud = () => {
+    if (!zoomHud || zoomHud.classList.contains('hidden')) return;
+    // The Inspector hugs its content: move aside only when it reaches the corner.
+    const card = !state.rightCollapsed && !state.uiHidden ? inspectorCard?.getBoundingClientRect() : null;
+    zoomHud.classList.toggle('is-beside-inspector', !!card && card.height > 0 && card.bottom > zoomHud.getBoundingClientRect().top - 8);
+    const pct = Math.round(zoomPercent());
+    if (pct === shownZoom) return;
+    shownZoom = pct;
+    zoomValue.textContent = `${pct}%`;
+    const down = nextZoomLevel(-ZOOM_HUD_STEP);
+    const up = nextZoomLevel(ZOOM_HUD_STEP);
+    zoomOutBtn.disabled = pct <= ZOOM_MIN_PCT;
+    zoomInBtn.disabled = pct >= ZOOM_MAX_PCT;
+    zoomOutBtn.setAttribute('aria-label', `Zoom out to ${down}%`);
+    zoomOutBtn.dataset.tooltip = `Zoom out to ${down}%`;
+    zoomInBtn.setAttribute('aria-label', `Zoom in to ${up}%`);
+    zoomInBtn.dataset.tooltip = `Zoom in to ${up}%`;
+  };
+  const stepZoomLevel = (step) => animateCameraTo(spherical.theta, spherical.phi, radiusForPercent(nextZoomLevel(step)));
+  zoomOutBtn?.addEventListener('click', () => stepZoomLevel(-ZOOM_HUD_STEP));
+  zoomInBtn?.addEventListener('click', () => stepZoomLevel(ZOOM_HUD_STEP));
 
   // Measure tool: live snap / edge / element preview under the pointer.
   canvas.addEventListener('mousemove', (e) => {
@@ -1045,9 +1188,7 @@ export function initViewer() {
       const hitMesh = hits[0].object;
       selectMeshInInspector(hitMesh);
     } else {
-      state.selectedMesh = null;
-      updateMaterialsForState();
-      clearObjectInspector();
+      clearSelection();
     }
   }
 
@@ -1469,9 +1610,12 @@ export function initViewer() {
     const selectGroupActive = !measureTool.active && !sectionTool.editing;
     setToolbarBtnActive(btnSelect, selectGroupActive);
     setToolbarBtnActive(btnMeasure, measureTool.active);
-    setToolbarBtnActive(btnSection, sectionTool.enabled);
+    setToolbarBtnActive(btnSection, sectionTool.editing); // pressed while editing; the cut itself may stay
     modelStage?.classList.toggle('mode-measure', measureTool.active || sectionTool.wantsClick());
     modelStage?.classList.toggle('mode-pan', state.navMode === 'pan');
+    modelStage?.classList.toggle('mode-zoom', zoomToolOn());
+    if (!zoomToolOn()) setZoomOutHeld(false);
+    zoomHud?.classList.toggle('hidden', !zoomToolOn());
 
     document.querySelectorAll('[data-nav-mode]').forEach((item) => {
       item.setAttribute('aria-checked', String(item.dataset.navMode === state.navMode));
@@ -1515,20 +1659,34 @@ export function initViewer() {
     else sectionTool.setEnabled(true);
   }
 
+  /**
+   * Section off (button, Exit, Esc): the handles hide but the cut stays as
+   * it is; turning Section on again edits the same cut. Only a double-click
+   * on Home view removes it (resetModel).
+   */
   function closeSectionTool() {
-    sectionTool.setEnabled(false);
+    sectionTool.setEditing(false);
     setToolMenuOpen('section', false);
   }
 
   if (btnHome) {
+    // Home view: the starting camera, every layer visible and opaque again
+    // (tree eyes back to visible, no isolation). A double-click also resets
+    // the model: the section cut is removed.
     btnHome.addEventListener('click', () => {
-      animateCameraTo(0.58, 1.12, 105, [1, 8.0, 0]);
+      animateCameraTo(0.58, 1.12, HOME_RADIUS, [1, 8.0, 0]);
+      resetModelDisplay();
+    });
+    btnHome.addEventListener('dblclick', () => {
+      if (sectionTool.enabled) sectionTool.setEnabled(false);
+      setToolMenuOpen('section', false);
     });
   }
 
   /**
    * Select group: Select (click to inspect, drag to orbit the camera),
-   * Orbit (drag rotates the view) or Pan (drag moves the view).
+   * Zoom (click zooms in, Space + click out, drag up / down zooms; shows the
+   * zoom level) or Pan (drag moves the view).
    * Choosing one makes the group the active tool: measuring ends and the
    * section handles hide (the section itself stays).
    */
@@ -1545,7 +1703,6 @@ export function initViewer() {
     closeAllPoppers();
   });
 
-  btnXray?.addEventListener('click', cycleXray);
 
   // Measure: the button toggles the tool; turning it on also opens its options.
   btnMeasure?.addEventListener('click', () => {
@@ -1683,15 +1840,15 @@ export function initViewer() {
   if (btnTabFilter) btnTabFilter.addEventListener('click', () => switchRightTab('filter'));
   if (btnTabBcf) btnTabBcf.addEventListener('click', () => switchRightTab('bcf'));
 
-  /** Toolbar › Minimize shows as pressed while both side panels are collapsed. */
+  /** Toolbar › Hide panels shows as pressed while the panels are hidden. */
   function syncPanelsButton() {
     const btn = document.querySelector('[data-tool="panels"]');
     if (!btn) return;
-    const collapsed = !!(state.leftCollapsed && state.rightCollapsed);
-    btn.classList.toggle('bg-primary', collapsed);
-    btn.classList.toggle('text-primary-foreground', collapsed);
-    btn.setAttribute('aria-pressed', String(collapsed));
-    const label = collapsed ? 'Show side panels' : 'Hide side panels';
+    const hidden = state.uiHidden;
+    btn.classList.toggle('bg-primary', hidden);
+    btn.classList.toggle('text-primary-foreground', hidden);
+    btn.setAttribute('aria-pressed', String(hidden));
+    const label = hidden ? 'Show panels' : 'Hide panels';
     btn.title = label;
     btn.setAttribute('aria-label', label);
   }
@@ -1735,9 +1892,17 @@ export function initViewer() {
     }
   }
 
-  function selectMeshInInspector(mesh) {
+  /**
+   * Selects an element: model, Object tab and its storey in the tree.
+   * `reveal`: 'auto' shows its issues (one opens, several as a BCF list) or,
+   * without issues, the Object tab; 'object' the Object tab; 'none' leaves
+   * the right panel as it is (an issue that is being opened).
+   */
+  function selectMeshInInspector(mesh, { reveal = 'auto' } = {}) {
     state.selectedMesh = mesh;
+    state.storeySelection = null;
     updateMaterialsForState();
+    markStructureRow(mesh.userData.storey);
     const ud = mesh.userData;
     const preset = SAMPLE_OBJECTS[ud.id];
 
@@ -1797,9 +1962,8 @@ export function initViewer() {
           <div class="text-[13px] font-semibold text-heading leading-snug">${info.name}</div>
           <div class="mt-1 tabular-nums text-[10px] text-muted-foreground">GlobalId: ${info.globalId}</div>
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <button type="button" id="v2ObjFocusBtn" class="flex h-8 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">Focus</button>
-          <button type="button" id="v2ObjXrayBtn" class="flex h-8 items-center justify-center rounded-md border border-border bg-background text-[10px] font-medium hover:border-primary hover:text-primary">X-ray</button>
           <button type="button" id="v2ObjBcfBtn" class="flex h-8 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground hover:bg-primary/90">BCF issue</button>
         </div>
         <section class="rounded-md border border-border bg-background p-3 space-y-1">
@@ -1820,11 +1984,7 @@ export function initViewer() {
         </section>
       `;
 
-      document.getElementById('v2ObjectClearBtn')?.addEventListener('click', () => {
-        state.selectedMesh = null;
-        updateMaterialsForState();
-        clearObjectInspector();
-      });
+      document.getElementById('v2ObjectClearBtn')?.addEventListener('click', clearSelection);
 
       document.getElementById('v2ObjFocusBtn')?.addEventListener('click', () => {
         const worldPos = new THREE.Vector3();
@@ -1832,22 +1992,114 @@ export function initViewer() {
         animateCameraTo(spherical.theta, spherical.phi, 36, [worldPos.x, worldPos.y, worldPos.z]);
       });
 
-      // Same as the toolbar eye: visible → translucent → hidden.
-      document.getElementById('v2ObjXrayBtn')?.addEventListener('click', cycleXray);
-
       // Reports a new issue linked to this element.
       document.getElementById('v2ObjBcfBtn')?.addEventListener('click', () => {
         startNewBcfIssue({ elementId: mesh.userData.id });
       });
     }
 
-    switchRightTab('object');
+    if (reveal === 'object') switchRightTab('object');
+    if (reveal !== 'auto') return;
+    const issueCount = showSelectionIssues({
+      kind: 'element',
+      label: preset?.name || ud.name,
+      elementId: ud.id,
+      match: (iss) => iss.links.some((link) => link.elementId === ud.id),
+    });
+    if (issueCount === 0) switchRightTab('object');
   }
 
-  function selectObjectById(objId) {
-    const found =
-      selectableMeshes.find((m) => m.userData.id === objId) || selectableMeshes[0];
-    if (found) selectMeshInInspector(found);
+  function selectObjectById(objId, opts) {
+    const found = selectableMeshes.find((m) => m.userData.id === objId);
+    if (found) selectMeshInInspector(found, opts);
+  }
+
+  // ---- Linked selection: model ↔ Structure tree ↔ BCF issues -----------------
+  // An element (model, Filter results) or a storey (Structure tree) is marked
+  // in the model and in the tree, and its issues show on the right: one opens,
+  // several show as the BCF list filtered to them; without issues the Object
+  // tab shows the element, or a summary of the storey. Opening an issue (list,
+  // pin) selects its element and storey too (§11).
+  const structureTreeRows = [...document.querySelectorAll('#v2StructurePanel .ds-tree-row')];
+  const treeRowLabel = (row) => row.querySelector('span[title]')?.getAttribute('title') || '';
+
+  /** Marks the tree row with this label ('' or null: none) and scrolls it into view. */
+  function markStructureRow(label) {
+    structureTreeRows.forEach((row) => {
+      const on = !!label && treeRowLabel(row) === label;
+      row.classList.toggle('bg-primary/10', on);
+      if (on) {
+        row.setAttribute('aria-current', 'true');
+        row.scrollIntoView({ block: 'nearest' });
+      } else {
+        row.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  /** Storeys an issue belongs to: those of its linked elements. */
+  function issueStoreys(iss) {
+    const ids = new Set(iss.links.map((link) => link.elementId).filter(Boolean));
+    return new Set(selectableMeshes.filter((m) => ids.has(m.userData.id)).map((m) => m.userData.storey));
+  }
+
+  /** Structure tree › a storey: all its elements are selected; its issues or a summary show on the right. */
+  function selectStorey(label) {
+    const def = STOREY_DEFS.find((d) => d.label === label);
+    state.selectedMesh = null;
+    state.storeySelection = new Set(selectableMeshes.filter((m) => m.userData.storey === label));
+    updateMaterialsForState();
+    markStructureRow(label);
+    const name = def?.key || label.replace('IfcBuildingStorey/', '');
+    const selection = { kind: 'storey', label: name, match: (iss) => issueStoreys(iss).has(label) };
+    const issueCount = showSelectionIssues(selection);
+    renderStoreySummary(def, name, BCF_ISSUES.filter(selection.match).length, selection);
+    if (issueCount === 0) switchRightTab('object');
+  }
+
+  /** Object tab for a selected storey: name, elevation, elements, issues. */
+  function renderStoreySummary(def, name, issueCount, selection) {
+    if (!objectDetail || !objectEmpty) return;
+    objectEmpty.classList.add('hidden');
+    objectDetail.classList.remove('hidden');
+    const row = (label, value) => `
+        <div class="flex items-center justify-between border-b border-border/60 py-2 last:border-0">
+          <span class="text-muted-foreground">${label}</span>
+          <span class="font-medium text-foreground text-right">${value}</span>
+        </div>`;
+    objectDetail.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span class="rounded bg-primary/10 px-2 py-1 tabular-nums text-[10px] font-semibold text-primary">IfcBuildingStorey</span>
+        <button type="button" data-role="clear-selection" class="text-[10px] text-muted-foreground hover:text-foreground">Clear selection ×</button>
+      </div>
+      <div>
+        <div class="text-[13px] font-semibold text-heading leading-snug">${escapeHtml(name)}</div>
+        <div class="mt-1 text-[10px] text-muted-foreground">Architecture · storey selected in the Structure tree</div>
+      </div>
+      <section class="rounded-md border border-border bg-background p-3 space-y-1">
+        <div class="text-[10px] font-semibold text-primary mb-1">Storey</div>
+        ${row('Elevation', `<span class="tabular-nums">${escapeHtml(def?.elev || '—')}</span>`)}
+        ${row('Elements', `<span class="tabular-nums">${def?.elements?.toLocaleString('en-US') ?? '—'}</span>`)}
+        ${row('Discipline model', 'Architecture')}
+        ${row(
+          'Issues',
+          issueCount
+            ? `<button type="button" data-role="show-issues" class="font-semibold text-primary hover:underline tabular-nums">${issueCount} · Show in BCF</button>`
+            : 'No issues'
+        )}
+      </section>`;
+    objectDetail.querySelector('[data-role="clear-selection"]').addEventListener('click', clearSelection);
+    objectDetail.querySelector('[data-role="show-issues"]')?.addEventListener('click', () => showSelectionIssues(selection));
+  }
+
+  /** Nothing selected: model, tree, Object tab and the BCF selection filter are cleared. */
+  function clearSelection() {
+    state.selectedMesh = null;
+    state.storeySelection = null;
+    updateMaterialsForState();
+    clearObjectInspector();
+    markStructureRow(null);
+    clearSelectionIssues();
   }
 
 
@@ -2202,10 +2454,60 @@ export function initViewer() {
           [iss.id, iss.title, iss.discipline, iss.company, userById(iss.assignee)?.name || '', ...iss.labels].some((text) =>
             text.toLowerCase().includes(q)
           );
-        return matchQuery && matchesBcfFilters(iss);
+        return matchQuery && matchesBcfFilters(iss) && (!bcfSelection || bcfSelection.match(iss));
       });
     }
     bcfListedIssues = filteredBcfIssues;
+
+    // ---- Selection filter (linked selection, §9) ---------------------------
+    // The element or storey selected in the model or the tree narrows the list
+    // (chip above it, × shows all issues again): one issue opens at once,
+    // several show as the list. The camera stays where it is.
+    const bcfSelectionBar = document.getElementById('v2BcfSelection');
+    let bcfSelection = null; // { kind: 'element' | 'storey', label, elementId?, match(issue) }
+
+    function renderSelectionBar() {
+      bcfSelectionBar.hidden = !bcfSelection;
+      if (!bcfSelection) return (bcfSelectionBar.innerHTML = '');
+      const count = BCF_ISSUES.filter(bcfSelection.match).length;
+      const countText = `${count} issue${count === 1 ? '' : 's'}`;
+      // A long element name is shortened; the issue count always shows.
+      bcfSelectionBar.innerHTML = `
+        <span class="v2-bcf-selection-label">${bcfSelection.kind === 'storey' ? 'Selected storey' : 'Selected element'}</span>
+        <button type="button" class="v2-chip v2-chip-removable" aria-pressed="true" data-role="clear-bcf-selection" aria-label="${escapeHtml(bcfSelection.label)}, ${countText}. Show all issues" title="${escapeHtml(bcfSelection.label)} · Show all issues">
+          <span class="v2-chip-text">${escapeHtml(bcfSelection.label)}</span><span class="v2-chip-count tabular-nums">· ${countText}</span>${iconMarkup('close', { size: 12 })}
+        </button>`;
+    }
+    bcfSelectionBar.addEventListener('click', (e) => {
+      if (e.target.closest('[data-role="clear-bcf-selection"]')) clearSelectionIssues();
+    });
+
+    showSelectionIssues = (selection) => {
+      // A new issue that is being written keeps the panel (the click may be for its links).
+      if (state.bcfOpenIssue?.isNew) return -1;
+      bcfSelection = selection;
+      renderSelectionBar();
+      const matches = BCF_ISSUES.filter(selection.match);
+      if (matches.length === 1) {
+        openBcfIssueDetail(matches[0].id, { fly: false, select: false });
+        updateRightPanelState(false);
+      } else if (matches.length > 1) {
+        if (state.bcfOpenIssue) closeBcfIssueDetail({ restoreView: false });
+        else renderBcfIssuesList();
+        switchRightTab('bcf');
+        updateRightPanelState(false);
+      } else {
+        renderBcfIssuesList();
+      }
+      return matches.length;
+    };
+
+    clearSelectionIssues = () => {
+      if (!bcfSelection) return;
+      bcfSelection = null;
+      renderSelectionBar();
+      renderBcfIssuesList();
+    };
 
     function renderBcfIssuesList() {
       const filtered = filteredBcfIssues();
@@ -2225,7 +2527,11 @@ export function initViewer() {
           </button>`
             )
             .join('')
-        : '<div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">No issues match the current filters.</div>';
+        : `<div class="rounded-lg border border-dashed ds-border-default ds-bg-subtle p-4 text-center text-[12px] ds-text-secondary">${
+            bcfSelection && !BCF_ISSUES.some(bcfSelection.match)
+              ? `No issues on ${bcfSelection.kind === 'storey' ? escapeHtml(bcfSelection.label) : 'this element'} yet.`
+              : 'No issues match the current filters.'
+          }</div>`;
     }
     bcfListContainer.addEventListener('click', (e) => {
       const card = e.target.closest('[data-issue-id]');
@@ -2255,21 +2561,28 @@ export function initViewer() {
       state.bcfOpenIssue = null;
     }
 
-    function openBcfIssueDetail(issueId, { fly = true } = {}) {
+    /**
+     * Opens an issue. `fly`: to its first viewpoint. `select`: its element is
+     * selected in the model and its storey in the tree (linked selection);
+     * off when the selection itself opened the issue.
+     */
+    function openBcfIssueDetail(issueId, { fly = true, select = true } = {}) {
       const iss = BCF_ISSUES.find((x) => x.id === issueId);
       if (!iss) return;
       if (!state.bcfOpenIssue) returnView = captureView();
       leaveOpenIssue();
       if (fly && iss.viewpoints.length) goToView(iss.viewpoints[0]);
+      const linked = select && iss.links.find((link) => link.elementId);
+      if (linked) selectObjectById(linked.elementId, { reveal: 'none' });
       showIssueDetail(iss);
     }
 
-    function closeBcfIssueDetail() {
+    function closeBcfIssueDetail({ restoreView = true } = {}) {
       leaveOpenIssue();
       bcfDetailView.classList.add('hidden');
       bcfHeader.classList.remove('hidden');
       bcfBody.classList.remove('hidden');
-      if (returnView) goToView(returnView);
+      if (returnView && restoreView) goToView(returnView);
       returnView = null;
       renderBcfIssuesList();
       renderPinsNote();
@@ -2317,7 +2630,8 @@ export function initViewer() {
       updateRightPanelState(false); // the Inspector may be collapsed
     }
     startNewBcfIssue = startNewIssue;
-    bcfNewIssueBtn.addEventListener('click', () => startNewIssue());
+    // With an element selected (selection filter), the new issue links it.
+    bcfNewIssueBtn.addEventListener('click', () => startNewIssue({ elementId: bcfSelection?.elementId || null }));
 
     // The BCF tab always leads to the issue list, like Back (an issue that is
     // being reported is dropped, unsaved edits too).
@@ -2397,7 +2711,7 @@ export function initViewer() {
         const preset = SAMPLE_OBJECTS[id] || {};
         return { ifcClass: preset.ifcClass || ud.ifcClass, name: preset.name || ud.name, storey: preset.storey || ud.storey };
       },
-      selectElement: (id) => selectObjectById(id),
+      selectElement: (id) => selectObjectById(id, { reveal: 'object' }),
       selectedElementId: () => state.selectedMesh?.userData.id || null,
       commentAuthor: COMMENT_AUTHOR,
     };
@@ -2405,6 +2719,16 @@ export function initViewer() {
     onBcfPinClick = (iss) => {
       if (BCF_ISSUES.includes(iss)) openBcfIssueDetail(iss.id);
     };
+
+    // Each sample issue's pin and first viewpoint sit on its linked element, so
+    // the pin, the element and its storey in the tree match (linked selection).
+    BCF_ISSUES.forEach((iss) => {
+      const linked = iss.links.find((link) => link.elementId);
+      const center = linked && elementCenter(linked.elementId);
+      if (!center) return;
+      iss.pos3D = center;
+      if (iss.viewpoints[0]) iss.viewpoints[0].target = center.toArray();
+    });
 
     fillAssigneeOptions();
     applyBcfFilters();
@@ -2452,13 +2776,18 @@ export function initViewer() {
   }
   updateLeftPanelState(false);
 
-  // Toolbar › Minimize: one click collapses both side panels (whole model in
-  // view); when both are collapsed it expands them again. It shows as pressed
-  // while both are collapsed, also when they were collapsed one by one.
+  // Toolbar › Hide panels: hides the project card, Structure, the Inspector
+  // (also their collapsed bars) and Settings + Profile, leaving the toolbar,
+  // the view cube and the model (pins and the tool HUDs stay). Click again to
+  // show them as they were (expanded or collapsed).
   document.querySelector('[data-tool="panels"]')?.addEventListener('click', () => {
-    const expand = state.leftCollapsed && state.rightCollapsed;
-    updateLeftPanelState(!expand);
-    updateRightPanelState(!expand);
+    state.uiHidden = !state.uiHidden;
+    document.body.classList.toggle('is-ui-hidden', state.uiHidden);
+    if (state.uiHidden) {
+      const colorPopover = document.getElementById('v2ColorPickerPopover');
+      if (colorPopover) colorPopover.style.display = 'none'; // it belongs to the Structure tree
+    }
+    syncPanelsButton();
   });
 
   const structureRows = leftStructurePanel ? Array.from(leftStructurePanel.querySelectorAll('.ds-tree-row')) : [];
@@ -2473,49 +2802,121 @@ export function initViewer() {
 
   structureSearchInput?.addEventListener('input', () => applyStructureFilter(structureSearchInput.value));
 
+  // ---- What the model shows: eyes (X-ray) and the target (isolate) ----------
+  // Project row: every model; Architecture row: its storeys; storey rows: one
+  // storey. Each eye cycles its layer: visible (grey eye) → translucent
+  // (framed eye, brand orange) → hidden (crossed-out eye, row faded). A layer
+  // takes the strongest state of the eyes above and on it, and shows only
+  // inside the isolated layer (if any). Discipline models also need to be loaded.
+  const isProjectLabel = (label) => label.includes('IfcProject');
+  const layerName = (label) => (isProjectLabel(label) ? 'the project' : label.replace('IfcBuildingStorey/', ''));
+  const XRAY_NEXT = { visible: 'translucent', translucent: 'hidden', hidden: 'visible' };
+  const XRAY_RANK = { visible: 0, translucent: 1, hidden: 2 };
+  const EYE_UI = {
+    visible: { icon: 'eye-open', label: (name) => `Make ${name} translucent` },
+    translucent: { icon: 'xray', label: (name) => `Hide ${name}` },
+    hidden: { icon: 'eye-off', label: (name) => `Show ${name}` },
+  };
+  const eyeStates = new Map(); // tree label → 'translucent' | 'hidden' (not listed: visible)
+  let isolatedLabel = null; // tree label isolated with its target (one at a time)
+
+  const eyeOf = (label) => eyeStates.get(label) || 'visible';
+  const strongest = (...states) => states.reduce((a, b) => (XRAY_RANK[b] > XRAY_RANK[a] ? b : a), 'visible');
+  const projectEye = () => strongest(...[...eyeStates].filter(([label]) => isProjectLabel(label)).map(([, st]) => st));
+  /** Eye state that applies to a mesh: project, then (Architecture) model and storey. */
+  layerXray = (m) =>
+    m.userData.model === 'Architecture' ? strongest(projectEye(), eyeOf('Architecture'), eyeOf(m.userData.storey)) : projectEye();
+
+  function applyModelVisibility() {
+    const iso = isolatedLabel;
+    const projectState = projectEye();
+    STOREY_DEFS.forEach((def) => {
+      const group = storeyGroups[def.key];
+      if (!group) return;
+      const insideIsolation = !iso || isProjectLabel(iso) || iso === 'Architecture' || iso === def.label;
+      group.visible = strongest(projectState, eyeOf('Architecture'), eyeOf(def.label)) !== 'hidden' && insideIsolation;
+    });
+    Object.entries(disciplineGroups).forEach(([name, group]) => {
+      group.visible = state.loadedModels.has(name) && projectState !== 'hidden' && (!iso || isProjectLabel(iso));
+    });
+    updateMaterialsForState(); // translucent layers
+  }
+
+  /** Eye of a tree row: icon, colour (data-state), label, faded row when hidden. */
+  function setRowEye(row, eye) {
+    const eyeBtn = row.querySelector('.ds-tree-visibility-btn');
+    if (!eyeBtn) return;
+    const label = treeRowLabel(row);
+    if (eye === 'visible') eyeStates.delete(label);
+    else eyeStates.set(label, eye);
+    const ui = EYE_UI[eye];
+    eyeBtn.dataset.state = eye;
+    eyeBtn.innerHTML = iconMarkup(ui.icon);
+    eyeBtn.title = ui.label(layerName(label));
+    eyeBtn.setAttribute('aria-label', eyeBtn.title);
+    row.classList.toggle('opacity-50', eye === 'hidden');
+  }
+
+  // Target buttons (isolate), see below.
+  const targetButtons = structureTreeRows.map((row) => row.querySelector('.ds-tree-focus-btn')).filter(Boolean);
+  function syncTargetButtons() {
+    targetButtons.forEach((btn) => {
+      const label = treeRowLabel(btn.closest('.ds-tree-row'));
+      const on = label === isolatedLabel;
+      const text = on ? 'Show the whole model' : `Isolate ${layerName(label)}`;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.title = text;
+      btn.setAttribute('aria-label', text);
+    });
+  }
+
+  /** Toolbar › Home view: every layer visible and opaque, no isolation. */
+  function resetModelDisplay() {
+    structureTreeRows.forEach((row) => setRowEye(row, 'visible'));
+    isolatedLabel = null;
+    syncTargetButtons();
+    applyModelVisibility();
+  }
+
+  structureTreeRows.forEach((row) => setRowEye(row, 'visible')); // labels per layer
+
   if (leftStructurePanel) {
     leftStructurePanel.querySelectorAll('.ds-tree-visibility-btn').forEach((eyeBtn) => {
       eyeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const svg = eyeBtn.querySelector('svg');
         const row = eyeBtn.closest('.ds-tree-row');
-        const titleSpan = row ? row.querySelector('span[title]') : null;
-        const label = titleSpan ? titleSpan.getAttribute('title') : '';
-
-        const hiddenNow = !eyeBtn.dataset.hidden;
-        eyeBtn.dataset.hidden = hiddenNow ? '1' : '';
-        if (svg) {
-          svg.classList.toggle('text-primary', !hiddenNow);
-          svg.classList.toggle('text-muted-foreground/40', hiddenNow);
-        }
-        if (row) row.classList.toggle('opacity-50', hiddenNow);
-
-        // Toggle 3D visibility of the corresponding Storey or Whole Project
-        if (label.includes('IfcProject') || label === 'Architecture') {
-          Object.values(storeyGroups).forEach((g) => {
-            g.visible = !hiddenNow;
-          });
-        } else if (label.startsWith('IfcBuildingStorey/')) {
-          const stKey = label.replace('IfcBuildingStorey/', '');
-          if (storeyGroups[stKey]) {
-            storeyGroups[stKey].visible = !hiddenNow;
-          }
-        }
+        if (!row) return;
+        setRowEye(row, XRAY_NEXT[eyeOf(treeRowLabel(row))]);
+        applyModelVisibility();
       });
     });
 
-    // 1. Focus / Zoom-to-fit Button on Tree Row
-    leftStructurePanel.querySelectorAll('.ds-tree-focus-btn').forEach((focusBtn) => {
+    // 1. Target (isolate): shows only that layer (project, model or storey)
+    // and turns its centre ring orange; a second click shows the whole model
+    // again. Isolating also does what the button did before (focus and
+    // select); showing everything again leaves the camera and the selection.
+    // One layer at a time: another target moves the isolation there.
+    targetButtons.forEach((focusBtn) => {
       focusBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const row = focusBtn.closest('.ds-tree-row');
-        const titleSpan = row ? row.querySelector('span[title]') : null;
-        const label = titleSpan ? titleSpan.getAttribute('title') : '';
-
-        leftStructurePanel
-          .querySelectorAll('.ds-tree-row')
-          .forEach((r) => r.classList.remove('bg-primary/10'));
-        if (row) row.classList.add('bg-primary/10');
+        const label = treeRowLabel(row);
+        const isolate = isolatedLabel !== label;
+        isolatedLabel = isolate ? label : null;
+        // The isolated layer shows even if an eye above it (or its own) hid it;
+        // translucent layers stay translucent.
+        if (isolate) {
+          structureTreeRows
+            .filter((r) => {
+              const l = treeRowLabel(r);
+              return l === label || (!isProjectLabel(label) && (isProjectLabel(l) || (l === 'Architecture' && label !== 'Architecture')));
+            })
+            .filter((r) => eyeOf(treeRowLabel(r)) === 'hidden')
+            .forEach((r) => setRowEye(r, 'visible'));
+        }
+        syncTargetButtons();
+        applyModelVisibility();
+        if (!isolate) return;
 
         if (label.startsWith('IfcBuildingStorey/')) {
           const stKey = label.replace('IfcBuildingStorey/', '');
@@ -2524,13 +2925,15 @@ export function initViewer() {
             const centerY = sDef.y + sDef.h / 2;
             animateCameraTo(spherical.theta, 1.22, 48, [1, centerY, 0]);
           }
-          const meshOnStorey = selectableMeshes.find((m) => m.userData.storey === label);
-          if (meshOnStorey) selectMeshInInspector(meshOnStorey);
+          selectStorey(label);
         } else if (label.includes('IfcProject') || label === 'Architecture') {
-          animateCameraTo(0.58, 1.12, 105, [1, 8.0, 0]);
+          animateCameraTo(0.58, 1.12, HOME_RADIUS, [1, 8.0, 0]);
+          clearSelection();
+          markStructureRow(label);
         }
       });
     });
+    syncTargetButtons();
 
     // 2. "Colorize" colour picker & tinting
     let activeColorTargetKey = null;
@@ -2668,19 +3071,17 @@ export function initViewer() {
       });
     }
 
-    // Clicking a Storey row focuses & selects a 3D mesh on that storey
+    // Clicking a storey row selects the storey (model, tree, issues; linked
+    // selection in §9); the project and model rows drop the selection.
     leftStructurePanel.querySelectorAll('.ds-tree-row').forEach((row) => {
       row.addEventListener('click', (e) => {
         if (e.target.closest('button')) return;
-        leftStructurePanel
-          .querySelectorAll('.ds-tree-row')
-          .forEach((r) => r.classList.remove('bg-primary/10'));
-        row.classList.add('bg-primary/10');
-        const titleSpan = row.querySelector('span[title]');
-        const label = titleSpan ? titleSpan.getAttribute('title') : '';
+        const label = treeRowLabel(row);
         if (label.startsWith('IfcBuildingStorey/')) {
-          const meshOnStorey = selectableMeshes.find((m) => m.userData.storey === label);
-          if (meshOnStorey) selectMeshInInspector(meshOnStorey);
+          selectStorey(label);
+        } else if (label.includes('IfcProject') || label === 'Architecture') {
+          clearSelection();
+          markStructureRow(label);
         }
       });
     });
@@ -2699,9 +3100,7 @@ export function initViewer() {
         if (state.loadedModels.has(modelName)) return;
         state.loadedModels.add(modelName);
 
-        if (disciplineGroups[modelName]) {
-          disciplineGroups[modelName].visible = true;
-        }
+        applyModelVisibility(); // shows it, unless a storey or Architecture is isolated
 
         if (nameSpan) {
           nameSpan.classList.remove('text-muted-foreground');

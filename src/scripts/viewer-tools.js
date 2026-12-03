@@ -21,6 +21,8 @@
  *           plane along its normal.
  *   Flip shows the other side of the cut (outside the box / in front of the
  *   plane). Reset rotation aligns the box with the model axes again.
+ *   Turning the tool off (setEditing(false)) keeps the cut; setEnabled(false)
+ *   removes it (viewer.js: double-click on Home view).
  *
  * Both tools get their context from viewer.js (scene, camera, picking,
  * screen projection), so they stay independent of the viewer's UI code.
@@ -574,13 +576,14 @@ export function createSectionTool(ctx) {
     plane.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tool.plane.normal);
   }
 
+  /** Box / plane outline and handles show only while editing; the cut stays while the tool is off. */
   function syncVisibility() {
     const boxMode = tool.mode !== 'plane';
-    box.visible = tool.enabled && boxMode;
+    box.visible = tool.editing && boxMode;
     handles.forEach((h) => {
       h.visible = tool.editing && tool.mode === 'resize';
     });
-    plane.visible = tool.enabled && !boxMode && !!tool.plane;
+    plane.visible = tool.editing && !boxMode && !!tool.plane;
     planeHandle.visible = tool.editing;
     if (tool.enabled && tool.editing && tool.mode === 'rotate') gizmo.attach(box);
     else gizmo.detach();
